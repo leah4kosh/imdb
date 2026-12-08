@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Music room test</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f3e4ff;font-family:system-ui,sans-serif}
+#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:hidden}
+#bub{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;background:#fff;border-radius:16px;padding:6px 14px;font:600 20px system-ui;display:none}</style>
+</head><body><div id="stage"></div><div id="bub"></div>
+<script src="rg-music.js"></script>
+<script>
+const Q=new URLSearchParams(location.search);
+window.LOG={say:[],confetti:0,award:0,errors:[]};
+window.addEventListener('error',e=>LOG.errors.push(String(e.message)));
+const bub=document.getElementById('bub');let bt;
+const api={
+  say(en,he){LOG.say.push(en);bub.textContent=en;bub.style.display='block';clearTimeout(bt);bt=setTimeout(()=>bub.style.display='none',3000)},
+  speak(){},sayHe(){},SFX:{tap(){},pop(){},ding(){}},
+  confetti(n){LOG.confetti++},award(){LOG.award++},
+  lp2:(x,y)=>[x,y],lrect:el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height}},
+  img:n=>Q.has('noimg')?null:(/catnip/.test(n)?'img/gabby/c_dj.webp':null)};
+window.GAME=RoomGames.music(document.getElementById('stage'),api);
+</script></body></html>
