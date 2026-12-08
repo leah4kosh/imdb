@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glitter game test</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#333;font-family:system-ui,sans-serif}
+#stage{position:fixed;left:0;top:0;overflow:hidden;background:linear-gradient(160deg,#ffe3ef,#f3e4ff 55%,#e1f1ff)}
+#log{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;background:#fff;border-radius:18px;padding:4px 14px;font:700 20px system-ui;color:#4b2f6b;pointer-events:none;display:none}
+.hud{position:absolute;z-index:50;width:52px;height:52px;border-radius:18px;background:rgba(255,250,243,.85);box-shadow:0 6px 0 rgba(90,60,120,.18);pointer-events:none}
+</style>
+<script>
+window.__errs=[];window.addEventListener('error',e=>window.__errs.push(String(e.message)));
+(function(){const R=new Set(),T=new Set(),ra=window.requestAnimationFrame,ca=window.cancelAnimationFrame,st=window.setTimeout,ct=window.clearTimeout;
+window.requestAnimationFrame=f=>{const id=ra(ts=>{R.delete(id);f(ts)});R.add(id);return id};window.cancelAnimationFrame=id=>{R.delete(id);ca(id)};
+window.setTimeout=(f,ms,...a)=>{const id=st(()=>{T.delete(id);f(...a)},ms);T.add(id);return id};window.clearTimeout=id=>{T.delete(id);ct(id)};
+window.__live=()=>({rafs:R.size,timeouts:T.size});})();
+</script>
+</head><body>
+<div id="stage"></div><div id="log"></div>
+<script src="rg-glitter.js"></script>
+<script>
+const Q=new URLSearchParams(location.search), ROT=Q.has('rot');
+const W=+Q.get('w')||(ROT?innerHeight:innerWidth), H=+Q.get('h')||(ROT?innerWidth:innerHeight);
+const stage=document.getElementById('stage');
+Object.assign(stage.style,{width:W+'px',height:H+'px'});
+if(ROT){stage.style.transformOrigin='0 0';stage.style.transform=`translate(${innerWidth}px,0) rotate(90deg)`}
+[[10,10],[10,72],[10,136],[W-62,10],[W-62,78]].forEach(([x,y])=>{const b=document.createElement('div');b.className='hud';b.style.left=x+'px';b.style.top=y+'px';stage.appendChild(b)});
+const el=document.createElement('div');el.style.cssText='position:absolute;inset:0';stage.appendChild(el);
+const log=window.__log={said:[],sfx:[],awards:0,confetti:0};
+const lp2=(x,y)=>!ROT?[x,y]:[y,innerWidth-x];
+const lrect=e=>{const r=e.getBoundingClientRect();if(!ROT)return {left:r.left,top:r.top,width:r.width,height:r.height};return {left:r.top,top:innerWidth-r.right,width:r.height,height:r.width}};
+const bub=document.getElementById('log');
+const api={say(en,he){log.said.push([en,he]);bub.textContent=en;bub.style.display='block'},speak(t,l){log.said.push([t,l])},sayHe(he){log.said.push(['',he])},
+  SFX:Object.fromEntries(['pop','tap','ding','oops','sparkle'].map(k=>[k,()=>log.sfx.push(k)])),
+  confetti(n){log.confetti++},award(){log.awards++},lp2,lrect,img:n=>Q.has('noimg')?null:(n==='babybox'?'img/gabby/c_babybox.webp':null)};
+window.__game=RoomGames.glitter(el,api);
+window.__app=el;
+</script>
+</body></html>
