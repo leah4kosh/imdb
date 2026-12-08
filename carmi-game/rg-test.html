@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Room games test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f3e4ff;font-family:Fredoka,system-ui,sans-serif}</style>
+<script>
+/* count live timers so a test can check that destroy() stops everything */
+(function(){const T=new Set(),I=new Set(),R=new Set();const st=window.setTimeout,ct=window.clearTimeout,si=window.setInterval,ci=window.clearInterval,ra=window.requestAnimationFrame,ca=window.cancelAnimationFrame;
+window.setTimeout=function(f,ms,...a){const id=st(function(){T.delete(id);typeof f==='function'?f(...a):0},ms);T.add(id);return id};
+window.clearTimeout=id=>{T.delete(id);ct(id)};
+window.setInterval=function(f,ms,...a){const id=si(f,ms,...a);I.add(id);return id};
+window.clearInterval=id=>{I.delete(id);ci(id)};
+window.requestAnimationFrame=function(f){const id=ra(ts=>{R.delete(id);f(ts)});R.add(id);return id};
+window.cancelAnimationFrame=id=>{R.delete(id);ca(id)};
+window.__live=()=>({timeouts:T.size,intervals:I.size,rafs:R.size});})();
+window.addEventListener('error',e=>{(window.__errs=window.__errs||[]).push(String(e.message))});
+</script>
+</head><body>
+<script src="roomgames.js"></script>
+<script>
+/* the other room games live in their own files; load each one that exists, then open the bench */
+const RG_DEMO=RoomGames.demo;
+Promise.all(['rg-story.js','rg-music.js','rg-glitter.js'].map(f=>fetch(f,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?new Promise(res=>{const s=document.createElement('script');s.src=f;s.onload=s.onerror=res;document.body.appendChild(s)}):0).catch(()=>0)))
+  .then(()=>RG_DEMO());
+</script>
+</body></html>
