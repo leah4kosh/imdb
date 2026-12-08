@@ -456,7 +456,6 @@ body.pediting #bubble.on{transform:translate(-50%,0)}
 .pstats{display:flex;gap:8px;flex:none}
 .pchip{flex:1 1 0;min-width:0;height:min(calc(12*var(--vh)),50px);border-radius:25px;background:#fff;box-shadow:0 4px 0 rgba(90,60,120,.12);display:flex;align-items:center;justify-content:center;gap:5px;font-size:min(calc(5.6*var(--vh)),23px);font-weight:700;color:var(--lilac-d);transition:transform .12s}
 .pchip .e{font-size:1.15em;line-height:1}
-.pchip.coin{background:linear-gradient(#fffbe6,#fff0b8);color:#b7791f;box-shadow:0 4px 0 #f0cf70}
 .pchip.say{animation:jump .5s}
 #pStk{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1;min-height:0;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));grid-auto-rows:66px;gap:6px;padding:10px 12px}
 #pStk .st{font-size:40px}
@@ -513,140 +512,148 @@ body.pediting #bubble.on{transform:translate(-50%,0)}
 @keyframes tapme{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px) scale(1.1)}}
 #confetti{position:fixed;inset:0;z-index:150;pointer-events:none;width:100%;height:100%}
 
-/* ===== MY HOUSE ===== */
-/* home: the little house in the right-hand strip under the HUD column = Carmi's house */
-#houseBtn{position:absolute;z-index:6;right:calc(var(--sr) + 6px);bottom:calc(var(--sb) + 4px);width:min(62px,calc(16*var(--vh)));aspect-ratio:140/150;transform-origin:50% 100%;animation:hBob 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 3px rgba(90,60,120,.22))}
-#houseBtn>img{width:100%;height:100%;display:block}
-#houseBtn:active{animation:none;transform:scale(.92)}
-#houseBtn.jump{animation:jump .5s ease-out}
-#houseBtn .hnew{position:absolute;left:30%;top:-30%;width:40%;animation:hWig 1.2s ease-in-out infinite}
-@keyframes hBob{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.97)}}
-@keyframes hWig{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.15)}}
-/* the room: wall + wainscot + wooden floor, drawn in game space so it fits every phone */
-#s-house{background:#fde4dc}
-.hroom{position:absolute;inset:0;overflow:hidden}
-.hwall{position:absolute;left:0;right:0;top:0;height:64%;background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M20 24c-5-6-11-1-6 5l6 6 6-6c5-6-1-11-6-5z' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='60' cy='62' r='3' fill='%23fff' opacity='.6'/%3E%3Ccircle cx='62' cy='18' r='2' fill='%23f7b6cf' opacity='.5'/%3E%3Ccircle cx='18' cy='66' r='2' fill='%23c9b0f2' opacity='.5'/%3E%3C/svg%3E") 0 0/calc(20*var(--vh)) calc(20*var(--vh)),
-  linear-gradient(#fdeae3,#fbdcd5)}
-.hwain{position:absolute;left:0;right:0;top:45%;height:19%;background:
-  repeating-linear-gradient(90deg,transparent 0 calc(1.6*var(--vh)),rgba(255,255,255,.6) calc(1.6*var(--vh)) calc(2.1*var(--vh)),transparent calc(2.1*var(--vh)) calc(22*var(--vh)),rgba(196,160,212,.35) calc(22*var(--vh)) calc(22.5*var(--vh))),
-  linear-gradient(#f2e2f6,#e9d3ef)}
-.hwain::before{content:"";position:absolute;left:0;right:0;top:calc(-1*var(--vh));height:calc(2.2*var(--vh));background:linear-gradient(#fff,#f6eef8);box-shadow:0 2px 3px rgba(150,110,170,.25);border-radius:4px}
-.hfloor{position:absolute;left:0;right:0;top:64%;bottom:0;background:
-  linear-gradient(rgba(255,240,220,.45),rgba(255,240,220,0) 40%,rgba(170,110,70,.12)),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' preserveAspectRatio='none'%3E%3Crect width='240' height='60' fill='%23f2cf9f'/%3E%3Crect y='0' width='120' height='30' fill='%23f5d6aa'/%3E%3Crect x='180' y='30' width='60' height='30' fill='%23efc893'/%3E%3Cpath d='M0 .75H240M0 30H240M120 0V30M60 30V60M180 30V60' stroke='%23d9a670' stroke-width='1.5'/%3E%3Cpath d='M10 12h40M140 44h30' stroke='%23fff' stroke-width='1.5' opacity='.35'/%3E%3C/svg%3E") 0 0/calc(48*var(--vh)) calc(12*var(--vh))}
-.hfloor::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(2.6*var(--vh));background:linear-gradient(#fffaf5,#f3e6dc);box-shadow:0 3px 4px rgba(150,100,80,.25)}
-.hdeco{position:absolute;pointer-events:none;display:block;max-width:none}
-#hWin{left:calc(38% - 17*var(--vh));top:calc(9*var(--vh));width:calc(34*var(--vh))}
-.hsun{position:absolute;left:calc(38% - 24*var(--vh));width:calc(48*var(--vh));top:64%;height:24%;background:linear-gradient(rgba(255,251,228,.55),rgba(255,251,228,0));clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);pointer-events:none}
-#hDoor{right:calc(var(--sr) + 3*var(--vh));top:calc(19*var(--vh));width:calc(24*var(--vh))}
-.hdoor{pointer-events:auto;cursor:pointer;transform-origin:50% 100%}
-.hdoor.jump{animation:jump .5s ease-out}
-/* garden: the house's pink front on the left, sky, hills, a white fence and the lawn */
-.hin,.hout{position:absolute;inset:0}
-.hroom:not(.g) .hout,.hroom.g .hin{display:none}
-.hroom.swap{animation:hSwap .45s ease-out}
-@keyframes hSwap{from{opacity:.2;transform:scale(1.04)}}
-.gsky{position:absolute;inset:0;background:linear-gradient(#a6dbfb,#d6f0ff 50%,#eef9ff)}
-.gsun{right:calc(var(--sr) + 34*var(--vh));top:calc(3*var(--vh));width:calc(18*var(--vh));animation:spin 60s linear infinite}
-.gcloud{opacity:.95;animation:hDrift 26s ease-in-out infinite alternate}
-.gcloud.c1{left:46%;top:calc(15*var(--vh));width:calc(22*var(--vh))}
-.gcloud.c2{right:calc(var(--sr) + 4*var(--vh));top:calc(24*var(--vh));width:calc(16*var(--vh));animation-duration:34s;animation-direction:alternate-reverse}
-@keyframes hDrift{to{transform:translateX(calc(10*var(--vh)))}}
-.ghills{position:absolute;left:0;right:0;top:36%;height:26%;background:radial-gradient(42% 100% at 78% 100%,#b6e2aa 99%,transparent 100%),radial-gradient(46% 85% at 40% 100%,#c9ecbd 99%,transparent 100%),radial-gradient(30% 70% at 100% 100%,#c2e8b4 99%,transparent 100%)}
-.gfence{position:absolute;left:0;right:0;top:44%;height:18%;background-repeat:repeat-x;background-size:calc(8*var(--vh)) 100%}
-.glawn{position:absolute;left:0;right:0;top:60%;bottom:0;background-size:calc(32*var(--vh)) calc(16*var(--vh)),auto;background-color:#b5de95}
-.gfront{position:absolute;left:0;top:0;width:calc(62*var(--vh));height:65%;border-right:calc(1.6*var(--vh)) solid #fffaf3;box-shadow:6px 0 10px rgba(150,100,120,.18);
-  background:linear-gradient(90deg,rgba(255,255,255,0) 80%,rgba(200,140,140,.12)),repeating-linear-gradient(#ffe6da 0 calc(4.2*var(--vh)),#f6cfbf calc(4.2*var(--vh)) calc(4.6*var(--vh)))}
-.gfront::before{content:"";position:absolute;left:0;right:calc(-1.6*var(--vh));top:0;height:calc(5*var(--vh));background:repeating-linear-gradient(90deg,#f7a8c8 0 calc(3*var(--vh)),#f49cbf calc(3*var(--vh)) calc(6*var(--vh)));box-shadow:0 3px 4px rgba(200,100,140,.25)}
-.gfront::after{content:"";position:absolute;left:0;right:calc(-1.6*var(--vh));bottom:0;height:calc(3.4*var(--vh));background:linear-gradient(#e6d6f3,#cfb9e6);border-top:2px solid #fff}
-#hWin2{left:calc(4*var(--vh));top:calc(12*var(--vh));width:calc(34*var(--vh))}
-#hDoor2{left:calc(40*var(--vh));top:calc(26*var(--vh));width:calc(20*var(--vh))}
-.gbush{left:calc(55*var(--vh));top:calc(52*var(--vh));width:calc(17*var(--vh))}
-#hBunt{left:0;top:0;width:100%;height:calc(14*var(--vh))}
-/* items in the room: (x,y) = the middle of the item's bottom edge */
-#hItems{position:absolute;inset:0;z-index:1;pointer-events:none}
-.hi{position:absolute;pointer-events:auto;left:calc(var(--x)*100%);top:calc(var(--y)*100%);width:calc(var(--w)*var(--vh)*100);transform:translate(-50%,-100%);touch-action:none;cursor:grab}
-.hi>img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(90,60,120,.2));transform-origin:50% 100%}
-.hi.fl::before{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:12%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,70,60,.28),rgba(120,70,60,0));z-index:-1}
-.hi.drag{z-index:4000!important;cursor:grabbing}
-.hi.drag>img{transform:scale(1.08) translateY(-4%);filter:drop-shadow(0 12px 8px rgba(90,60,120,.3))}
-.hi.drag::before{opacity:.5}
-#hItems.dragging{z-index:35}
-.hi.drag.over>img{transform:scale(.55);opacity:.75;transition:transform .2s,opacity .2s}
-.hi.land>img{animation:hLand .5s cubic-bezier(.3,1.6,.6,1)}
-@keyframes hLand{0%{transform:scale(1.12,.9)}60%{transform:scale(.97,1.04)}100%{transform:none}}
-.hi.hop>img{animation:hHop .55s ease-out}
-@keyframes hHop{35%{transform:translateY(-14%) scale(1.04,.98)}70%{transform:translateY(0) scale(1.05,.95)}}
-.hi.bounce>img{animation:hBounce 1.1s ease-out}
-@keyframes hBounce{15%{transform:translateY(-70%)}30%{transform:none}45%{transform:translateY(-35%)}60%{transform:none}72%{transform:translateY(-12%)}84%,100%{transform:none}}
-.hi.rock>img{animation:hRock 1.4s ease-in-out}
-@keyframes hRock{20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}88%{transform:rotate(2deg)}}
-.hi.sway>img{animation:hSway 3.4s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes hSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2%)}}
-.hi.wig>img{animation:hWig2 .7s ease-in-out}
-@keyframes hWig2{25%{transform:rotate(-6deg) scale(1.05)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
-.hi .glow{position:absolute;left:50%;top:22%;width:300%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,190,.85),rgba(255,226,140,.35) 45%,rgba(255,226,140,0));pointer-events:none;opacity:0;transition:opacity .35s;mix-blend-mode:screen}
-.hi.on .glow{opacity:1}
-.hi.on>img{filter:drop-shadow(0 3px 2px rgba(90,60,120,.2)) brightness(1.06)}
-.hpuff{position:absolute;z-index:4100;pointer-events:none;width:0;height:0}
-.hpuff i{position:absolute;left:0;top:0;font-style:normal;line-height:1;transform:translate(-50%,-50%) scale(0);animation:hPuff .8s ease-out forwards}
-@keyframes hPuff{30%{transform:translate(calc(-50% + var(--dx)*.6),calc(-50% + var(--dy)*.6)) scale(1.1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(60deg);opacity:0}}
-/* bottom-right: coins, the storage box and the shop */
-.hbar{position:absolute;z-index:30;right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 8px);display:flex;align-items:flex-end;gap:10px;transition:transform .3s,opacity .25s}
-.hbar.off{transform:translateY(130%);opacity:0;pointer-events:none}
-.hcoins{display:flex;align-items:center;gap:4px;height:48px;padding:0 14px 0 6px;border-radius:24px;background:linear-gradient(#fffdf5,#fff1cf);box-shadow:0 5px 0 rgba(170,120,40,.28),inset 0 0 0 3px #f6d27a;font:700 28px/1 var(--f);color:#9a6414;transition:transform .15s}
-.hcoins img{width:38px;height:38px;display:block}
-.hcoins.bump{animation:hCoinBump .35s ease-out}
-@keyframes hCoinBump{40%{transform:scale(1.18)}}
-.hcoins.low{animation:shake .4s}
-.hbtn{position:relative;width:68px;height:64px;display:grid;place-items:center;transition:transform .15s;filter:drop-shadow(0 5px 3px rgba(90,60,120,.22))}
-.hbtn img{width:100%;height:100%;display:block}
-.hbtn:active{transform:scale(.9)}
-#hShopBtn{width:80px;height:75px}
-#hShopBtn.beckon{animation:beckon 1.1s ease-in-out infinite}
-.hbtn .n{position:absolute;right:-4px;top:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--lilac);color:#fff;font:700 15px/24px var(--f);box-shadow:0 2px 0 var(--lilac-d);text-align:center}
-#hBoxBtn.target{transform:scale(1.35);animation:hWig 1s ease-in-out infinite}
-#hBoxBtn.hot{transform:scale(1.6);filter:drop-shadow(0 0 12px #fff3a6) drop-shadow(0 5px 3px rgba(90,60,120,.22))}
-#hBoxBtn.gulp{animation:jump .5s ease-out}
-/* the shop / box tray: a little toy-shop counter with a striped awning that slides up */
-.hshop{position:absolute;z-index:45;left:calc(var(--sl) + min(calc(22*var(--vh)),130px) + 8px);right:calc(var(--sr) + 8px);bottom:0;height:min(calc(57*var(--vh)),270px);border-radius:26px 26px 0 0;background:linear-gradient(#fffaf3,#fff1e3);box-shadow:0 -4px 0 rgba(90,60,120,.08),0 -8px 24px rgba(90,60,120,.18);transform:translateY(calc(100% + 70px));transition:transform .38s cubic-bezier(.3,1.25,.6,1);display:flex;flex-direction:column}
-.hshop.on{transform:none}
-.hawn{position:relative;flex:none;height:30px;border-radius:26px 26px 0 0;background:repeating-linear-gradient(90deg,#f7a8c8 0 28px,#fff 28px 56px);box-shadow:inset 0 -2px 0 rgba(214,119,159,.25)}
-.hawn::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:radial-gradient(circle at 14px 0,#f7a8c8 13.5px,transparent 14px),radial-gradient(circle at 42px 0,#fff 13.5px,transparent 14px);background-size:56px 14px;filter:drop-shadow(0 2px 1px rgba(214,119,159,.35))}
-.hshop.box .hawn{background:repeating-linear-gradient(90deg,#9fd9b8 0 28px,#fff 28px 56px)}
-.hshop.box .hawn::after{background:radial-gradient(circle at 14px 0,#9fd9b8 13.5px,transparent 14px),radial-gradient(circle at 42px 0,#fff 13.5px,transparent 14px);background-size:56px 14px}
-.hhead{position:absolute;left:10px;right:10px;top:-26px;display:flex;align-items:center;gap:10px;z-index:2;pointer-events:none}
-.hhead>*{pointer-events:auto}
-.hhead .hcoins{height:46px}
-.htabs{display:flex;gap:10px;margin:0 auto}
-.htab{width:58px;height:54px;border-radius:18px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;padding:4px;transition:transform .15s}
-.htab img{width:100%;height:100%}
-.htab.sel{background:#fff3a6;transform:scale(1.12);box-shadow:0 6px 0 rgba(90,60,120,.18),0 0 0 3px #f2c94c}
-#hShopX{flex:none}
-.hcards{flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;padding:24px 14px 12px;scrollbar-width:none;align-items:stretch}
-.hcards::-webkit-scrollbar{display:none}
-.hcard{flex:none;position:relative;aspect-ratio:.82;height:100%;max-height:200px;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(90,60,120,.14);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px 8px;transition:transform .2s,box-shadow .2s;animation:popIn .4s cubic-bezier(.3,1.6,.6,1) both}
-.hcard:nth-child(4n+2){background:#fff8fc}.hcard:nth-child(4n+3){background:#f7fbff}.hcard:nth-child(4n){background:#fbfff6}
-.hcard .pic{flex:1;min-height:0;width:100%;display:grid;place-items:center}
-.hcard .pic img{max-width:92%;max-height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(90,60,120,.18))}
-.hprice{display:flex;align-items:center;gap:3px;height:34px;padding:0 12px 0 4px;border-radius:17px;background:linear-gradient(#fffdf2,#ffefc4);box-shadow:inset 0 0 0 2.5px #f3cd6e;font:700 22px/1 var(--f);color:#9a6414;flex:none;transition:background .2s}
-.hprice img{width:28px;height:28px}
-.hcard.poor .hprice{filter:grayscale(.7);opacity:.75}
-.hcard.sel{transform:translateY(-6px) scale(1.04);box-shadow:0 10px 0 rgba(90,60,120,.14),0 0 0 5px #ffe27a,0 0 22px 6px rgba(255,214,90,.5)}
-.hcard.sel:not(.poor) .hprice{background:linear-gradient(#a6e8bc,#6fcf8f);box-shadow:inset 0 0 0 2.5px #4fb06f,0 0 0 4px #fff;color:#fff;animation:beckon 1s ease-in-out infinite}
-.hcard.sel:not(.poor) .hprice::before{content:"✓";font-size:22px;margin:0 2px 0 6px}
-.hcard.no{animation:shake .4s}
-.hcard .own{position:absolute;left:8px;top:8px;min-width:26px;height:26px;padding:0 5px;border-radius:13px;background:var(--mint);color:#fff;font:700 15px/26px var(--f);text-align:center;box-shadow:0 2px 0 var(--mint-d)}
-.hcard.empty{aspect-ratio:auto;width:min(100%,360px);margin:0 auto;flex-direction:row;gap:14px;justify-content:center;background:#fff;animation:popIn .4s cubic-bezier(.3,1.6,.6,1) both}
-.hcard.empty img{height:70%;opacity:.9}
-.hcard.empty span{font-size:min(calc(14*var(--vh)),60px)}
-.hfly{position:absolute;z-index:4200;pointer-events:none;left:0;top:0;transform:translate(-50%,-50%)}
-/* "+3" coin popping out of a game success, anywhere in the game */
-.cpop{position:absolute;z-index:140;pointer-events:none;display:flex;align-items:center;gap:2px;transform:translate(-50%,-50%);font:700 30px/1 var(--f);color:#b37712;text-shadow:0 2px 0 #fff,0 0 8px #fff;animation:cPop 1.4s ease-out forwards}
-.cpop img{width:40px;height:40px}
-@keyframes cPop{0%{transform:translate(-50%,-30%) scale(.3);opacity:0}20%{transform:translate(-50%,-70%) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-190%) scale(.9);opacity:0}}
-/* ===== /MY HOUSE ===== */
+
+/* ===== GABBY'S DOLLHOUSE ===== */
+/* home: Gabby's house (a small cut-out of Leah's photo) in the right-hand strip under the HUD column */
+#gabbyBtn{position:absolute;z-index:6;right:calc(var(--sr) + 6px);bottom:calc(var(--sb) + 6px);width:min(60px,calc(15.5*var(--vh)));aspect-ratio:150/182;border-radius:16px;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#fff,#ffe1ef 60%,#efdcff);box-shadow:0 0 0 3px #fff,0 5px 0 3px rgba(150,90,170,.28);transform-origin:50% 100%;animation:gBob 2.4s ease-in-out infinite}
+#gabbyBtn img{position:absolute;left:4%;top:3%;width:92%;height:94%;object-fit:contain;max-width:none;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(90,60,120,.25))}
+#gabbyBtn:active{animation:none;transform:scale(.92)}
+#gabbyBtn.jump{animation:jump .5s ease-out}
+@keyframes gBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.03,.98)}}
+/* the screen: a soft pastel sky with dots */
+#s-gabby{background:radial-gradient(circle,rgba(255,255,255,.75) 1.6px,transparent 2.2px) 0 0/28px 28px,radial-gradient(70% 90% at 50% 45%,#fff6fb 0,transparent 70%),linear-gradient(160deg,#ffe3ef,#f3e4ff 55%,#e1f1ff)}
+body.ingabby .hud{flex-direction:column}
+body.ingabby .hud.r{gap:16px}
+.gview{position:absolute;inset:0;z-index:1}   /* own stacking context: room characters stay under the cake / activity layers */
+/* --- the dollhouse --- */
+.gcard{position:absolute;left:50%;top:calc(var(--st) + 8px);bottom:calc(var(--sb) + 8px);aspect-ratio:297/361;transform:translateX(-50%);border-radius:30px;overflow:hidden;
+  background:radial-gradient(circle,rgba(255,255,255,.8) 1.4px,transparent 2px) 0 0/22px 22px,linear-gradient(#fdf0ff,#ffe6f2 60%,#ffd9e9);box-shadow:0 0 0 6px #fff,0 0 0 10px #f7c4dc,0 12px 24px rgba(150,90,170,.3)}
+.gcard>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;pointer-events:none}
+.gcard.in{animation:gHouseIn .7s cubic-bezier(.3,1.4,.6,1)}
+@keyframes gHouseIn{from{transform:translateX(-50%) scale(.6);opacity:0}}
+.groomhot{position:absolute;border-radius:12px;touch-action:manipulation}
+.groomhot::before{content:"";position:absolute;inset:3px;border-radius:10px;border:3px solid rgba(255,255,255,0);transition:border-color .2s,background .2s}
+.groomhot:active::before,.groomhot.tap::before{border-color:#fff;background:rgba(255,255,255,.35);box-shadow:0 0 14px #fff}
+.groomhot.tap{animation:jump .5s ease-out}
+.gbadge{position:absolute;right:2%;bottom:3%;width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 45% 40%,#fff,#ffeef6);box-shadow:0 0 0 3px #fff,0 3px 6px rgba(90,60,120,.35);pointer-events:none;animation:pulse 2.2s ease-in-out infinite}
+.gbadge img{position:absolute;left:10%;top:8%;width:80%;height:84%;object-fit:contain;max-width:none}
+.gside{position:absolute;bottom:calc(var(--sb) + 6px);height:min(calc(56*var(--vh)),300px);filter:drop-shadow(0 8px 5px rgba(90,60,120,.22));transform-origin:50% 100%;touch-action:manipulation}
+.gside img{height:100%;display:block;max-width:none;pointer-events:none}
+#gSideG{right:calc(50% + min(calc(41*var(--vh)),230px) + 8px)}
+#gSideP{left:calc(50% + min(calc(41*var(--vh)),230px) + 8px);height:min(calc(40*var(--vh)),210px)}
+.gnote{position:absolute;left:calc(var(--sl) + 10px);bottom:calc(var(--sb) + 10px);z-index:3;padding:4px 14px;border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(90,60,120,.15);font:600 15px/1.3 var(--f);color:var(--lilac-d);white-space:nowrap;pointer-events:none}
+/* character moves (tap) */
+.ga-jump{animation:gaJump .6s ease-out}
+@keyframes gaJump{30%{transform:translateY(-28%) scale(.96,1.05)}60%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+.ga-spin{animation:gaSpin .8s ease-in-out}
+@keyframes gaSpin{40%{transform:translateY(-12%) rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.ga-wiggle{animation:gaWig .8s ease-in-out}
+@keyframes gaWig{15%{transform:rotate(-12deg)}35%{transform:rotate(10deg)}55%{transform:rotate(-8deg)}75%{transform:rotate(5deg)}100%{transform:none}}
+.ga-dance{animation:gaDance 1.1s ease-in-out}
+@keyframes gaDance{12%{transform:translateX(-10%) rotate(-10deg)}25%{transform:translateY(-14%)}37%{transform:translateX(10%) rotate(10deg)}50%{transform:translateY(-14%)}62%{transform:translateX(-10%) rotate(-10deg)}75%{transform:translateY(-8%)}87%{transform:translateX(6%) rotate(6deg)}100%{transform:none}}
+.ga-grow{animation:gaGrow .9s cubic-bezier(.3,1.5,.6,1)}
+@keyframes gaGrow{35%{transform:scale(1.35)}65%{transform:scale(1.25)}100%{transform:none}}
+.ga-fly{animation:gaFly 1.2s ease-in-out}
+@keyframes gaFly{30%{transform:translateY(-40%) rotate(-6deg)}60%{transform:translateY(-30%) rotate(6deg)}100%{transform:none}}
+.ga-swim{animation:gaSwim 1.1s ease-in-out}
+@keyframes gaSwim{20%{transform:translateX(-14%) rotate(-8deg)}45%{transform:translateX(14%) translateY(-8%) rotate(8deg)}70%{transform:translateX(-6%) rotate(-4deg)}100%{transform:none}}
+.ga-drive{animation:gaDrive 1.1s ease-in-out}
+@keyframes gaDrive{30%{transform:translateX(30%) rotate(-3deg)}55%{transform:translateX(30%) scaleX(-1)}80%{transform:translateX(0) scaleX(-1)}100%{transform:none}}
+.ga-hint{animation:gaWig .8s ease-in-out 2}
+/* --- a room --- */
+.gstage{position:absolute;left:0;top:0;touch-action:none}
+.gstage>img.gbg{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block;pointer-events:none;filter:drop-shadow(0 10px 10px rgba(120,70,130,.22))}
+.gstage.in{animation:gHouseIn2 .5s cubic-bezier(.3,1.4,.6,1)}
+@keyframes gHouseIn2{from{transform:scale(.8);opacity:0}}
+.gfloor{position:absolute;left:-4%;right:-4%;bottom:-3%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(150,90,170,.22),rgba(150,90,170,0));pointer-events:none}
+.gobj{position:absolute;border-radius:16px;touch-action:none}
+.gobj.say{animation:gObj .5s ease-out}
+@keyframes gObj{0%{background:rgba(255,255,255,.55);box-shadow:0 0 0 3px #fff}100%{background:rgba(255,255,255,0)}}
+.gobj.hint{background:rgba(255,243,166,.35);box-shadow:0 0 0 4px #fff3a6,0 0 18px 6px rgba(255,230,120,.7);animation:pulse .8s ease-in-out infinite}
+.gch{position:absolute;touch-action:none;transform:translate(-50%,-100%);cursor:grab}
+.gch>img{display:block;height:100%;max-width:none;pointer-events:none;transform-origin:50% 90%;filter:drop-shadow(0 4px 3px rgba(90,60,120,.25))}
+.gch::before{content:"";position:absolute;left:12%;right:12%;bottom:-4%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(90,50,100,.28),rgba(90,50,100,0));z-index:-1}
+.gch.drag{cursor:grabbing;z-index:5000!important}
+.gch.drag>img{transform:scale(1.12) translateY(-5%);filter:drop-shadow(0 14px 8px rgba(90,60,120,.3))}
+.gch.drag::before{opacity:.4}
+.gch.land>img{animation:hLand2 .45s cubic-bezier(.3,1.6,.6,1)}
+@keyframes hLand2{0%{transform:scale(1.1,.88)}60%{transform:scale(.97,1.04)}100%{transform:none}}
+.gch.pop>img{animation:popIn .45s cubic-bezier(.3,1.6,.6,1)}
+.gch.tray>img{opacity:.75;transform:scale(.6)}
+/* the shelf with more friends */
+.gtray{position:absolute;right:calc(var(--sr) + 8px);top:calc(var(--st) + 140px);bottom:calc(var(--sb) + 8px);width:120px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min(54px,calc(13.5*var(--vh)));gap:6px;align-content:start;padding:8px 6px;border-radius:22px;
+  background:linear-gradient(#fff9fd,#f7ecff);box-shadow:0 5px 0 rgba(90,60,120,.14),inset 0 0 0 3px #fff;overflow:hidden}
+.gti{position:relative;border-radius:16px;background:#fff;box-shadow:0 3px 0 rgba(90,60,120,.12);touch-action:none;transition:transform .15s}
+.gti img{position:absolute;left:8%;top:6%;width:84%;height:88%;object-fit:contain;max-width:none;pointer-events:none}
+.gti.say{animation:jump .5s}
+.gti.out{opacity:.25}
+.gtray.over{box-shadow:0 5px 0 rgba(90,60,120,.14),inset 0 0 0 3px #fff,0 0 0 4px #fff3a6}
+.gbtns{position:absolute;left:calc(var(--sl) + 10px);top:calc(var(--st) + 140px);bottom:calc(var(--sb) + 10px);display:flex;flex-direction:column;gap:10px}
+.gbtns .hb{flex:none}
+.gbtns .grow{flex:1}
+#gBack{background:radial-gradient(circle at 50% 35%,#fff,#ffe1ef);overflow:hidden}
+#gBack img{width:84%;height:84%;object-fit:contain;max-width:none}
+#gGame{background:var(--mint);width:60px;height:60px;font-size:32px}
+#gGame.on{background:#fff3a6}
+#gGame.beckon{animation:beckon 1.1s ease-in-out infinite}
+#gAct{background:radial-gradient(circle at 45% 35%,#fff,#ffd6ea);width:64px;height:64px;font-size:34px;box-shadow:0 6px 0 #e58fb7,0 0 0 4px #fff;animation:beckon 1.6s ease-in-out infinite}
+#gAct.ttt{font-size:22px;letter-spacing:-2px}
+.gact{position:absolute;inset:0;z-index:22;background:linear-gradient(160deg,#ffe3ef,#f3e4ff 55%,#e1f1ff);overflow:hidden}
+.gact>.gactin{position:absolute;inset:0}
+#gActX{position:absolute;z-index:30;left:calc(var(--sl) + 10px);top:calc(var(--st) + 136px)}
+.gpuff{position:absolute;z-index:4100;pointer-events:none;width:0;height:0}
+.gpuff i{position:absolute;left:0;top:0;font-style:normal;line-height:1;transform:translate(-50%,-50%) scale(0);animation:gPuff .8s ease-out forwards}
+@keyframes gPuff{30%{transform:translate(calc(-50% + var(--dx)*.6),calc(-50% + var(--dy)*.6)) scale(1.1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(60deg);opacity:0}}
+/* --- decorate a cake with Cakey: Leah's picture is the stage (1672x941, fitted like home); tiles are hotspots --- */
+.gcake{position:absolute;inset:0;z-index:20;background:#f6d6c8;overflow:hidden}
+.ckt{position:absolute;border-radius:40px;touch-action:none}
+.ckt.say{animation:ckTile .45s ease-out}
+@keyframes ckTile{0%{background:rgba(255,255,255,.6)}100%{background:rgba(255,255,255,0)}}
+.ckt.sel{box-shadow:0 0 0 10px #fff,0 0 0 18px #ffd43b,0 0 40px 18px rgba(255,214,90,.7);animation:ckSel 1s ease-in-out infinite}
+@keyframes ckSel{50%{transform:scale(1.04)}}
+.ckt.ask{box-shadow:0 0 0 10px #fff,0 0 0 18px #f472b6;animation:ckSel 1s ease-in-out infinite}
+#ckTops{position:absolute;inset:0;pointer-events:none}
+.ctop{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg)) scale(var(--s,1));pointer-events:auto;touch-action:none}
+.ctop img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(120,60,40,.28))}
+.ctop.in img{animation:ckIn .4s cubic-bezier(.3,1.6,.6,1)}
+@keyframes ckIn{from{transform:scale(1.6) translateY(-30%);opacity:0}}
+.ctop.drag{z-index:900}
+.ctop.drag img{transform:scale(1.15);filter:drop-shadow(0 18px 10px rgba(120,60,40,.3))}
+.ctop.gone{transition:transform .45s ease-in,opacity .45s;opacity:0}
+.ckcakey{position:absolute;left:968px;top:712px;width:236px;transform-origin:50% 100%;filter:drop-shadow(0 10px 6px rgba(120,60,40,.25));touch-action:manipulation;z-index:950}
+.ckcakey img{width:100%;display:block;max-width:none;pointer-events:none}
+.ckcakey.chomp{animation:ckChomp .5s ease-in-out infinite}
+@keyframes ckChomp{50%{transform:scale(1.08,.9) translateY(4%)}}
+.ckl{position:absolute;left:calc(var(--sl) + 10px);top:calc(var(--st) + 136px);display:flex;flex-direction:column;gap:10px}
+#ckOk{position:absolute;right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 12px);width:60px;height:60px;background:var(--mint);box-shadow:0 6px 0 var(--mint-d);font-size:32px}
+#ckOk.beckon{animation:beckon 1.1s ease-in-out infinite}
+.ckcount{position:absolute;transform:translate(-50%,-50%);font:700 150px/1 var(--f);color:#f472b6;text-shadow:0 8px 0 #fff,0 0 22px #fff;pointer-events:none;animation:ckNum 1s ease-out forwards;z-index:999}
+@keyframes ckNum{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+/* --- the video player: no controls, a shield over it catches every tap --- */
+#gv{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,255,255,.55) 1.6px,transparent 2.2px) 0 0/30px 30px,linear-gradient(160deg,#ffd6ea,#e9d8ff 55%,#d4ecff)}
+#gv.off{visibility:hidden;pointer-events:none;z-index:-1}
+#gv.off *{pointer-events:none!important}
+.gvframe{position:relative;width:min(calc(90*var(--vw)),calc(84*var(--vh)*16/9));aspect-ratio:16/9;border-radius:30px;padding:8px;background:linear-gradient(135deg,#fff,#ffe6f3);box-shadow:0 0 0 5px #f7b6d4,0 14px 30px rgba(120,60,140,.35)}
+.gvframe::before,.gvframe::after{content:"";position:absolute;top:-24px;width:64px;height:48px;background:linear-gradient(#f7b6d4,#f49cc4);clip-path:polygon(50% 0,100% 100%,0 100%);z-index:-1}
+.gvframe::before{left:9%;transform:rotate(-14deg)} .gvframe::after{right:9%;transform:rotate(14deg)}
+.gvin{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;background:#2b1f3a}
+.gvin iframe,#gvHost{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;display:block}
+#gvShield{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,0);touch-action:none}
+#gv.tapme #gvShield{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,38% 28%,38% 72%,62% 72%,62% 28%,38% 28%)}
+#gvTap{position:absolute;left:50%;top:50%;z-index:4;width:min(calc(32*var(--vh)),150px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffd6ea);box-shadow:0 0 0 6px #fff,0 8px 20px rgba(120,60,140,.45);display:none;place-items:center;pointer-events:none;animation:beckon 1.1s ease-in-out infinite}
+#gvTap::after{content:"";margin-left:12%;border-style:solid;border-width:calc(min(calc(32*var(--vh)),150px)*.2) 0 calc(min(calc(32*var(--vh)),150px)*.2) calc(min(calc(32*var(--vh)),150px)*.32);border-color:transparent transparent transparent #ec4899}
+#gv.tapme #gvTap{display:grid}
+#gvLoad{position:absolute;inset:0;z-index:2;display:none;place-items:center;background:linear-gradient(160deg,#ffe3ef,#efe3ff)}
+#gv.loading #gvLoad{display:grid}
+#gvLoad div{display:flex;gap:14px}
+#gvLoad i{width:22px;height:22px;border-radius:50%;background:#f472b6;animation:thinkDot 1s ease-in-out infinite}
+#gvLoad i:nth-child(2){background:#a855f7;animation-delay:.15s}#gvLoad i:nth-child(3){background:#38bdf8;animation-delay:.3s}
+#gvMsg{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:linear-gradient(160deg,#ffe3ef,#efe3ff);font-size:min(calc(22*var(--vh)),110px)}
+#gv.oops #gvMsg{display:grid}
+body.vidOn #buddy,body.vidOn #bubble{display:none!important}
+body.vidPlay .hud{visibility:hidden;pointer-events:none}
+/* ===== /GABBY'S DOLLHOUSE ===== */
 
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
@@ -804,42 +811,32 @@ body.pediting #bubble.on{transform:translate(-50%,0)}
   </div>
 </section>
 
-<!-- ============ MY HOUSE (room + garden) ============ -->
-<section class="screen" id="s-house">
-  <div class="hroom" id="hRoom">
-    <div class="hin">
-      <div class="hwall"></div><div class="hwain"></div><div class="hfloor"></div><div class="hsun"></div>
-      <svg class="hdeco" id="hBunt" aria-hidden="true"></svg>
-      <img class="hdeco" id="hWin" alt="">
-      <img class="hdeco hdoor" id="hDoor" alt="" role="button" aria-label="Go to the garden">
-    </div>
-    <div class="hout">
-      <div class="gsky"></div><img class="hdeco gsun" alt=""><img class="hdeco gcloud c1" alt=""><img class="hdeco gcloud c2" alt="">
-      <div class="ghills"></div><div class="gfence"></div><div class="glawn"></div>
-      <div class="gfront"></div>
-      <img class="hdeco" id="hWin2" alt="">
-      <img class="hdeco hdoor" id="hDoor2" alt="" role="button" aria-label="Go back in the house">
-      <img class="hdeco gbush" alt="">
-    </div>
-    <div id="hItems"></div>
+
+<!-- ============ GABBY'S DOLLHOUSE: the house, a room, decorate a cake ============ -->
+<section class="screen" id="s-gabby">
+  <div class="gview" id="gHouse" hidden>
+    <button class="gside" id="gSideG" aria-label="Gabby"><img src="img/gabby/c_gabby.webp" alt=""></button>
+    <div class="gcard" id="gCard"><img src="img/gabby/house.webp" alt=""></div>
+    <button class="gside" id="gSideP" aria-label="Pandy Paws"><img src="img/gabby/c_pandy.webp" alt=""></button>
+    <div class="gnote" id="gNote" hidden>הסרטונים עובדים באתר 🎬</div>
   </div>
-  <div class="hbar" id="hBar">
-    <button class="hcoins" id="hCoins" aria-label="My coins"><img class="hcoin" alt=""><b class="hcN">0</b></button>
-    <button class="hbtn" id="hBoxBtn" aria-label="My box"><img alt=""><span class="n" id="hBoxN" hidden>0</span></button>
-    <button class="hbtn" id="hShopBtn" aria-label="Shop"><img alt=""></button>
+  <div class="gview" id="gRoom" hidden>
+    <div class="gstage" id="gStage"><div class="gfloor"></div><img class="gbg" id="gBg" alt=""><div id="gObjs"></div><div id="gChars"></div></div>
+    <div class="gtray" id="gTray"></div>
+    <div class="gbtns"><button class="hb" id="gBack" aria-label="Back to the dollhouse"><img src="img/gabby/housebtn.webp" alt=""></button><span class="grow"></span><button class="hb" id="gAct" aria-label="Activity" hidden>🎂</button><button class="hb" id="gGame" aria-label="Play">🎯</button></div>
   </div>
-  <div class="hshop" id="hShop">
-    <div class="hawn"></div>
-    <div class="hhead">
-      <button class="hcoins" id="hCoins2" aria-label="My coins"><img class="hcoin" alt=""><b class="hcN">0</b></button>
-      <div class="htabs"><button class="htab" id="hTabShop" aria-label="Shop"><img alt=""></button><button class="htab" id="hTabBox" aria-label="My box"><img alt=""></button></div>
-      <button class="hb" id="hShopX" aria-label="Close">✖️</button>
-    </div>
-    <div class="hcards" id="hCards"></div>
+  <div class="gcake" id="gCake" hidden>
+    <div class="blurbg" style="background-image:url(img/gabby/cake.webp)"></div>
+    <div class="stage" data-w="1672" data-h="941" id="ckStage"><img class="bg" src="img/gabby/cake.webp" alt=""><div id="ckTiles"></div><div id="ckTops"></div><button class="ckcakey" id="ckCakey" aria-label="Cakey"><img src="img/gabby/c_cakey.webp" alt=""></button></div>
+    <div class="ckl" id="ckL"><button class="hb" id="ckBack" aria-label="Back to the kitchen">⬅️</button><button class="hb" id="ckUndo" aria-label="Undo">↩️</button><button class="hb" id="ckClear" aria-label="Start again">🗑️</button></div>
+    <button class="hb" id="ckOk" aria-label="Done">✅</button>
   </div>
+  <div class="gact" id="gActBox" hidden><div class="gactin" id="gActIn"></div><button class="hb" id="gActX" aria-label="Back to the room">⬅️</button></div>
 </section>
 
 <!-- ============ OVERLAYS ============ -->
+<div id="gv" class="off" aria-hidden="true"><div class="gvframe"><div class="gvin"><div id="gvHost"></div><div id="gvLoad"><div><i></i><i></i><i></i></div></div><div id="gvMsg">😴</div><div id="gvShield"></div><div id="gvTap"></div></div></div></div>
+
 <div class="hud l" id="hudL">
   <button class="hb" id="homeBtn" aria-label="Home">🏠</button>
   <button class="hb" id="helpBtn" aria-label="Help in Hebrew">👂<svg class="flag" viewBox="0 0 22 16"><rect width="22" height="16" fill="#fff"/><rect y="2" width="22" height="2" fill="#2563eb"/><rect y="12" width="22" height="2" fill="#2563eb"/><path d="M11 4.6l2.6 4.5H8.4z M11 11.4L8.4 6.9h5.2z" fill="none" stroke="#2563eb" stroke-width=".9"/></svg></button>
@@ -865,6 +862,7 @@ body.pediting #bubble.on{transform:translate(-50%,0)}
 <div id="sa"></div>
 
 </div>
+<script src="roomgames.js" defer></script>
 <script>
 "use strict";
 /* ===== portrait phones: turn the whole game sideways so it always plays in landscape ===== */
@@ -1035,8 +1033,8 @@ function scheduler(){
     nextT+=SPB; step++;
   }
 }
-let duck=false;
-const musicWanted=()=>S.music&&musicOn&&!document.hidden;
+let duck=false, vidOn=false, actQuiet=false; // vidOn: a video plays (Gabby's dollhouse) - the game music waits
+const musicWanted=()=>S.music&&musicOn&&!document.hidden&&!vidOn&&!actQuiet;
 function setMusicLevel(){ if(!AC) return; const typing=document.activeElement&&document.activeElement.tagName==='INPUT';
   const want=musicWanted(), v=(want&&!typing)?(duck?.07:.42):0; musicG.gain.setTargetAtTime(v,AC.currentTime,duck?.08:.3);
   // only run the note scheduler while the music can be heard (saves battery, no runaway timers)
@@ -1186,7 +1184,7 @@ function go(name){
 $('#homeBtn').onclick=()=>{SFX.tap();go('home')};
 $('#flipBtn').onclick=()=>{ROTDIR=-ROTDIR;try{localStorage.setItem('karmi-rot',ROTDIR)}catch(e){}orient();fitStages();SFX.tap()};
 $('#helpBtn').onclick=()=>{
-  let k=cur; if(cur==='paint'&&!paintPic) k='free'; if(cur==='words'&&gameOn) k='game'; if(cur==='dress'&&dGoal) k='dgame'; if(cur==='letters'&&lMode==='name') k='names'; if(cur==='profile'&&pEditing) k='pedit'; if(!$('#ask').hidden) k='ask'; if(cur==='chat') k=cMode==='you'?'chatyou':cMode==='free'?'chatfree':'chat';
+  let k=cur; if(cur==='paint'&&!paintPic) k='free'; if(cur==='words'&&gameOn) k='game'; if(cur==='dress'&&dGoal) k='dgame'; if(cur==='letters'&&lMode==='name') k='names'; if(cur==='profile'&&pEditing) k='pedit'; if(!$('#ask').hidden) k='ask'; if(cur==='chat') k=cMode==='you'?'chatyou':cMode==='free'?'chatfree':'chat'; if(cur==='gabby') k=gHelpKey();
   const hb=$('#helpBtn');
   if(hb.classList.contains('speaking')){ if(Date.now()-(hb._t||0)<900) return; stopSpeech(); hb.classList.remove('speaking'); return } // second tap = stop (a quick double-tap is ignored)
   hb._t=Date.now(); hb.classList.add('speaking'); sayHe(HELP[k]||HELP.home).then(()=>hb.classList.remove('speaking'));
@@ -1209,7 +1207,7 @@ function fitStages(){
     // Wide phones already have that strip on both sides; on 16:9 phones shrink the picture a little.
     if(sc.id==='s-home'){const pad=68; if((W-w*k)/2<pad){Wa=W-pad; k=Math.min(Wa/w,H/h)}}
     // dress-up: HUD columns on BOTH sides (🏠👂🔄🎯 left, stickers/music right) — keep a strip free on each side
-    if(sc.id==='s-dress'){const pad=70; if((W-w*k)/2<pad){Wa=W-2*pad; x0=pad; k=Math.min(Wa/w,H/h)}}
+    if(sc.id==='s-dress'||sc.id==='gCake'){const pad=70; if((W-w*k)/2<pad){Wa=W-2*pad; x0=pad; k=Math.min(Wa/w,H/h)}}
     st.style.width=w+'px'; st.style.height=h+'px';
     st.style.transform=`translate(${x0+(Wa-w*k)/2}px,${(H-h*k)/2}px) scale(${k})`});
   if(cur==='paint') layoutBoard(); if(cur==='letters') layoutLetters();
@@ -1243,13 +1241,13 @@ let rewardQ=Promise.resolve();
 function award(){
   const before=rankOf(S.stk.length);
   const missing=STICKERS.filter(s=>!S.stk.includes(s.e)); const st=missing.length?rnd(missing):rnd(STICKERS);
-  S.stk.push(st.e); S.coins=(+S.coins||0)+10; saveS(); // every sticker also brings 10 coins for the house
+  S.stk.push(st.e); saveS();
   const after=rankOf(S.stk.length);
   const a=st.en.toLowerCase(), an=/^[aeio]/.test(a)?'An':'A'; // "a unicorn", "an ice cream"
   const nNow=S.stk.length; // the HUD counts up as each queued sticker lands, not all at once
   rewardQ=rewardQ.then(()=>{hudN=nNow;return showReward(st.e,'Great job!','כל הכבוד! קיבלת מדבקה של '+st.he+'!',`Great job, Carmi! ${an} ${a} sticker!`)});
   if(after!==before){const r=after.en.toLowerCase(); rewardQ=rewardQ.then(()=>showReward(after.e,'Level up!',`וואו! עלית דרגה! עכשיו את ${after.he}!`,`Wow! Level up! Now you are ${/^[aeio]/.test(r)?'an':'a'} ${r}!`,true))}
-  rewardQ=rewardQ.then(()=>{hudN=null;updHud();coinPop(10)});
+  rewardQ=rewardQ.then(()=>{hudN=null;updHud()});
 }
 let hudN=null;
 /* Celebration overlay. Always closes: tap anywhere after a moment, or by itself once Lumi has
@@ -1359,7 +1357,7 @@ $('#tTrash').onclick=()=>{const b=$('#tTrash'); clearTimeout(b._t);
   trashArmed=0;b.classList.remove('armed');pushUndo();clearPage();dirty=true;SFX.pop();say('New page!','דף חדש!')};
 $('#tDone').onclick=()=>{
   finishFill(); dirty=true; savePaint(); confetti(80);
-  if(actions>=4){actions=0;say('Beautiful!','יפהפה!');addCoins(3,$('#tDone'));setTimeout(award,900)} else {SFX.ding();say('Beautiful! Color some more!','יפה! תצבעי עוד קצת!')}
+  if(actions>=4){actions=0;say('Beautiful!','יפהפה!');setTimeout(award,900)} else {SFX.ding();say('Beautiful! Color some more!','יפה! תצבעי עוד קצת!')}
 };
 function clearPage(){px.fillStyle='#fff';px.fillRect(0,0,PW,PH)}
 function pushUndo(){finishFill(); try{const c=document.createElement('canvas');c.width=PW;c.height=PH;c.getContext('2d').drawImage(pc,0,0);undo.push(c);if(undo.length>6)undo.shift()}catch(e){}}
@@ -1592,7 +1590,7 @@ let gBusy=false;
 function pick(b,it,my){
   if(gBusy||!gameOn||my!==gRound||b.classList.contains('gone')) return;
   if(it===gTarget){gBusy=true;clearTimeout(gHintT);b.classList.remove('hint');b.classList.add('good');$$('#opts .gc').forEach(x=>{if(x!==b)x.classList.add('gone')});
-    SFX.ding();confetti(50);say('Yes! '+it.en+'!',it.he);addCoins(1,b);gScore++;const full=gScore%3===0;drawPips(full?3:undefined);
+    SFX.ding();confetti(50);say('Yes! '+it.en+'!',it.he);gScore++;const full=gScore%3===0;drawPips(full?3:undefined);
     setTimeout(()=>{ if(!gameOn||my!==gRound) return; gBusy=false;
       if(full){award();gBusy=true;rewardQ.then(()=>{gBusy=false;if(gameOn&&my===gRound){drawPips(0);nextRound()}})} else nextRound() },1800)}
   else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');SFX.oops();gMiss++;
@@ -1857,7 +1855,7 @@ function letterDone(){
   if(lMode==='abc'){
     const l=LETTERS[li], L0=li; rep++; buildReps(true);
     if(rep>=REPS){
-      confetti(140); SFX.sparkle(); lumiCheer(); addCoins(2,$('#lcanv')); speak(`Yay! You did it! ${l.say}! ${l.w}!`,'en'); lastHe=`כל הכבוד! האות ${l.L}. ${l.he}`; showBubble(`${l.L} ${l.L.toLowerCase()} - ${l.w}`);
+      confetti(140); SFX.sparkle(); lumiCheer(); speak(`Yay! You did it! ${l.say}! ${l.w}!`,'en'); lastHe=`כל הכבוד! האות ${l.L}. ${l.he}`; showBubble(`${l.L} ${l.L.toLowerCase()} - ${l.w}`);
       const fresh=!S.letters.includes(l.L); if(fresh){S.letters.push(l.L);saveS();setTimeout(award,1600)}
       buildAbc();
       const next=()=>{if(cur==='letters'&&lMode==='abc'&&li===L0&&rep>=REPS){li=(li+1)%26;rep=0;showLetter(true)}};
@@ -2331,7 +2329,7 @@ $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault
 
 /* ===== PROFILE ===== */
 /* Carmi's own page (the HUD star button): her avatar - drawn with the dress-up layers - standing on a stage with
-   her name on the front, all ranks, all stickers, coins and a few numbers. ✏️ opens the designer (picture tabs and
+   her name on the front, all ranks, all stickers and a few numbers. ✏️ opens the designer (picture tabs and
    tiles; every tap says the English name). The look is S.avatar, the name S.profileName ({disp,say,he}). */
 HELP.profile='זה הדף שלך, כרמי! זאת את, על הבמה. השמלה עם העיפרון, זה לעצב את הדמות שלך. הרמקול אומר את השם שלך באנגלית, ובמיקרופון הוורוד אפשר להגיד שם חדש. למעלה יש את הדרגות שלך, ולמטה את כל המדבקות. לחצי על מדבקה, ותשמעי איך קוראים לה באנגלית!';
 HELP.pedit='בחרי בצד מה לשנות: שיער, שמלה, חולצה, מכנסיים, נעליים, כובע, או צבע עור. ואז לחצי על התמונה שאת הכי אוהבת! הכפתור עם התמונה של משחק ההלבשה מעתיק את הבגדים משם, והקובייה מפתיעה אותך. כשסיימת, לחצי על הוי הירוק!';
@@ -2343,7 +2341,7 @@ function cleanLook(o){ const r=NEW_OUTFIT();
 const myLook=()=>cleanLook(S.avatar||AV_DEFAULT);
 const myName=()=>{const p=S.profileName; return p&&p.disp?p:NAMES[0]};   // NAMES[0] is CARMI
 const anA=w=>/^[aeiou]/i.test(w)?'an':'a';
-// masculine Hebrew number before a noun ("שלושה מטבעות", "שנים עשר ציורים")
+// masculine Hebrew number before a noun ("שלושה ציורים", "שנים עשר ציורים")
 function heNumM(n){
   const U=['','אחד','שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה'], U2=['','אחד','שניים','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה'], T=['','עשרה','עשרים','שלושים','ארבעים','חמישים','שישים','שבעים','שמונים','תשעים'];
   if(n<1||n>99) return String(n); if(n<10) return U[n]; if(n===10) return 'עשרה';
@@ -2398,10 +2396,9 @@ function setProfileName(n){
 async function countPics(){ try{ const d=await db(); if(!d) return 0;
   return await new Promise(res=>{ const q=d.transaction('pics').objectStore('pics').getAllKeys(); q.onsuccess=()=>res((q.result||[]).filter(k=>/^(p\d+|free)$/.test(k)).length); q.onerror=()=>res(0) }) }catch(e){ return 0 } }
 function drawStats(){
-  const st=$('#pStats'); st.innerHTML=''; const nL=S.letters.length, nW=S.myWords.length, coins=Math.max(0,Math.floor(+S.coins||0));
+  const st=$('#pStats'); st.innerHTML=''; const nL=S.letters.length, nW=S.myWords.length;
   const chip=(cls,e,n,fn)=>{ const b=document.createElement('button'); b.className='pchip '+cls; b.innerHTML=`<span class="e">${e}</span><span class="n">${n}</span>`;
     b.onclick=()=>{ SFX.tap(); b.classList.remove('say'); void b.offsetWidth; b.classList.add('say'); const [en,he]=fn(); speak(en,'en'); speak(he,'he',false); lastHe=he; showBubble(e+' '+en) }; st.appendChild(b); return b };
-  chip('coin','🪙',coins,()=>coins?[`You have ${coins===1?'one coin':coins+' coins'}!`,`יש לך ${coins===1?'מטבע אחד':heNumM(coins)+' מטבעות'}!`]:['Coins!','עוד אין לך מטבעות. תשחקי ותרוויחי מטבעות!']).setAttribute('aria-label','Coins');
   chip('ltr','🔤',nL,()=>nL?[`You wrote ${nL===1?'one letter':nL+' letters'}!`,`כתבת ${nL===1?'אות אחת':heNumF(nL)+' אותיות'}!`]:["Let's write letters!",'בואי נכתוב אותיות!']).setAttribute('aria-label','Letters');
   const pc=chip('pics','🎨',pPics==null?'·':pPics,()=>{const n=pPics||0; return n?[`You colored ${n===1?'one picture':n+' pictures'}!`,`צבעת ${n===1?'ציור אחד':heNumM(n)+' ציורים'}!`]:["Let's color!",'בואי נצבע ציור!']}); pc.setAttribute('aria-label','Pictures');
   chip('wds','🗣️',nW,()=>nW?[`You learned ${nW===1?'one word':nW+' words'}!`,`למדת ${nW===1?'מילה אחת':heNumF(nW)+' מילים'}!`]:["Let's learn words!",'בואי נלמד מילים!']).setAttribute('aria-label','Words');
@@ -2478,7 +2475,7 @@ function nudge(){
 }
 setInterval(()=>{
   // never interrupt: not while Lumi talks, a reward shows, the keyboard/mic box is open, or she is typing
-  if(cur==='start'||document.hidden||speaking||$('#reward').classList.contains('on')||!$('#ask').hidden||(document.activeElement&&document.activeElement.tagName==='INPUT')) return;
+  if(cur==='start'||document.hidden||speaking||vidOn||$('#reward').classList.contains('on')||!$('#ask').hidden||(document.activeElement&&document.activeElement.tagName==='INPUT')) return;
   const now=Date.now(); if(now-lastAct>80e3&&now-lastNag>170e3){lastNag=now;nudge()}
 },5000);
 document.addEventListener('visibilitychange',()=>{
@@ -2492,940 +2489,472 @@ go('start');
 // Words screen greeting
 const _go=go; go=function(n){_go(n); if(n==='words') say('Words!','מילים! לחצי על תמונה'); if(n==='letters'){lMode='abc';$('#namePick').hidden=true;showLetter(true)} if(n==='dress'){preloadLooks();say('Dress up!','בואי נלביש!')} if(n==='pics') say('Pick a picture!','בחרי ציור!'); if(n==='chat'){$('#bubble').classList.remove('on');setCMode(cMode)}};
 
-/* ===== MY HOUSE ===== */
-/* Carmi's house: a room and a garden she fills by buying things with coins (S.coins) that she earns in the games.
-   Every thing is a small picture-book SVG drawn here (no emoji), placed by dragging; Lumi says where it is ("The lamp is on the table!"). */
-const HLG=(id,a,b,x2=0,y2=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const HRG=(id,a,b,cx=.38,cy=.32,r=.75)=>`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
-// scallop edge along a horizontal line: n bumps from x0 to x1 at y, bump depth d (positive = down)
-function hScal(x0,x1,y,n,d){const w=(x1-x0)/n;let p='';for(let i=0;i<n;i++)p+=` Q${(x0+w*i+w/2).toFixed(1)} ${y+d*2} ${(x0+w*(i+1)).toFixed(1)} ${y}`;return p}
-const HHEART=(x,y,s,fill,st='')=>`<path d="M${x} ${y+s*.9} C${x-s*1.3} ${y} ${x-s*.9} ${y-s*.85} ${x} ${y-s*.3} C${x+s*.9} ${y-s*.85} ${x+s*1.3} ${y} ${x} ${y+s*.9} Z" fill="${fill}" ${st}/>`;
-function hLeaf(x,y,len,wd,ang,c1,c2){return `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="M0 0 Q${wd} ${-len*.45} 0 ${-len} Q${-wd} ${-len*.45} 0 0 Z" fill="${c1}" stroke="${c2}" stroke-width="2.4"/><path d="M0 -4 Q${wd*.12} ${-len*.5} 0 ${-len*.86}" fill="none" stroke="${c2}" stroke-width="1.8" opacity=".7"/></g>`}
-// the blanket's front: straight top, scalloped hem
-const HBLK=(()=>{let p='M6 18 H234 V88',n=9,w=228/n;for(let i=0;i<n;i++){const x=234-w*i;p+=` Q${(x-w/2).toFixed(1)} 106 ${(x-w).toFixed(1)} 88`}return p+' Z'})();
-// id: [viewBox width, height, ()=>defs, body]
-const HART={
-bed:[300,178,()=>`${HLG('f','#e6d5fb','#b996ea')}${HLG('m','#ffffff','#efe6f8')}${HLG('h','#efe2ff','#c4a5ef',1,0)}`,`
- <rect x="22" y="146" width="18" height="28" rx="6" fill="#a982dc" stroke="#7f58b8" stroke-width="3"/>
- <rect x="258" y="146" width="18" height="28" rx="6" fill="#a982dc" stroke="#7f58b8" stroke-width="3"/>
- <path d="M10 160 V54 A30 30 0 0 1 70 54 V160 Z" fill="url(#h)" stroke="#7f58b8" stroke-width="3.5"/>
- <circle cx="40" cy="20" r="8" fill="#f7b6d0" stroke="#d77ea6" stroke-width="3"/>
- ${HHEART(40,66,14,'#f9c4da','stroke="#d77ea6" stroke-width="3"')}
- <path d="M20 58 V140" stroke="#fff" stroke-width="5" opacity=".55"/>
- <rect x="36" y="116" width="236" height="38" rx="14" fill="url(#f)" stroke="#7f58b8" stroke-width="3.5"/>
- <path d="M50 124 H258" stroke="#fff" stroke-width="4" opacity=".5"/>
- <rect x="52" y="90" width="214" height="36" rx="16" fill="url(#m)" stroke="#c8b3e3" stroke-width="3"/>
- ${[72,98,124,150,176,202,228,252].map((x,i)=>`<circle cx="${x}" cy="${i%2?104:112}" r="3.6" fill="#f7c3da"/>`).join('')}
- <path d="M240 160 V92 A25 25 0 0 1 290 92 V160 Z" fill="url(#h)" stroke="#7f58b8" stroke-width="3.5"/>
- <path d="M265 92 l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff3a6" stroke="#e7b84a" stroke-width="2.2"/>
- <circle cx="265" cy="60" r="7" fill="#f7b6d0" stroke="#d77ea6" stroke-width="3"/>
- <path d="M249 100 V150" stroke="#fff" stroke-width="4" opacity=".5"/>`],
-
-pillow:[136,84,()=>`${HRG('p','#fff6fa','#f6b3cf',.4,.3,.8)}`,`
- <path d="M16 24 Q8 8 26 10 Q68 2 110 10 Q128 8 120 24 Q128 42 120 60 Q128 76 110 74 Q68 82 26 74 Q8 76 16 60 Q8 42 16 24 Z" fill="url(#p)" stroke="#dc86ab" stroke-width="3"/>
- <path d="M26 22 Q68 15 110 22 Q116 42 110 62 Q68 69 26 62 Q20 42 26 22 Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="5 5" opacity=".9"/>
- ${HHEART(68,42,10,'#ec8fb6')}
- <ellipse cx="44" cy="24" rx="14" ry="5" fill="#fff" opacity=".7" transform="rotate(-8 44 24)"/>`],
-
-blanket:[240,108,()=>{const sq=['#f9c4da','#c9f0d8','#fff0a8','#dcc8fa','#bfe3fb'];let r='';
-  for(let i=0;i<8;i++)for(let j=0;j<3;j++)r+=`<rect x="${6+i*28.5}" y="${18+j*29}" width="28.5" height="29" fill="${sq[(i+j*3)%5]}"/>`;
-  return `<clipPath id="c"><path d="${HBLK}"/></clipPath><g id="q">${r}</g>`},`
- <path d="M12 6 Q12 2 18 2 H222 Q228 2 228 6 L234 18 H6 Z" fill="#fde2ee" stroke="#d985a9" stroke-width="3"/>
- <path d="M18 9 H222" stroke="#fff" stroke-width="3" opacity=".8"/>
- <g clip-path="url(#c)"><use href="#q"/>
- ${[34.5,63,91.5,120,148.5,177,205.5].map(x=>`<path d="M${x} 20 V100" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`).join('')}
- <path d="M6 47 H234 M6 76 H234" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
- <path d="M6 20 H234" stroke="rgba(150,90,140,.18)" stroke-width="6"/></g>
- <path d="${HBLK}" fill="none" stroke="#d985a9" stroke-width="3"/>`],
-
-lamp:[124,184,()=>`${HLG('s','#fff7c9','#ffd27e')}${HLG('b','#e9dafe','#b48fe6')}${HLG('g','#ffe9a8','#e2b24e',1,0)}`,`
- <path d="M30 168 Q32 142 62 140 Q92 142 94 168 Q94 176 86 176 H38 Q30 176 30 168 Z" fill="url(#b)" stroke="#8462bf" stroke-width="3"/>
- <path d="M44 156 Q52 148 62 147" stroke="#fff" stroke-width="3.5" opacity=".6"/>
- <rect x="57" y="82" width="10" height="62" rx="4" fill="url(#g)" stroke="#c0913a" stroke-width="2.6"/>
- <circle cx="62" cy="112" r="7" fill="url(#g)" stroke="#c0913a" stroke-width="2.6"/>
- <path d="M34 14 Q34 8 40 8 H84 Q90 8 90 14 L110 82 Q111 88 104 88 H20 Q13 88 14 82 Z" fill="url(#s)" stroke="#d9a344" stroke-width="3"/>
- ${[40,52,62,72,84].map((x,i)=>`<path d="M${x} 12 L${14+i*24} 86" stroke="#f0c46a" stroke-width="1.8" opacity=".6"/>`).join('')}
- <path d="M16 88${hScal(16,108,88,8,4)}" fill="#f9c4da" stroke="#dc86ab" stroke-width="2.6"/>
- <path d="M38 18 L26 74" stroke="#fff" stroke-width="5" opacity=".7"/>`],
-
-table:[264,164,()=>`${HLG('t','#fbe3c0','#efc28f')}${HLG('e','#f2c792','#d9a066')}${HLG('l','#f0c38c','#d29a5f',1,0)}`,`
- <rect x="56" y="40" width="14" height="104" rx="6" fill="#c9915a" stroke="#a36f40" stroke-width="3"/>
- <rect x="194" y="40" width="14" height="104" rx="6" fill="#c9915a" stroke="#a36f40" stroke-width="3"/>
- <path d="M28 14 Q30 6 40 6 H224 Q234 6 236 14 L246 30 H18 Z" fill="url(#t)" stroke="#b07a48" stroke-width="3"/>
- <path d="M44 12 H210" stroke="#fff" stroke-width="3" opacity=".6"/>
- <rect x="12" y="28" width="240" height="20" rx="8" fill="url(#e)" stroke="#b07a48" stroke-width="3"/>
- <path d="M20 46${hScal(20,244,46,8,5)}" fill="#fbe3c0" stroke="#b07a48" stroke-width="2.4"/>
- <path d="M28 52 L32 158 Q32 162 38 162 H44 Q48 162 48 158 L50 52 Z" fill="url(#l)" stroke="#a36f40" stroke-width="3"/>
- <path d="M214 52 L216 158 Q216 162 222 162 H228 Q232 162 232 158 L236 52 Z" fill="url(#l)" stroke="#a36f40" stroke-width="3"/>
- <path d="M36 60 V150 M220 60 V150" stroke="#fff" stroke-width="2.5" opacity=".45"/>`],
-
-chair:[136,206,()=>`${HLG('w','#fbe1bf','#e8b47c')}${HLG('c','#ffe0ee','#f4a9c8')}${HLG('d','#e2b07a','#c38a54',1,0)}`,`
- <rect x="34" y="132" width="12" height="54" rx="5" fill="#c38a54" stroke="#a36f40" stroke-width="3"/>
- <rect x="92" y="132" width="12" height="54" rx="5" fill="#c38a54" stroke="#a36f40" stroke-width="3"/>
- <path d="M26 118 V30 Q26 8 48 8 H90 Q112 8 112 30 V118" fill="url(#w)" stroke="#a36f40" stroke-width="3.2"/>
- <path d="M40 112 V40 Q40 24 56 24 H82 Q98 24 98 40 V112 Z" fill="#fff5e8" stroke="#a36f40" stroke-width="2.6"/>
- ${HHEART(69,58,15,'#f6a9c8','stroke="#d77ea6" stroke-width="2.6"')}
- <path d="M32 26 V108" stroke="#fff" stroke-width="3" opacity=".6"/>
- <path d="M14 116 Q16 108 26 108 H112 Q122 108 124 116 L128 128 H10 Z" fill="url(#c)" stroke="#d77ea6" stroke-width="3"/>
- <rect x="8" y="126" width="122" height="16" rx="7" fill="url(#w)" stroke="#a36f40" stroke-width="3"/>
- <path d="M14 140 L18 198 Q18 202 23 202 H28 Q32 202 32 198 L34 140 Z" fill="url(#d)" stroke="#a36f40" stroke-width="3"/>
- <path d="M104 140 L106 198 Q106 202 111 202 H116 Q120 202 120 198 L124 140 Z" fill="url(#d)" stroke="#a36f40" stroke-width="3"/>
- <path d="M30 114 H108" stroke="#fff" stroke-width="3" opacity=".6"/>`],
-
-sofa:[310,176,()=>`${HLG('s','#d6f4e2','#9fd9b8')}${HLG('k','#e4f9ec','#b3e3c7')}${HLG('a','#c9efda','#8fcfab',1,0)}`,`
- <ellipse cx="62" cy="166" rx="12" ry="7" fill="#d8a06a" stroke="#a87443" stroke-width="2.6"/>
- <ellipse cx="248" cy="166" rx="12" ry="7" fill="#d8a06a" stroke="#a87443" stroke-width="2.6"/>
- <rect x="34" y="14" width="242" height="96" rx="34" fill="url(#s)" stroke="#5fa77f" stroke-width="3.2"/>
- <path d="M155 22 V100" stroke="#5fa77f" stroke-width="2.6" opacity=".6"/>
- ${[[95,52],[215,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#7cc39b"/><path d="M${x-28} ${y-14} Q${x} ${y-24} ${x+28} ${y-14}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".6"/>`).join('')}
- <rect x="30" y="112" width="250" height="44" rx="16" fill="url(#a)" stroke="#5fa77f" stroke-width="3.2"/>
- <rect x="50" y="86" width="106" height="36" rx="16" fill="url(#k)" stroke="#5fa77f" stroke-width="3"/>
- <rect x="154" y="86" width="106" height="36" rx="16" fill="url(#k)" stroke="#5fa77f" stroke-width="3"/>
- <path d="M64 94 H140 M168 94 H244" stroke="#fff" stroke-width="3.5" opacity=".7"/>
- <path d="M6 96 Q6 66 32 66 Q58 66 58 96 V146 Q58 158 46 158 H18 Q6 158 6 146 Z" fill="url(#s)" stroke="#5fa77f" stroke-width="3.2"/>
- <path d="M252 96 Q252 66 278 66 Q304 66 304 96 V146 Q304 158 292 158 H264 Q252 158 252 146 Z" fill="url(#s)" stroke="#5fa77f" stroke-width="3.2"/>
- <ellipse cx="32" cy="88" rx="14" ry="9" fill="none" stroke="#5fa77f" stroke-width="2.4" opacity=".7"/>
- <ellipse cx="278" cy="88" rx="14" ry="9" fill="none" stroke="#5fa77f" stroke-width="2.4" opacity=".7"/>
- <path d="M16 104 V146 M262 104 V146" stroke="#fff" stroke-width="3.5" opacity=".6"/>`],
-
-bookshelf:[184,256,()=>`${HLG('w','#f9dcb6','#e2ac72')}${HLG('i','#e3b582','#c99257')}`,`
- <rect x="8" y="10" width="168" height="236" rx="12" fill="url(#w)" stroke="#a36f40" stroke-width="3.5"/>
- <rect x="20" y="22" width="144" height="62" rx="5" fill="url(#i)"/>
- <rect x="20" y="96" width="144" height="62" rx="5" fill="url(#i)"/>
- <rect x="20" y="170" width="144" height="62" rx="5" fill="url(#i)"/>
- ${(()=>{const B=[['#f7a8c8','#d6779f'],['#b5e4c8','#69b48b'],['#fde58a','#d8b445'],['#c9b0f2','#8f6bc9'],['#a9d8f5','#5fa5d6'],['#ffc29e','#de8c5c']];let s='';
-  const row=(y,list)=>{let x=24;for(const [w,h,c,t] of list){const [f,o]=B[c];
-    if(t){s+=`<g transform="rotate(${t} ${x} ${y+60})"><rect x="${x}" y="${y+60-h}" width="${w}" height="${h}" rx="3" fill="${f}" stroke="${o}" stroke-width="2.4"/></g>`;x+=w+10;continue}
-    s+=`<rect x="${x}" y="${y+60-h}" width="${w}" height="${h}" rx="3" fill="${f}" stroke="${o}" stroke-width="2.4"/><path d="M${x+3} ${y+66-h} H${x+w-3} M${x+3} ${y+52} H${x+w-3}" stroke="#fff" stroke-width="2" opacity=".8"/>`;x+=w+2}};
-  row(22,[[16,50,0],[13,44,1],[18,54,3],[14,40,2],[16,48,4]]);
-  s+=`<g transform="translate(130 82)"><path d="M-12 0 L-9 -16 H9 L12 0 Z" fill="#ffc29e" stroke="#de8c5c" stroke-width="2.4"/>${hLeaf(0,-15,20,8,-30,'#9bd8a9','#5ea873')}${hLeaf(0,-15,22,8,20,'#86cc96','#5ea873')}</g>`;
-  row(96,[[14,46,4],[18,52,5],[12,40,0],[16,50,1],[14,44,3],[16,48,2]]);
-  s+=`<g transform="translate(36 220)"><circle r="12" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.4"/><path d="M-4-4l4 4 4-4" stroke="#fff" stroke-width="2" fill="none"/></g>`;
-  let x0=56; for(const [w,h,c] of [[18,54,1],[14,46,3],[16,50,0],[13,42,2]]){const [f,o]=B[c];s+=`<rect x="${x0}" y="${230-h}" width="${w}" height="${h}" rx="3" fill="${f}" stroke="${o}" stroke-width="2.4"/><path d="M${x0+3} ${236-h} H${x0+w-3} M${x0+3} ${222} H${x0+w-3}" stroke="#fff" stroke-width="2" opacity=".8"/>`;x0+=w+2}
-  s+=`<g transform="rotate(-14 130 232)"><rect x="124" y="194" width="16" height="38" rx="3" fill="#a9d8f5" stroke="#5fa5d6" stroke-width="2.4"/></g>`;
-  return s})()}
- <rect x="12" y="82" width="160" height="14" rx="4" fill="url(#w)" stroke="#a36f40" stroke-width="3"/>
- <rect x="12" y="156" width="160" height="14" rx="4" fill="url(#w)" stroke="#a36f40" stroke-width="3"/>
- <rect x="12" y="230" width="160" height="12" rx="4" fill="url(#w)" stroke="#a36f40" stroke-width="3"/>
- <path d="M14 18 V236" stroke="#fff" stroke-width="3.5" opacity=".55"/>
- <rect x="2" y="4" width="180" height="14" rx="7" fill="url(#w)" stroke="#a36f40" stroke-width="3.2"/>`],
-
-rug:[330,104,()=>`${HRG('r','#fff7fb','#f8cfe0',.5,.45,.7)}`,`
- <g stroke="#dd8bb0" stroke-width="2.6">${Array.from({length:30},(_,i)=>{const a=i/30*Math.PI*2;return `<circle cx="${(165+150*Math.cos(a)).toFixed(1)}" cy="${(52+42*Math.sin(a)).toFixed(1)}" r="13" fill="#f6a9c8"/>`}).join('')}</g>
- <ellipse cx="165" cy="52" rx="150" ry="42" fill="#f6a9c8"/>
- <ellipse cx="165" cy="52" rx="138" ry="36" fill="url(#r)" stroke="#e79bbd" stroke-width="2.6"/>
- <ellipse cx="165" cy="52" rx="112" ry="27" fill="none" stroke="#c9b0f2" stroke-width="7"/>
- <ellipse cx="165" cy="52" rx="112" ry="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/>
- <ellipse cx="165" cy="52" rx="80" ry="18" fill="none" stroke="#b5e4c8" stroke-width="6"/>
- ${[0,1,2,3,4,5].map(i=>{const a=i/6*Math.PI*2;return `<ellipse cx="${(165+22*Math.cos(a)).toFixed(1)}" cy="${(52+7*Math.sin(a)).toFixed(1)}" rx="12" ry="5" fill="#fde58a" stroke="#e0b54a" stroke-width="1.8"/>`}).join('')}
- <ellipse cx="165" cy="52" rx="9" ry="4.5" fill="#f6a9c8"/>`],
-
-plant:[146,214,()=>`${HLG('p','#ffd9c4','#f2a07b')}${HLG('r','#ffe6d6','#f4b393')}`,`
- ${hLeaf(73,140,96,26,-38,'#8fd3a0','#4f9d68')}${hLeaf(73,140,104,26,36,'#8fd3a0','#4f9d68')}
- ${hLeaf(73,140,118,28,-8,'#a6deb3','#4f9d68')}${hLeaf(73,140,84,24,-62,'#b6e6c0','#4f9d68')}${hLeaf(73,140,86,24,64,'#b6e6c0','#4f9d68')}
- ${hLeaf(73,140,96,24,14,'#7fc995','#4f9d68')}
- <path d="M38 146 H108 L98 204 Q97 210 90 210 H56 Q49 210 48 204 Z" fill="url(#p)" stroke="#cc7a55" stroke-width="3.2"/>
- <rect x="30" y="134" width="86" height="20" rx="8" fill="url(#r)" stroke="#cc7a55" stroke-width="3.2"/>
- ${HHEART(73,178,9,'#fff','opacity=".85"')}
- <path d="M42 140 H104" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M56 160 L60 200" stroke="#fff" stroke-width="3" opacity=".45"/>`],
-
-vase:[104,154,()=>`${HLG('v','#d8f0ff','#9fd0f2')}`,`
- <path d="M52 92 Q50 60 52 34" stroke="#5ea873" stroke-width="3.5" fill="none"/>
- <path d="M50 92 Q36 64 24 46" stroke="#5ea873" stroke-width="3.5" fill="none"/>
- <path d="M54 92 Q68 64 80 44" stroke="#5ea873" stroke-width="3.5" fill="none"/>
- ${hLeaf(50,88,40,10,-30,'#9bd8a9','#5ea873')}${hLeaf(54,88,38,10,34,'#9bd8a9','#5ea873')}
- <path d="M40 28 Q38 6 46 4 L52 14 L58 4 Q66 6 64 28 Q60 40 52 40 Q44 40 40 28 Z" transform="translate(0 2)" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.6"/>
- <path d="M12 40 Q10 18 18 16 L24 26 L30 16 Q38 18 36 40 Q32 52 24 52 Q16 52 12 40 Z" fill="#fde58a" stroke="#d8b445" stroke-width="2.6"/>
- <path d="M68 38 Q66 16 74 14 L80 24 L86 14 Q94 16 92 38 Q88 50 80 50 Q72 50 68 38 Z" fill="#c9b0f2" stroke="#8f6bc9" stroke-width="2.6"/>
- <path d="M34 84 H70 Q72 92 66 98 Q86 112 84 128 Q82 148 52 148 Q22 148 20 128 Q18 112 38 98 Q32 92 34 84 Z" fill="url(#v)" stroke="#5fa5d6" stroke-width="3"/>
- <path d="M30 118 Q30 106 42 102" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>
- ${HHEART(58,126,7,'#f7a8c8')}`],
-
-curtains:[286,236,()=>`${HLG('c','#ffe3ef','#f4a9c8',1,0)}${HLG('d','#f4a9c8','#ffe3ef',1,0)}${HLG('g','#ffe9a8','#e2b24e')}`,`
- <path d="M14 26 H104 Q96 80 80 136 Q98 182 112 230 H10 Q6 180 22 140 Q12 90 14 26 Z" fill="url(#c)" stroke="#d6779f" stroke-width="3"/>
- <path d="M38 30 Q36 90 46 138 Q36 190 34 228 M62 30 Q60 90 64 138 Q60 190 66 228 M84 30 Q80 90 74 136" stroke="#e48bb0" stroke-width="2.4" fill="none" opacity=".6"/>
- <path d="M272 26 H182 Q190 80 206 136 Q188 182 174 230 H276 Q280 180 264 140 Q274 90 272 26 Z" fill="url(#d)" stroke="#d6779f" stroke-width="3"/>
- <path d="M248 30 Q250 90 240 138 Q250 190 252 228 M224 30 Q226 90 222 138 Q226 190 220 228 M202 30 Q206 90 212 136" stroke="#e48bb0" stroke-width="2.4" fill="none" opacity=".6"/>
- <path d="M20 140 Q50 128 84 136" stroke="#c9b0f2" stroke-width="7" fill="none"/>
- <path d="M266 140 Q236 128 202 136" stroke="#c9b0f2" stroke-width="7" fill="none"/>
- <g transform="translate(80 136)"><path d="M0 0 Q-12 -12 -18 -2 Q-12 10 0 0 Q12 -12 18 -2 Q12 10 0 0 Z M0 0 L-6 14 M0 0 L6 14" fill="#dcc8fa" stroke="#8f6bc9" stroke-width="2.4"/></g>
- <g transform="translate(206 136)"><path d="M0 0 Q-12 -12 -18 -2 Q-12 10 0 0 Q12 -12 18 -2 Q12 10 0 0 Z M0 0 L-6 14 M0 0 L6 14" fill="#dcc8fa" stroke="#8f6bc9" stroke-width="2.4"/></g>
- <path d="M8 18 H278 V34${hScal(278,8,34,9,7)} Z" fill="#f7b6d0" stroke="#d6779f" stroke-width="3"/>
- <path d="M14 24 H272" stroke="#fff" stroke-width="3" opacity=".6"/>
- <rect x="4" y="10" width="278" height="9" rx="4.5" fill="url(#g)" stroke="#c0913a" stroke-width="2.4"/>
- <circle cx="8" cy="14.5" r="8" fill="url(#g)" stroke="#c0913a" stroke-width="2.4"/><circle cx="278" cy="14.5" r="8" fill="url(#g)" stroke="#c0913a" stroke-width="2.4"/>`],
-
-teddy:[154,170,()=>`${HRG('b','#f6d3a8','#d99c62')}${HRG('m','#fff4e3','#f1d6b2')}`,`
- <circle cx="40" cy="30" r="20" fill="url(#b)" stroke="#a46e43" stroke-width="3"/><circle cx="40" cy="30" r="10" fill="#f6c3b5"/>
- <circle cx="114" cy="30" r="20" fill="url(#b)" stroke="#a46e43" stroke-width="3"/><circle cx="114" cy="30" r="10" fill="#f6c3b5"/>
- <ellipse cx="77" cy="118" rx="44" ry="42" fill="url(#b)" stroke="#a46e43" stroke-width="3"/>
- <ellipse cx="77" cy="124" rx="24" ry="24" fill="url(#m)"/>
- <ellipse cx="30" cy="110" rx="14" ry="24" transform="rotate(30 30 110)" fill="url(#b)" stroke="#a46e43" stroke-width="3"/>
- <ellipse cx="124" cy="110" rx="14" ry="24" transform="rotate(-30 124 110)" fill="url(#b)" stroke="#a46e43" stroke-width="3"/>
- <ellipse cx="42" cy="152" rx="22" ry="16" fill="url(#b)" stroke="#a46e43" stroke-width="3"/><ellipse cx="38" cy="154" rx="11" ry="9" fill="#f6c3b5"/>
- <ellipse cx="112" cy="152" rx="22" ry="16" fill="url(#b)" stroke="#a46e43" stroke-width="3"/><ellipse cx="116" cy="154" rx="11" ry="9" fill="#f6c3b5"/>
- <circle cx="77" cy="56" r="40" fill="url(#b)" stroke="#a46e43" stroke-width="3"/>
- <ellipse cx="77" cy="70" rx="18" ry="14" fill="url(#m)" stroke="#d2a77a" stroke-width="2"/>
- <ellipse cx="77" cy="63" rx="7" ry="5" fill="#6b4a3a"/>
- <path d="M77 68 V74 M70 75 Q77 81 84 75" stroke="#6b4a3a" stroke-width="2.6" fill="none"/>
- <circle cx="61" cy="50" r="5" fill="#4a3346"/><circle cx="93" cy="50" r="5" fill="#4a3346"/>
- <circle cx="63" cy="48" r="1.8" fill="#fff"/><circle cx="95" cy="48" r="1.8" fill="#fff"/>
- <ellipse cx="52" cy="66" rx="7" ry="4" fill="#f7a8c0" opacity=".7"/><ellipse cx="102" cy="66" rx="7" ry="4" fill="#f7a8c0" opacity=".7"/>
- <g transform="translate(77 96)"><path d="M0 0 Q-16 -14 -24 -2 Q-16 12 0 0 Q16 -14 24 -2 Q16 12 0 0 Z" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.6"/><circle r="4.5" fill="#f490b6" stroke="#d6779f" stroke-width="2"/></g>
- <path d="M54 26 Q64 20 74 20" stroke="#fff" stroke-width="3.5" fill="none" opacity=".6"/>`],
-
-toybox:[204,176,()=>`${HLG('b','#e3d2fb','#b893ea')}${HLG('l','#d2bdf6','#a882df')}${HLG('f','#f3ebff','#d9c6f7')}`,`
- <path d="M24 70 L40 14 Q42 8 48 8 H156 Q162 8 164 14 L180 70 Z" fill="url(#l)" stroke="#7f58b8" stroke-width="3"/>
- <path d="M48 16 H156" stroke="#fff" stroke-width="3" opacity=".5"/>
- <g transform="translate(60 60) rotate(-18)"><path d="M0 -26 l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#fff3a6" stroke="#e0b54a" stroke-width="2.6"/></g>
- <rect x="56" y="58" width="5" height="22" fill="#f7a8c8" stroke="#d6779f" stroke-width="1.6"/>
- <circle cx="140" cy="60" r="20" fill="#a9d8f5" stroke="#5fa5d6" stroke-width="2.6"/><path d="M122 54 Q140 66 158 54" stroke="#fff" stroke-width="4" fill="none"/>
- <g transform="translate(96 46)"><ellipse cx="0" cy="14" rx="18" ry="12" fill="#ffe27a" stroke="#d8b445" stroke-width="2.6"/><circle cx="6" cy="-2" r="11" fill="#ffe27a" stroke="#d8b445" stroke-width="2.6"/><path d="M15 -2 l9 2 -9 4z" fill="#ffa86b" stroke="#de8c5c" stroke-width="1.8"/><circle cx="8" cy="-4" r="2" fill="#4a3346"/></g>
- <rect x="14" y="66" width="176" height="104" rx="14" fill="url(#b)" stroke="#7f58b8" stroke-width="3.4"/>
- <rect x="32" y="84" width="140" height="68" rx="12" fill="url(#f)" stroke="#9c79d4" stroke-width="2.6"/>
- <path d="M58 118 l6 12 13 2 -9 9 2 13 -12 -6 -12 6 2 -13 -9 -9 13 -2z" transform="translate(0 -18)" fill="#fde58a" stroke="#d8b445" stroke-width="2.2"/>
- ${HHEART(102,116,13,'#f7a8c8','stroke="#d6779f" stroke-width="2.2"')}
- <circle cx="146" cy="116" r="12" fill="#b5e4c8" stroke="#69b48b" stroke-width="2.2"/>
- <path d="M22 76 V160" stroke="#fff" stroke-width="3.5" opacity=".5"/>`],
-
-ball:[104,104,()=>`<clipPath id="k"><circle cx="52" cy="52" r="46"/></clipPath><clipPath id="L"><rect width="52" height="104"/></clipPath><clipPath id="R"><rect x="52" width="52" height="104"/></clipPath>${HRG('s','rgba(255,255,255,0)','rgba(110,60,120,.3)',.34,.28,.85)}`,`
- <g clip-path="url(#k)"><g transform="rotate(-24 52 52)">
-  <g clip-path="url(#L)"><rect x="-20" y="-20" width="144" height="144" fill="#b5e4c8"/><ellipse cx="52" cy="52" rx="44" ry="48" fill="#f7a8c8"/></g>
-  <g clip-path="url(#R)"><rect x="-20" y="-20" width="144" height="144" fill="#fde58a"/><ellipse cx="52" cy="52" rx="44" ry="48" fill="#8fcdf3"/></g>
-  <ellipse cx="52" cy="52" rx="19" ry="48" fill="#fffaf3"/>
-  <ellipse cx="52" cy="6" rx="9" ry="5" fill="#fff" stroke="#c886a8" stroke-width="2"/>
- </g><circle cx="52" cy="52" r="46" fill="url(#s)"/></g>
- <circle cx="52" cy="52" r="46" fill="none" stroke="#c886a8" stroke-width="3"/>
- <ellipse cx="72" cy="28" rx="10" ry="5.5" fill="#fff" opacity=".8" transform="rotate(40 72 28)"/>`],
-
-dollhouse:[214,236,()=>`${HLG('r','#ffc6dc','#ef90b6')}${HLG('w','#fffaf2','#f6e6cf')}`,`
- <rect x="150" y="22" width="20" height="40" rx="3" fill="#f2b39a" stroke="#c97a5e" stroke-width="2.8"/>
- <path d="M8 104 L107 18 L206 104 Z" fill="url(#r)" stroke="#d06a96" stroke-width="3.4"/>
- <path d="M44 74${hScal(44,170,74,6,4)} M28 90${hScal(28,186,90,8,4)} M62 58${hScal(62,152,58,4,4)}" fill="none" stroke="#e07aa5" stroke-width="2.4"/>
- <circle cx="107" cy="68" r="12" fill="#c8e6fb" stroke="#d06a96" stroke-width="2.8"/>
- <rect x="26" y="100" width="162" height="124" rx="6" fill="url(#w)" stroke="#c6a27e" stroke-width="3.2"/>
- ${[[44,114],[136,114]].map(([x,y])=>`<rect x="${x}" y="${y}" width="34" height="32" rx="4" fill="#c8e6fb" stroke="#9d7a5a" stroke-width="2.6"/><path d="M${x+17} ${y} V${y+32} M${x} ${y+16} H${x+34}" stroke="#9d7a5a" stroke-width="2"/><path d="M${x} ${y} Q${x+8} ${y+14} ${x+2} ${y+30} M${x+34} ${y} Q${x+26} ${y+14} ${x+32} ${y+30}" stroke="#f7a8c8" stroke-width="4" fill="none"/><rect x="${x-3}" y="${y+31}" width="40" height="5" rx="2" fill="#f2d6b6" stroke="#9d7a5a" stroke-width="1.8"/>`).join('')}
- <rect x="40" y="168" width="38" height="30" rx="4" fill="#c8e6fb" stroke="#9d7a5a" stroke-width="2.6"/><path d="M59 168 V198" stroke="#9d7a5a" stroke-width="2"/>
- <path d="M90 224 V176 Q90 158 107 158 Q124 158 124 176 V224 Z" fill="#b5e4c8" stroke="#69b48b" stroke-width="2.8"/><circle cx="117" cy="194" r="3" fill="#e0b54a"/>
- ${HHEART(107,176,6,'#f7a8c8')}
- <rect x="136" y="168" width="38" height="30" rx="4" fill="#c8e6fb" stroke="#9d7a5a" stroke-width="2.6"/><path d="M155 168 V198" stroke="#9d7a5a" stroke-width="2"/>
- ${[34,48,160,174].map((x,i)=>`<circle cx="${x}" cy="214" r="6" fill="${['#f7a8c8','#fde58a','#c9b0f2','#f7a8c8'][i]}" stroke="#c886a8" stroke-width="1.6"/><circle cx="${x}" cy="214" r="2" fill="#fff"/>`).join('')}
- <rect x="18" y="222" width="178" height="10" rx="5" fill="#b5e4c8" stroke="#69b48b" stroke-width="2.6"/>
- <path d="M34 110 V214" stroke="#fff" stroke-width="3" opacity=".7"/>`],
-
-picture:[150,134,()=>`${HLG('f','#ffe9a8','#e2b24e')}${HLG('s','#bfe6ff','#e9f7ff')}`,`
- <path d="M75 6 L22 30 M75 6 L128 30" stroke="#b08a5a" stroke-width="2.4"/><circle cx="75" cy="6" r="4" fill="#b08a5a"/>
- <rect x="10" y="26" width="130" height="104" rx="10" fill="url(#f)" stroke="#c0913a" stroke-width="3"/>
- <rect x="22" y="38" width="106" height="80" rx="4" fill="url(#s)" stroke="#d1a650" stroke-width="2.4"/>
- <clipPath id="k"><rect x="22" y="38" width="106" height="80" rx="4"/></clipPath>
- <g clip-path="url(#k)">
-  ${['#f7a8c8','#fde58a','#b5e4c8','#a9d8f5','#c9b0f2'].map((c,i)=>`<circle cx="75" cy="118" r="${52-i*7}" fill="none" stroke="${c}" stroke-width="7"/>`).join('')}
-  <circle cx="110" cy="56" r="9" fill="#ffe27a"/>
-  <ellipse cx="44" cy="124" rx="50" ry="26" fill="#a6deb3"/><ellipse cx="112" cy="128" rx="46" ry="26" fill="#8fd3a0"/>
-  <path d="M30 52 q6-6 12 0 q6-6 12 0" stroke="#fff" stroke-width="5" fill="none"/>
- </g>
- <path d="M18 32 H132" stroke="#fff" stroke-width="2.5" opacity=".7"/>`],
-
-clock:[130,136,()=>`${HLG('r','#e6d5fb','#b48fe6')}${HRG('f','#ffffff','#fff3e2',.45,.4,.7)}`,`
- <circle cx="36" cy="18" r="13" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.8"/><circle cx="94" cy="18" r="13" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.8"/>
- <circle cx="65" cy="74" r="58" fill="url(#r)" stroke="#7f58b8" stroke-width="3.2"/>
- <circle cx="65" cy="74" r="46" fill="url(#f)" stroke="#9c79d4" stroke-width="2.4"/>
- ${Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,big=i%3===0;return `<circle cx="${(65+38*Math.sin(a)).toFixed(1)}" cy="${(74-38*Math.cos(a)).toFixed(1)}" r="${big?4.2:2.4}" fill="${big?'#f490b6':'#c9b0f2'}"/>`}).join('')}
- <path d="M65 74 L48 62" stroke="#5b3a86" stroke-width="5.5"/>
- <path d="M65 74 L84 52" stroke="#5b3a86" stroke-width="4"/>
- <circle cx="65" cy="74" r="5" fill="#f490b6" stroke="#5b3a86" stroke-width="2"/>
- <path d="M24 56 Q30 36 48 28" stroke="#fff" stroke-width="5" fill="none" opacity=".6"/>`],
-
-mirror:[124,196,()=>`${HLG('f','#ffd3e5','#f19ac0')}${HLG('g','#eaf7ff','#a8d6f2',1,1)}`,`
- <ellipse cx="62" cy="104" rx="52" ry="80" fill="url(#f)" stroke="#d06a96" stroke-width="3.2"/>
- ${Array.from({length:22},(_,i)=>{const a=i/22*Math.PI*2;return `<circle cx="${(62+46*Math.cos(a)).toFixed(1)}" cy="${(104+74*Math.sin(a)).toFixed(1)}" r="2.6" fill="#fff" opacity=".85"/>`}).join('')}
- <ellipse cx="62" cy="104" rx="38" ry="64" fill="url(#g)" stroke="#d06a96" stroke-width="2.6"/>
- <path d="M38 92 L66 58 M40 116 L76 72" stroke="#fff" stroke-width="7" opacity=".8"/>
- <path d="M60 150 L80 128" stroke="#fff" stroke-width="5" opacity=".6"/>
- <g transform="translate(62 24)"><path d="M0 0 Q-20 -18 -30 -2 Q-20 14 0 0 Q20 -18 30 -2 Q20 14 0 0 Z M0 0 L-9 18 M0 0 L9 18" fill="#c9b0f2" stroke="#8f6bc9" stroke-width="2.6"/><circle r="5" fill="#dcc8fa" stroke="#8f6bc9" stroke-width="2"/></g>`],
-
-wardrobe:[204,284,()=>`${HLG('w','#fffaf3','#f0dcc2')}${HLG('d','#fff6ea','#efd6b6',1,0)}${HLG('t','#dcc8fa','#b48fe6')}`,`
- <rect x="28" y="262" width="20" height="18" rx="5" fill="#b48fe6" stroke="#7f58b8" stroke-width="2.6"/><rect x="156" y="262" width="20" height="18" rx="5" fill="#b48fe6" stroke="#7f58b8" stroke-width="2.6"/>
- <path d="M14 46 Q14 30 30 30 H70 Q102 4 134 30 H174 Q190 30 190 46 V264 H14 Z" fill="url(#w)" stroke="#b08a6a" stroke-width="3.4"/>
- <path d="M70 30 Q102 4 134 30 Z" fill="url(#t)" stroke="#7f58b8" stroke-width="2.6"/>
- ${HHEART(102,24,6,'#f7a8c8')}
- <rect x="8" y="34" width="188" height="16" rx="8" fill="url(#t)" stroke="#7f58b8" stroke-width="3"/>
- <rect x="26" y="60" width="72" height="150" rx="10" fill="url(#d)" stroke="#b08a6a" stroke-width="2.8"/>
- <rect x="106" y="60" width="72" height="150" rx="10" fill="url(#d)" stroke="#b08a6a" stroke-width="2.8"/>
- <rect x="38" y="74" width="48" height="122" rx="8" fill="none" stroke="#e7cfae" stroke-width="2.6"/>
- <rect x="118" y="74" width="48" height="122" rx="8" fill="none" stroke="#e7cfae" stroke-width="2.6"/>
- ${HHEART(62,110,9,'#f7a8c8')}${HHEART(142,110,9,'#c9b0f2')}
- <circle cx="90" cy="140" r="5.5" fill="#fde58a" stroke="#d8b445" stroke-width="2.2"/><circle cx="114" cy="140" r="5.5" fill="#fde58a" stroke="#d8b445" stroke-width="2.2"/>
- <rect x="26" y="220" width="152" height="34" rx="9" fill="url(#d)" stroke="#b08a6a" stroke-width="2.8"/>
- <rect x="88" y="232" width="28" height="9" rx="4.5" fill="#fde58a" stroke="#d8b445" stroke-width="2"/>
- <path d="M20 56 V256" stroke="#fff" stroke-width="4" opacity=".7"/>`],
-
-desk:[244,174,()=>`${HLG('t','#e1f6e9','#a8dcbd')}${HLG('b','#f3fbf6','#cdeedb')}`,`
- <rect x="200" y="30" width="16" height="138" rx="6" fill="#b5e4c8" stroke="#5fa77f" stroke-width="3"/>
- <rect x="14" y="30" width="86" height="138" rx="8" fill="url(#b)" stroke="#5fa77f" stroke-width="3"/>
- ${[40,82,124].map(y=>`<rect x="22" y="${y}" width="70" height="36" rx="7" fill="#fff" stroke="#7cc39b" stroke-width="2.6"/><rect x="47" y="${y+14}" width="20" height="8" rx="4" fill="#f7a8c8" stroke="#d6779f" stroke-width="1.8"/>`).join('')}
- <path d="M100 40 H200" stroke="#5fa77f" stroke-width="2.6"/>
- <path d="M104 44 H198 V62 Q198 66 194 66 H108 Q104 66 104 62 Z" fill="#e1f6e9" stroke="#5fa77f" stroke-width="2.4"/>
- <rect x="8" y="14" width="228" height="20" rx="8" fill="url(#t)" stroke="#5fa77f" stroke-width="3.2"/>
- <path d="M16 20 H226" stroke="#fff" stroke-width="3" opacity=".7"/>
- <path d="M206 40 V160" stroke="#fff" stroke-width="2.5" opacity=".6"/>`],
-
-cat:[154,150,()=>`${HRG('c','#ffe2c4','#f4ab6e')}${HRG('m','#fffaf3','#ffe8d4')}`,`
- <path d="M112 132 Q152 128 146 96 Q142 78 128 82" stroke="#d68a52" stroke-width="16" fill="none"/>
- <path d="M112 132 Q152 128 146 96 Q142 78 128 82" stroke="#f8bd86" stroke-width="10" fill="none"/>
- <path d="M140 92 Q146 96 147 104" stroke="#d68a52" stroke-width="3" fill="none"/>
- <path d="M36 140 Q30 96 54 76 H100 Q124 96 118 140 Q118 146 110 146 H44 Q36 146 36 140 Z" fill="url(#c)" stroke="#c97b44" stroke-width="3"/>
- <path d="M60 140 Q56 110 77 100 Q98 110 94 140 Z" fill="url(#m)"/>
- <ellipse cx="58" cy="142" rx="14" ry="9" fill="#fffaf3" stroke="#c97b44" stroke-width="2.6"/><ellipse cx="96" cy="142" rx="14" ry="9" fill="#fffaf3" stroke="#c97b44" stroke-width="2.6"/>
- <path d="M40 30 L34 2 L62 18 Z M114 30 L120 2 L92 18 Z" fill="url(#c)" stroke="#c97b44" stroke-width="3"/>
- <path d="M42 24 L39 10 L52 18 Z M112 24 L115 10 L102 18 Z" fill="#f7b0c4"/>
- <ellipse cx="77" cy="50" rx="44" ry="38" fill="url(#c)" stroke="#c97b44" stroke-width="3"/>
- <path d="M70 14 L72 26 M77 13 V26 M84 14 L82 26" stroke="#d68a52" stroke-width="3"/>
- <ellipse cx="77" cy="66" rx="20" ry="13" fill="url(#m)"/>
- <ellipse cx="60" cy="50" rx="6" ry="7.5" fill="#4a3346"/><ellipse cx="94" cy="50" rx="6" ry="7.5" fill="#4a3346"/>
- <circle cx="62" cy="47" r="2.4" fill="#fff"/><circle cx="96" cy="47" r="2.4" fill="#fff"/>
- <path d="M73 60 H81 L77 65 Z" fill="#f490b6" stroke="#d6779f" stroke-width="1.6"/>
- <path d="M77 65 Q72 71 68 68 M77 65 Q82 71 86 68" stroke="#8a5a40" stroke-width="2.2" fill="none"/>
- <path d="M58 64 L32 60 M58 68 L34 70 M96 64 L122 60 M96 68 L120 70" stroke="#c97b44" stroke-width="1.8" opacity=".8"/>
- <ellipse cx="50" cy="64" rx="7" ry="4" fill="#f7a8c0" opacity=".6"/><ellipse cx="104" cy="64" rx="7" ry="4" fill="#f7a8c0" opacity=".6"/>
- <path d="M44 84 Q77 96 110 84" stroke="#f490b6" stroke-width="7" fill="none"/><circle cx="77" cy="92" r="5" fill="#fde58a" stroke="#d8b445" stroke-width="2"/>
- <path d="M48 34 Q56 24 68 22" stroke="#fff" stroke-width="3.5" fill="none" opacity=".6"/>`],
-
-dog:[160,156,()=>`${HRG('d','#fffaf0','#efd2a6')}${HLG('e','#c98f5e','#a86c3f')}`,`
- <path d="M118 128 Q146 120 144 96" stroke="#c49a6c" stroke-width="12" fill="none"/><path d="M118 128 Q146 120 144 96" stroke="#fff3e0" stroke-width="6" fill="none"/>
- <path d="M38 144 Q32 100 56 84 H104 Q128 100 122 144 Q122 150 114 150 H46 Q38 150 38 144 Z" fill="url(#d)" stroke="#b98a5a" stroke-width="3"/>
- <ellipse cx="60" cy="146" rx="15" ry="9" fill="#fffaf0" stroke="#b98a5a" stroke-width="2.6"/><ellipse cx="100" cy="146" rx="15" ry="9" fill="#fffaf0" stroke="#b98a5a" stroke-width="2.6"/>
- <path d="M58 146 V140 M64 146 V140 M96 146 V140 M102 146 V140" stroke="#b98a5a" stroke-width="1.8"/>
- <path d="M50 90 Q80 102 110 90" stroke="#a9d8f5" stroke-width="8" fill="none"/><circle cx="80" cy="100" r="6" fill="#fde58a" stroke="#d8b445" stroke-width="2"/>
- <ellipse cx="80" cy="54" rx="42" ry="40" fill="url(#d)" stroke="#b98a5a" stroke-width="3"/>
- <path d="M42 30 Q22 30 20 56 Q20 78 34 80 Q44 78 46 60 Z" fill="url(#e)" stroke="#8a5a34" stroke-width="3"/>
- <path d="M118 30 Q138 30 140 56 Q140 78 126 80 Q116 78 114 60 Z" fill="url(#e)" stroke="#8a5a34" stroke-width="3"/>
- <ellipse cx="98" cy="48" rx="13" ry="12" fill="#e9c08f" opacity=".9"/>
- <circle cx="64" cy="50" r="5.5" fill="#4a3346"/><circle cx="98" cy="50" r="5.5" fill="#4a3346"/>
- <circle cx="66" cy="48" r="2" fill="#fff"/><circle cx="100" cy="48" r="2" fill="#fff"/>
- <ellipse cx="80" cy="72" rx="18" ry="13" fill="#fffaf3"/>
- <ellipse cx="80" cy="66" rx="8" ry="5.5" fill="#5b3f34"/><ellipse cx="78" cy="64" rx="2.5" ry="1.5" fill="#fff" opacity=".8"/>
- <path d="M80 71 V75 M72 76 Q80 82 88 76" stroke="#5b3f34" stroke-width="2.4" fill="none"/>
- <path d="M76 79 Q76 90 81 90 Q86 90 85 79 Z" fill="#f490b6" stroke="#d6779f" stroke-width="2"/>
- <ellipse cx="56" cy="68" rx="7" ry="4" fill="#f7a8c0" opacity=".6"/><ellipse cx="106" cy="68" rx="7" ry="4" fill="#f7a8c0" opacity=".6"/>
- <path d="M58 24 Q68 16 80 16" stroke="#fff" stroke-width="3.5" fill="none" opacity=".8"/>`],
-
-fishbowl:[144,140,()=>`${HRG('g','#f3fbff','#cfeafb',.4,.35,.7)}${HLG('w','#bfe6fb','#86c8ee')}<clipPath id="k"><path d="M38 22 Q8 40 10 78 Q14 132 72 132 Q130 132 134 78 Q136 40 106 22 Z"/></clipPath>`,`
- <g clip-path="url(#k)">
-  <rect x="0" y="0" width="144" height="140" fill="url(#g)"/>
-  <path d="M0 44 Q36 38 72 44 Q108 50 144 44 V140 H0 Z" fill="url(#w)" opacity=".9"/>
-  <ellipse cx="72" cy="132" rx="64" ry="18" fill="#fde5b8"/>
-  ${[[40,120,'#f7a8c8'],[56,124,'#c9b0f2'],[90,122,'#fde58a'],[104,120,'#b5e4c8'],[74,126,'#fff']].map(([x,y,c])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="${c}"/>`).join('')}
-  <path d="M34 120 Q26 100 34 84 Q42 100 36 120 M40 120 Q44 96 54 90 Q50 108 44 120" fill="#8fd3a0" stroke="#4f9d68" stroke-width="2"/>
-  <g><animateTransform attributeName="transform" type="translate" values="0 0;-26 4;0 0" dur="5s" repeatCount="indefinite"/>
-   <g transform="translate(86 84)"><path d="M20 0 L34 -10 Q30 0 34 10 Z" fill="#ffb26b" stroke="#e07c3a" stroke-width="2"/><ellipse cx="0" cy="0" rx="22" ry="14" fill="#ffa25a" stroke="#e07c3a" stroke-width="2.4"/><path d="M-4 -12 Q4 -22 10 -12" fill="#ffb26b" stroke="#e07c3a" stroke-width="2"/><circle cx="-11" cy="-3" r="3.4" fill="#4a3346"/><circle cx="-12" cy="-4" r="1.2" fill="#fff"/><path d="M2 -6 Q6 0 2 6" stroke="#e07c3a" stroke-width="1.8" fill="none"/></g></g>
-  <circle cx="58" cy="70" r="3.5" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="cy" values="78;46" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.6s" repeatCount="indefinite"/></circle>
-  <circle cx="66" cy="70" r="2.5" fill="none" stroke="#fff" stroke-width="1.8"><animate attributeName="cy" values="80;46" dur="2.6s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.6s" begin="1.2s" repeatCount="indefinite"/></circle>
- </g>
- <path d="M38 22 Q8 40 10 78 Q14 132 72 132 Q130 132 134 78 Q136 40 106 22 Z" fill="none" stroke="#7fb8dc" stroke-width="3"/>
- <ellipse cx="72" cy="22" rx="36" ry="7" fill="#e9f6ff" stroke="#7fb8dc" stroke-width="3"/>
- <path d="M24 60 Q22 84 34 104" stroke="#fff" stroke-width="6" fill="none" opacity=".85"/>`],
-
-balloon:[96,236,()=>`${HRG('b','#ffe1ee','#f27fae',.36,.3,.75)}`,`
- <path d="M48 112 Q36 140 52 162 Q66 184 46 206 Q36 220 48 234" stroke="#b892d9" stroke-width="2.6" fill="none"/>
- <path d="M48 112 C6 84 4 46 20 26 C34 8 48 16 48 30 C48 16 62 8 76 26 C92 46 90 84 48 112 Z" fill="url(#b)" stroke="#d6629a" stroke-width="3"/>
- <path d="M42 110 L54 110 L50 118 H46 Z" fill="#f27fae" stroke="#d6629a" stroke-width="2.4"/>
- <path d="M22 44 Q22 30 32 26" stroke="#fff" stroke-width="5" fill="none" opacity=".85"/><circle cx="26" cy="56" r="3" fill="#fff" opacity=".8"/>`],
-
-horse:[230,200,()=>`${HLG('w','#f6d3a8','#d9a066')}${HRG('h','#ffffff','#eadff8',.4,.3,.8)}${HLG('m','#e6d5fb','#f7b6d0')}`,`
- <path d="M8 156 Q115 214 222 156" stroke="#a36f40" stroke-width="17" fill="none"/>
- <path d="M8 156 Q115 214 222 156" stroke="url(#w)" stroke-width="11" fill="none"/>
- <path d="M14 158 Q115 210 216 158" stroke="#fff" stroke-width="2.5" fill="none" opacity=".5"/>
- <path d="M66 112 L56 176 M90 116 L88 184 M142 116 L146 184 M164 112 L176 176" stroke="#9c7fc6" stroke-width="15"/>
- <path d="M66 112 L56 176 M90 116 L88 184 M142 116 L146 184 M164 112 L176 176" stroke="#f6f0fd" stroke-width="9.5"/>
- <ellipse cx="56" cy="174" rx="9" ry="5" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.4"/><ellipse cx="88" cy="182" rx="9" ry="5" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.4"/>
- <ellipse cx="146" cy="182" rx="9" ry="5" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.4"/><ellipse cx="176" cy="174" rx="9" ry="5" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.4"/>
- <path d="M40 92 Q12 92 14 122 Q16 142 28 150 Q24 128 34 116 Q30 134 42 146 Q40 120 48 104 Z" fill="url(#m)" stroke="#a782d6" stroke-width="2.6"/>
- <path d="M38 98 Q46 92 56 92 H150 Q176 92 178 112 Q176 132 150 132 H62 Q36 132 34 114 Q34 104 38 98 Z" fill="url(#h)" stroke="#9c7fc6" stroke-width="3"/>
- <path d="M84 92 Q104 82 126 92 Q128 108 105 110 Q82 108 84 92 Z" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.6"/>
- <path d="M96 106 L94 124" stroke="#d6779f" stroke-width="2.6"/><rect x="88" y="122" width="12" height="7" rx="3" fill="#fde58a" stroke="#d8b445" stroke-width="2"/>
- <path d="M62 100 Q100 94 140 98" stroke="#fff" stroke-width="5" fill="none" opacity=".9"/>
- <path d="M150 104 Q148 70 168 44 L190 58 Q174 80 176 110 Z" fill="url(#h)" stroke="#9c7fc6" stroke-width="3"/>
- <path d="M170 40 Q178 26 194 26 Q214 28 220 50 Q224 64 212 68 Q200 70 192 64 Q178 58 170 40 Z" fill="url(#h)" stroke="#9c7fc6" stroke-width="3"/>
- <ellipse cx="212" cy="58" rx="9" ry="7" fill="#fbe1ec" stroke="#d6a3c0" stroke-width="2"/><circle cx="214" cy="56" r="1.8" fill="#c78aa8"/>
- <path d="M180 30 L176 12 L190 24 Z" fill="#fff" stroke="#9c7fc6" stroke-width="2.6"/><path d="M180 26 L178 18 L185 24 Z" fill="#f7b6d0"/>
- <path d="M192 24 L200 0 L202 26 Z" fill="#fde58a" stroke="#d8b445" stroke-width="2.2"/><path d="M194 18 L200 16 M196 11 L201 9" stroke="#d8b445" stroke-width="1.6"/>
- <path d="M196 42 Q200 38 204 42" stroke="#4a3346" stroke-width="2.8" fill="none"/><path d="M197 40 L195 36 M201 39 L201 35" stroke="#4a3346" stroke-width="1.6"/>
- <ellipse cx="204" cy="50" rx="6" ry="3.5" fill="#f7a8c0" opacity=".7"/>
- <path d="M178 22 Q160 26 164 40 Q148 46 156 60 Q142 68 152 80 Q140 90 150 102 Q160 92 160 80 Q170 70 166 58 Q176 48 172 38 Q184 34 178 22 Z" fill="url(#m)" stroke="#a782d6" stroke-width="2.6"/>
- <path d="M184 52 H202" stroke="#a36f40" stroke-width="5"/><circle cx="182" cy="52" r="4" fill="#e2b07a" stroke="#a36f40" stroke-width="2"/>`],
+/* ===== GABBY'S DOLLHOUSE ===== */
+/* Leah's design: the home button opens Gabby's dollhouse. First the theme-song video plays in full, then the
+   dollhouse (Leah's photo) appears; 5 s later a 20-second Pandy Paws clip plays by itself. Each room of the house
+   plays its own video, then she is in that room: drag the characters around, tap them (they move and say their
+   names), tap the things in the room, a 🎯 English game, and in the kitchen a 🎂 cake to decorate with Cakey.
+   Videos: one YouTube IFrame-API player, no controls, a shield over it catches every tap. If YouTube can't load
+   (the claude.ai preview blocks it) the videos are skipped and the house shows right away. */
+const GIMG='img/gabby/';
+const GV={song:'3_Yiva4N2y8',pandy:'a6fJwrMtkLc'};
+// characters: s = name she hears, he = Hebrew, h = size (toy scale: px in Leah's group photo), an = what it does when tapped
+const GCH={
+ gabby:{s:'Gabby',he:'גבי',h:149,an:'dance'},
+ pandy:{s:'Pandy Paws',he:'פנדי פוז',h:101,an:'spin',fx:1},
+ cakey:{s:'Cakey',he:'קייקי',h:66,an:'jump'},
+ pillow:{s:'Pillow Cat',he:'פילו קאט',h:64,an:'wiggle'},
+ fairy:{s:'Kitty Fairy',he:'קיטי פיירי',h:84,an:'fly',fx:1},
+ babybox:{s:'Baby Box',he:'בייבי בוקס',h:82,an:'grow',fx:1},
+ mercat:{s:'MerCat',he:'מרקאט',h:76,an:'swim'},
+ dj:{s:'DJ Catnip',he:"די ג'יי קטניפ",h:110,an:'dance'},
+ carlita:{s:'Carlita',he:'קרליטה',h:62,an:'drive'},
+ catrat:{s:'CatRat',he:'קאטראט',h:99,an:'wiggle'},
+ friend:{s:"Gabby's friend",he:'החברה של גבי',h:146,an:'jump'},
 };
-/* ===== MY HOUSE: room drawings above, garden drawings next ===== */
-Object.assign(HART,{
-tree:[224,284,()=>`${HRG('c','#c8efcf','#7cc792',.4,.3,.75)}${HLG('t','#d9a066','#b07a48',1,0)}`,`
- <path d="M92 282 Q98 230 96 180 L88 150 L100 156 L106 120 L114 156 L128 146 L120 182 Q118 232 128 282 Q110 276 92 282 Z" fill="url(#t)" stroke="#8a5a34" stroke-width="3.2"/>
- <path d="M104 190 Q102 230 104 270" stroke="#f2cd98" stroke-width="3" fill="none" opacity=".7"/>
- <ellipse cx="110" cy="230" rx="7" ry="9" fill="#7a4e2c"/>
- ${(()=>{const C=[[112,104,72],[56,128,48],[166,126,50],[74,72,46],[148,66,48],[112,40,40],[40,96,34],[186,90,34]];
-   return C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#c)" stroke="#4f9d68" stroke-width="3.4"/>`).join('')+C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r-1.7}" fill="url(#c)"/>`).join('')})()}
- ${[[70,60,16],[130,40,14],[60,116,14],[150,96,18],[104,90,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e3f7e6" opacity=".55"/>`).join('')}
- ${[[64,100],[108,62],[154,74],[178,128],[92,140],[134,128],[40,128],[120,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#ff8f9e" stroke="#e0607a" stroke-width="2.2"/><circle cx="${x-3}" cy="${y-3}" r="2.6" fill="#fff" opacity=".85"/><path d="M${x} ${y-9} q2 -5 6 -6" stroke="#4f9d68" stroke-width="2" fill="none"/>`).join('')}`],
-
-swing:[224,244,()=>`${HLG('w','#f6d3a8','#d9a066',1,0)}${HLG('s','#ffe9a8','#f5c25a')}${HLG('b','#ffc6dc','#ef8fb5')}`,`
- <path d="M38 22 L12 238 M186 22 L212 238" stroke="#a36f40" stroke-width="15"/>
- <path d="M38 22 L12 238 M186 22 L212 238" stroke="url(#w)" stroke-width="9"/>
- <path d="M38 22 L60 238 M186 22 L164 238" stroke="#a36f40" stroke-width="12" opacity=".9"/>
- <path d="M38 22 L60 238 M186 22 L164 238" stroke="#e8b57d" stroke-width="6"/>
- <rect x="14" y="10" width="196" height="22" rx="11" fill="url(#b)" stroke="#d06a96" stroke-width="3"/>
- <path d="M26 16 H198" stroke="#fff" stroke-width="3" opacity=".6"/>
- <g><animateTransform attributeName="transform" type="rotate" values="-6 112 30;6 112 30;-6 112 30" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
-  <path d="M82 30 V176 M142 30 V176" stroke="#c9a37a" stroke-width="3.4"/>
-  ${[60,90,120,150].map((y,i)=>`<circle cx="82" cy="${y}" r="4" fill="${['#f7a8c8','#fde58a','#c9b0f2','#fff'][i]}"/><circle cx="142" cy="${y+12}" r="4" fill="${['#fde58a','#f7a8c8','#fff','#c9b0f2'][i]}"/>`).join('')}
-  <rect x="64" y="172" width="96" height="16" rx="8" fill="url(#s)" stroke="#d8a540" stroke-width="3"/>
-  <path d="M72 177 H152" stroke="#fff" stroke-width="2.5" opacity=".7"/>
- </g>`],
-
-slide:[248,214,()=>`${HLG('y','#fff2b3','#ffd35e',0,1)}${HLG('p','#e3d2fb','#b48fe6',1,0)}${HLG('r','#ffc6dc','#ef8fb5')}`,`
- <path d="M48 64 V206 M106 64 V206" stroke="#7f58b8" stroke-width="13"/><path d="M48 64 V206 M106 64 V206" stroke="url(#p)" stroke-width="7.5"/>
- ${[96,124,152,180].map(y=>`<path d="M52 ${y} H102" stroke="#7f58b8" stroke-width="7"/><path d="M52 ${y} H102" stroke="#dcc8fa" stroke-width="3.5"/>`).join('')}
- <path d="M40 34 V64 M114 34 V64" stroke="#7f58b8" stroke-width="7"/><path d="M40 34 V64 M114 34 V64" stroke="#dcc8fa" stroke-width="3"/>
- <path d="M30 34 L77 4 L124 34 Z" fill="url(#r)" stroke="#d06a96" stroke-width="3"/>
- ${HHEART(77,24,6,'#fff')}
- <path d="M104 62 C150 62 168 112 186 150 C198 176 214 184 240 184 L240 204 C206 204 186 196 170 166 C152 130 142 82 104 82 Z" fill="url(#y)" stroke="#d8a540" stroke-width="3.2"/>
- <path d="M110 70 C148 72 164 118 180 154 C192 178 208 190 236 192" stroke="#fff" stroke-width="4" fill="none" opacity=".75"/>
- <rect x="34" y="62" width="88" height="14" rx="6" fill="url(#p)" stroke="#7f58b8" stroke-width="3"/>
- <path d="M240 184 V206" stroke="#d8a540" stroke-width="3"/>`],
-
-bench:[214,132,()=>`${HLG('w','#fbe1bf','#e5b07a')}${HLG('m','#c9efda','#8fcfab')}`,`
- <path d="M30 70 Q24 110 18 128 M184 70 Q190 110 196 128" stroke="#5fa77f" stroke-width="10"/>
- <path d="M30 70 Q24 110 18 128 M184 70 Q190 110 196 128" stroke="#b5e4c8" stroke-width="5"/>
- <path d="M44 84 L38 126 M170 84 L176 126" stroke="#5fa77f" stroke-width="8"/>
- <path d="M30 70 V14 Q30 6 38 6 M184 70 V14 Q184 6 176 6" stroke="#5fa77f" stroke-width="9" fill="none"/>
- <path d="M30 70 V14 Q30 6 38 6 M184 70 V14 Q184 6 176 6" stroke="#b5e4c8" stroke-width="4" fill="none"/>
- ${[10,30].map(y=>`<rect x="20" y="${y}" width="174" height="15" rx="6" fill="url(#w)" stroke="#a36f40" stroke-width="2.8"/>`).join('')}
- <path d="M28 14 H186" stroke="#fff" stroke-width="2.5" opacity=".6"/>
- ${HHEART(107,58,7,'#f7a8c8')}
- <path d="M14 70 Q16 64 24 64 H190 Q198 64 200 70 L204 80 H10 Z" fill="url(#w)" stroke="#a36f40" stroke-width="3"/>
- <rect x="8" y="78" width="198" height="13" rx="6" fill="#e2ac72" stroke="#a36f40" stroke-width="2.8"/>
- <path d="M22 70 H192" stroke="#fff" stroke-width="2.5" opacity=".7"/>`],
-
-sandbox:[236,124,()=>`${HLG('w','#f6d3a8','#d9a066')}${HRG('s','#fff6dc','#f6d79a',.45,.4,.7)}`,`
- <path d="M24 34 Q26 26 36 26 H200 Q210 26 212 34 L228 92 H8 Z" fill="url(#w)" stroke="#a36f40" stroke-width="3.2"/>
- <path d="M40 38 H196 L208 84 H28 Z" fill="url(#s)" stroke="#d9b06e" stroke-width="2.4"/>
- <path d="M60 60 q8 -6 16 0 M150 70 q8 -6 16 0 M110 48 q6 -4 12 0" stroke="#e8c27e" stroke-width="2.4" fill="none"/>
- <path d="M86 78 V56 H92 V50 H98 V56 H106 V50 H112 V56 H118 V50 H124 V56 H130 V78 Z" fill="#fde5b0" stroke="#d9a96a" stroke-width="2.4"/>
- <rect x="102" y="64" width="12" height="14" rx="6" fill="#e8c27e"/><path d="M108 50 V36 L118 40 L108 44" fill="#f7a8c8" stroke="#d6779f" stroke-width="2"/>
- <path d="M152 50 L160 76 Q161 80 166 80 H180 Q185 80 186 76 L194 50 Z" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.6"/><ellipse cx="173" cy="50" rx="21" ry="5" fill="#ffd6e6" stroke="#d6779f" stroke-width="2.4"/>
- <path d="M154 48 Q173 26 192 48" stroke="#d6779f" stroke-width="2.6" fill="none"/>
- <path d="M44 74 L70 52" stroke="#5fa5d6" stroke-width="4"/><path d="M68 54 L74 44 Q80 40 82 48 L76 58 Z" fill="#a9d8f5" stroke="#5fa5d6" stroke-width="2.4"/>
- <rect x="4" y="88" width="228" height="26" rx="9" fill="url(#w)" stroke="#a36f40" stroke-width="3.2"/>
- <path d="M60 90 V112 M118 90 V112 M176 90 V112" stroke="#b9824f" stroke-width="2.2"/>
- <path d="M14 96 H222" stroke="#fff" stroke-width="2.5" opacity=".55"/>`],
-
-pool:[270,112,()=>`${HLG('w','#b8e6ff','#7ec6ef')}`,`
- <ellipse cx="135" cy="62" rx="128" ry="44" fill="#8fcdf3" stroke="#4f9fd2" stroke-width="3.2"/>
- <ellipse cx="135" cy="58" rx="128" ry="44" fill="none" stroke="#fff" stroke-width="16" stroke-dasharray="40 40"/>
- <ellipse cx="135" cy="58" rx="128" ry="44" fill="none" stroke="#4f9fd2" stroke-width="3"/>
- <ellipse cx="135" cy="54" rx="106" ry="30" fill="url(#w)" stroke="#4f9fd2" stroke-width="2.6"/>
- <path d="M70 50 q10 -6 20 0 t20 0 M150 62 q10 -6 20 0 t20 0 M110 40 q8 -5 16 0" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/>
- <ellipse cx="60" cy="38" rx="20" ry="6" fill="#fff" opacity=".7" transform="rotate(-8 60 38)"/>`],
-
-bunny:[134,166,()=>`${HRG('f','#ffffff','#ece4f1',.42,.32,.8)}`,`
- <ellipse cx="44" cy="40" rx="15" ry="38" transform="rotate(-12 44 40)" fill="url(#f)" stroke="#a991be" stroke-width="3"/>
- <ellipse cx="44" cy="42" rx="7" ry="28" transform="rotate(-12 44 42)" fill="#f9c4da"/>
- <ellipse cx="88" cy="40" rx="15" ry="38" transform="rotate(14 88 40)" fill="url(#f)" stroke="#a991be" stroke-width="3"/>
- <ellipse cx="88" cy="42" rx="7" ry="28" transform="rotate(14 88 42)" fill="#f9c4da"/>
- <circle cx="114" cy="140" r="14" fill="#fff" stroke="#a991be" stroke-width="2.6"/>
- <ellipse cx="66" cy="128" rx="44" ry="34" fill="url(#f)" stroke="#a991be" stroke-width="3"/>
- <ellipse cx="44" cy="156" rx="16" ry="9" fill="#fff" stroke="#a991be" stroke-width="2.6"/><ellipse cx="88" cy="156" rx="16" ry="9" fill="#fff" stroke="#a991be" stroke-width="2.6"/>
- <circle cx="66" cy="88" r="34" fill="url(#f)" stroke="#a991be" stroke-width="3"/>
- <circle cx="54" cy="86" r="4.6" fill="#4a3346"/><circle cx="78" cy="86" r="4.6" fill="#4a3346"/><circle cx="55.5" cy="84.5" r="1.6" fill="#fff"/><circle cx="79.5" cy="84.5" r="1.6" fill="#fff"/>
- <path d="M62 96 H70 L66 100 Z" fill="#f490b6" stroke="#d6779f" stroke-width="1.6"/>
- <path d="M66 100 Q62 106 58 104 M66 100 Q70 106 74 104" stroke="#8a6a8a" stroke-width="2" fill="none"/>
- <ellipse cx="44" cy="98" rx="6" ry="3.5" fill="#f7a8c0" opacity=".7"/><ellipse cx="88" cy="98" rx="6" ry="3.5" fill="#f7a8c0" opacity=".7"/>
- <g transform="translate(70 128) rotate(-30)"><path d="M-6 -18 L6 -18 L1 20 Q0 23 -1 20 Z" fill="#ffa25a" stroke="#e07c3a" stroke-width="2.2"/><path d="M-4 -18 L-8 -28 M0 -18 L0 -30 M4 -18 L8 -28" stroke="#5ea873" stroke-width="3"/></g>
- <path d="M46 64 Q54 58 64 58" stroke="#fff" stroke-width="3" fill="none"/>`],
-
-duck:[126,112,()=>`${HRG('d','#fff7bf','#ffd84d',.4,.32,.8)}`,`
- <path d="M36 70 Q30 104 70 106 Q112 106 116 76 Q122 60 108 52 Q100 66 82 64 L58 62 Q42 60 36 70 Z" fill="url(#d)" stroke="#d8a830" stroke-width="3"/>
- <path d="M70 72 Q90 66 98 80 Q88 92 70 86 Z" fill="#ffe27a" stroke="#d8a830" stroke-width="2.4"/>
- <circle cx="50" cy="40" r="28" fill="url(#d)" stroke="#d8a830" stroke-width="3"/>
- <path d="M48 12 Q52 2 58 8 Q52 8 54 14" fill="#ffe27a" stroke="#d8a830" stroke-width="2.2"/>
- <path d="M24 44 Q8 44 6 52 Q14 58 28 54 Z" fill="#ffa25a" stroke="#e07c3a" stroke-width="2.4"/>
- <circle cx="42" cy="36" r="4.4" fill="#4a3346"/><circle cx="43.4" cy="34.6" r="1.5" fill="#fff"/>
- <ellipse cx="40" cy="50" rx="6" ry="3.5" fill="#f7a8c0" opacity=".7"/>
- <path d="M60 104 l-6 6 h14 z M84 104 l-4 6 h14 z" fill="#ffa25a" stroke="#e07c3a" stroke-width="2"/>
- <path d="M38 24 Q44 18 52 18" stroke="#fff" stroke-width="3" fill="none"/>`],
-
-sunflower:[104,250,()=>`${HRG('c','#b07a48','#7a4e2c',.4,.35,.8)}`,`
- <path d="M52 92 Q46 170 52 248" stroke="#4f9d68" stroke-width="9" fill="none"/><path d="M52 92 Q46 170 52 248" stroke="#8fd3a0" stroke-width="4" fill="none"/>
- ${hLeaf(50,176,52,18,-60,'#9bd8a9','#4f9d68')}${hLeaf(52,206,48,16,58,'#86cc96','#4f9d68')}
- ${Array.from({length:16},(_,i)=>`<ellipse cx="52" cy="22" rx="9" ry="22" transform="rotate(${i*22.5} 52 52)" fill="${i%2?'#ffd84d':'#ffe57a'}" stroke="#e0a92a" stroke-width="2.2"/>`).join('')}
- <circle cx="52" cy="52" r="20" fill="url(#c)" stroke="#6b4426" stroke-width="2.6"/>
- ${[[46,46],[56,44],[60,54],[50,58],[42,54],[52,51]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#5b3a22"/>`).join('')}
- <path d="M42 42 Q46 38 52 38" stroke="#d9a066" stroke-width="2.4" fill="none"/>`],
-
-birdhouse:[124,246,()=>`${HLG('h','#d8f0ff','#a9d8f5')}${HLG('r','#ffc6dc','#ef8fb5')}${HLG('p','#f2c792','#c98f5e',1,0)}`,`
- <rect x="55" y="120" width="14" height="124" rx="5" fill="url(#p)" stroke="#a36f40" stroke-width="3"/>
- <path d="M60 238 q-14 -4 -18 4 h40 q-4 -8 -22 -4z" fill="#a6deb3" stroke="#5ea873" stroke-width="2.4"/>
- <path d="M22 70 L62 38 L102 70 V124 Q102 128 98 128 H26 Q22 128 22 124 Z" fill="url(#h)" stroke="#5fa5d6" stroke-width="3"/>
- <circle cx="62" cy="86" r="13" fill="#5b4a6b" stroke="#5fa5d6" stroke-width="2.6"/>
- <path d="M62 106 V114" stroke="#a36f40" stroke-width="5"/><path d="M52 114 H72" stroke="#a36f40" stroke-width="5"/>
- ${HHEART(40,112,5,'#f7a8c8')}${HHEART(84,112,5,'#f7a8c8')}
- <path d="M10 76 L62 30 L114 76 Q118 80 112 84 L62 42 L12 84 Q6 80 10 76 Z" fill="url(#r)" stroke="#d06a96" stroke-width="3"/>
- <g transform="translate(62 28)"><ellipse cx="0" cy="-4" rx="15" ry="11" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.4"/><circle cx="-9" cy="-14" r="8" fill="#f7a8c8" stroke="#d6779f" stroke-width="2.4"/>
-  <path d="M-17 -15 l-7 2 7 3z" fill="#ffa25a" stroke="#e07c3a" stroke-width="1.6"/><circle cx="-11" cy="-16" r="1.8" fill="#4a3346"/><path d="M14 -6 l10 -6 -2 8z" fill="#f490b6" stroke="#d6779f" stroke-width="1.8"/><path d="M-2 -6 q6 4 10 -2" stroke="#d6779f" stroke-width="2" fill="none"/></g>`],
-});
-// the room itself, the garden, the coin and the buttons (same picture-book style as the things)
-const HSCN={
-win:[260,262,()=>`${HLG('f','#ffffff','#f3e6d6')}${HLG('s','#a9dcfb','#eaf7ff')}${HLG('h','#bfe8b6','#93d39a')}<clipPath id="k"><path d="M30 236 V110 A100 80 0 0 1 230 110 V236 Z"/></clipPath>`,`
- <path d="M16 244 V106 A114 94 0 0 1 244 106 V244 Z" fill="url(#f)" stroke="#d4b99c" stroke-width="3.5"/>
- <path d="M30 236 V110 A100 80 0 0 1 230 110 V236 Z" fill="url(#s)"/>
- <g clip-path="url(#k)">
-  <circle cx="186" cy="72" r="22" fill="#fff0a0"/><circle cx="186" cy="72" r="32" fill="#fff6c8" opacity=".5"/>
-  <g fill="#fff"><circle cx="70" cy="80" r="14"/><circle cx="88" cy="72" r="18"/><circle cx="108" cy="80" r="13"/><rect x="62" y="80" width="54" height="12" rx="6"/></g>
-  <g fill="#fff" opacity=".9"><circle cx="150" cy="140" r="10"/><circle cx="164" cy="134" r="13"/><circle cx="180" cy="141" r="9"/><rect x="144" y="141" width="42" height="9" rx="4.5"/></g>
-  <path d="M120 116 q5 -5 10 0 q5 -5 10 0 M150 100 q4 -4 8 0 q4 -4 8 0" stroke="#8a74b8" stroke-width="2.4" fill="none"/>
-  <ellipse cx="80" cy="236" rx="110" ry="54" fill="url(#h)"/><ellipse cx="210" cy="244" rx="100" ry="58" fill="#a6deb3"/>
-  <rect x="190" y="166" width="8" height="30" rx="3" fill="#c9915a"/><circle cx="194" cy="160" r="20" fill="#86cc96"/><circle cx="184" cy="152" r="8" fill="#a6deb3"/>
-  <circle cx="186" cy="166" r="3" fill="#f7a8c8"/><circle cx="202" cy="156" r="3" fill="#f7a8c8"/>
-  ${[[58,206,'#f7a8c8'],[78,214,'#fde58a'],[100,206,'#fff'],[234,214,'#c9b0f2']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join('')}
- </g>
- <path d="M58 220 L94 120 M76 228 L108 148" stroke="#fff" stroke-width="7" opacity=".55"/>
- <path d="M130 32 V236 M30 146 H230" stroke="#fffaf3" stroke-width="9"/>
- <path d="M30 236 V110 A100 80 0 0 1 230 110 V236 Z" fill="none" stroke="#d4b99c" stroke-width="2.6"/>
- <path d="M126 32 V236 M134 32 V236 M30 142 H230 M30 150 H230" stroke="#e8d5bf" stroke-width="1.6"/>
- <path d="M4 240 Q4 234 12 234 H248 Q256 234 256 240 V250 Q256 256 248 256 H12 Q4 256 4 250 Z" fill="url(#f)" stroke="#d4b99c" stroke-width="3"/>
- <path d="M12 240 H248" stroke="#fff" stroke-width="2.5"/>`],
-
-door:[140,282,()=>`${HLG('f','#ffffff','#f1e2d0')}${HLG('d','#cdeedc','#97d4b0')}${HLG('g','#e8f7ff','#b4dcf3')}${HRG('k','#fff6c4','#e2b24e')}`,`
- <ellipse cx="70" cy="266" rx="62" ry="12" fill="#f6a9c8" stroke="#dd8bb0" stroke-width="2.6"/>
- <ellipse cx="70" cy="266" rx="48" ry="7" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>
- <path d="M6 262 V66 A64 60 0 0 1 134 66 V262 Z" fill="url(#f)" stroke="#d4b99c" stroke-width="3.5"/>
- <path d="M20 262 V70 A50 48 0 0 1 120 70 V262 Z" fill="url(#d)" stroke="#5fa77f" stroke-width="3"/>
- <path d="M70 44 C46 26 40 56 70 76 C100 56 94 26 70 44 Z" fill="url(#g)" stroke="#5fa77f" stroke-width="3"/>
- <path d="M54 46 Q58 40 64 40" stroke="#fff" stroke-width="3" fill="none"/>
- <rect x="34" y="96" width="72" height="64" rx="12" fill="none" stroke="#7cc39b" stroke-width="3"/>
- <rect x="34" y="178" width="72" height="66" rx="12" fill="none" stroke="#7cc39b" stroke-width="3"/>
- <path d="M28 82 V252" stroke="#fff" stroke-width="4" opacity=".55"/>
- <circle cx="102" cy="168" r="7.5" fill="url(#k)" stroke="#c0913a" stroke-width="2.4"/>
- <g transform="translate(70 128)"><circle r="18" fill="none" stroke="#86cc96" stroke-width="7"/>${[0,1,2,3,4,5].map(i=>{const a=i/6*Math.PI*2;return `<circle cx="${(18*Math.cos(a)).toFixed(1)}" cy="${(18*Math.sin(a)).toFixed(1)}" r="4" fill="${['#f7a8c8','#fde58a','#fff'][i%3]}"/>`}).join('')}<path d="M-6 -20 L0 -14 L6 -20" stroke="#f490b6" stroke-width="3" fill="none"/></g>`],
-
-coin:[64,64,()=>`${HRG('c','#fff7c2','#f2bd45',.36,.3,.8)}${HLG('e','#ffe27a','#f5b93a')}`,`
- <circle cx="32" cy="32" r="28" fill="url(#c)" stroke="#c98a1c" stroke-width="3.2"/>
- <circle cx="32" cy="32" r="20.5" fill="none" stroke="#e6a92c" stroke-width="2.4"/>
- <path d="M32 18 l4.2 8.6 9.4 1.3-6.8 6.6 1.6 9.4-8.4-4.4-8.4 4.4 1.6-9.4-6.8-6.6 9.4-1.3z" fill="url(#e)" stroke="#d0921f" stroke-width="2.2"/>
- <path d="M14 26 Q17 16 26 12" stroke="#fff" stroke-width="3.5" fill="none" opacity=".85"/>`],
-
-shop:[128,120,()=>`${HLG('w','#fffaf3','#f3e2cb')}${HLG('c','#ffd7e7','#f4a3c4')}`,`
- <rect x="16" y="44" width="96" height="70" rx="8" fill="url(#w)" stroke="#c6a27e" stroke-width="3"/>
- <rect x="28" y="56" width="72" height="34" rx="6" fill="#dff1fb" stroke="#9d7a5a" stroke-width="2.4"/>
- <circle cx="48" cy="80" r="9" fill="#f7a8c8" stroke="#d6779f" stroke-width="2"/><circle cx="43" cy="72" r="4" fill="#f7a8c8" stroke="#d6779f" stroke-width="1.6"/><circle cx="53" cy="72" r="4" fill="#f7a8c8" stroke="#d6779f" stroke-width="1.6"/>
- <circle cx="78" cy="79" r="10" fill="#fde58a" stroke="#d8b445" stroke-width="2"/><path d="M68 79 H88" stroke="#fff" stroke-width="3"/>
- <rect x="10" y="94" width="108" height="20" rx="7" fill="url(#c)" stroke="#d6779f" stroke-width="3"/>
- <path d="M8 18 Q8 8 18 8 H110 Q120 8 120 18 V36 H8 Z" fill="#fff" stroke="#d6779f" stroke-width="3"/>
- <path d="M26 8 V36 H44 V8 Z M62 8 V36 H80 V8 Z M98 8 V36 H116 V18" fill="#f7a8c8"/>
- <path d="M8 36${hScal(8,120,36,7,6)}" fill="#f7a8c8" stroke="#d6779f" stroke-width="3"/>
- <path d="M8 18 Q8 8 18 8 H110 Q120 8 120 18 V36 H8 Z" fill="none" stroke="#d6779f" stroke-width="3"/>`],
-
-box:[128,116,()=>`${HLG('b','#f6d6a8','#e0aa6a')}${HLG('i','#c98f52','#e0aa6a')}`,`
- <path d="M18 40 L4 18 L44 10 L56 34 Z" fill="#f2cd98" stroke="#b07a48" stroke-width="3"/>
- <path d="M110 40 L124 18 L84 10 L72 34 Z" fill="#f2cd98" stroke="#b07a48" stroke-width="3"/>
- <path d="M18 40 H110 L104 34 H24 Z" fill="url(#i)" stroke="#b07a48" stroke-width="3"/>
- <path d="M14 40 H114 L108 106 Q107 112 100 112 H28 Q21 112 20 106 Z" fill="url(#b)" stroke="#b07a48" stroke-width="3.2"/>
- <path d="M14 40 H114" stroke="#b07a48" stroke-width="3"/>
- <path d="M58 42 V112 M70 42 V112" stroke="#f7e4c4" stroke-width="2.5" opacity=".8"/>
- ${HHEART(40,78,11,'#f7a8c8','stroke="#d6779f" stroke-width="2.4"')}
- <path d="M84 70 l4 8 9 1-6.5 6 1.6 9-8.1-4.4-8.1 4.4 1.6-9-6.5-6 9-1z" fill="#fde58a" stroke="#d8b445" stroke-width="2.2"/>
- <path d="M24 50 L28 100" stroke="#fff" stroke-width="3.5" opacity=".5"/>`],
-
-house:[140,150,()=>`${HLG('r','#ffc6dc','#ef8fb5')}${HLG('w','#fffaf3','#f5e3cc')}${HRG('l','#fff8c8','#ffd36b',.5,.5,.7)}${HLG('d','#e3d2fb','#b48fe6')}`,`
- <path d="M8 140 Q70 124 132 140 Q132 148 124 148 H16 Q8 148 8 140 Z" fill="#a6deb3" stroke="#5ea873" stroke-width="3"/>
- <rect x="94" y="16" width="20" height="36" rx="4" fill="#f2b39a" stroke="#c97a5e" stroke-width="3"/>
- <rect x="22" y="62" width="96" height="76" rx="6" fill="url(#w)" stroke="#c6a27e" stroke-width="3.2"/>
- <path d="M8 70 Q4 64 10 58 L64 14 Q70 9 76 14 L130 58 Q136 64 132 70 Q128 74 122 70 L70 30 L18 70 Q12 74 8 70 Z" fill="url(#r)" stroke="#d06a96" stroke-width="3.2"/>
- <path d="M30 56 L70 24" stroke="#fff" stroke-width="3.5" opacity=".6"/>
- <path d="M58 138 V100 Q58 88 70 88 Q82 88 82 100 V138 Z" fill="url(#d)" stroke="#7f58b8" stroke-width="2.8"/><circle cx="76" cy="116" r="2.8" fill="#fde58a"/>
- <rect x="30" y="86" width="20" height="20" rx="4" fill="url(#l)" stroke="#c6a27e" stroke-width="2.4"/><path d="M40 86 V106 M30 96 H50" stroke="#e8b44a" stroke-width="1.6"/>
- <rect x="90" y="86" width="20" height="20" rx="4" fill="url(#l)" stroke="#c6a27e" stroke-width="2.4"/><path d="M100 86 V106 M90 96 H110" stroke="#e8b44a" stroke-width="1.6"/>
- ${HHEART(70,54,8,'#fff','opacity=".95"')}
- <circle cx="20" cy="134" r="5" fill="#f7a8c8"/><circle cx="20" cy="134" r="2" fill="#fff"/><circle cx="122" cy="134" r="5" fill="#fde58a"/><circle cx="122" cy="134" r="2" fill="#fff"/>`],
-
-cloud:[170,84,()=>`${HLG('c','#ffffff','#eef6fd')}`,`
- <path d="M24 74 Q4 74 6 56 Q8 40 28 42 Q30 18 56 18 Q70 2 92 10 Q110 0 124 18 Q150 14 152 40 Q168 44 164 60 Q162 74 144 74 Z" fill="url(#c)" stroke="#d3e6f5" stroke-width="3"/>
- <path d="M40 40 Q46 30 58 30" stroke="#fff" stroke-width="4" fill="none"/>`],
-sun:[140,140,()=>`${HRG('s','#fffbe0','#ffd75e',.45,.4,.7)}`,`
- ${Array.from({length:12},(_,i)=>`<path d="M70 70 L${(70+64*Math.cos((i+.5)/12*Math.PI*2)).toFixed(1)} ${(70+64*Math.sin((i+.5)/12*Math.PI*2)).toFixed(1)} L${(70+64*Math.cos((i+1)/12*Math.PI*2)).toFixed(1)} ${(70+64*Math.sin((i+1)/12*Math.PI*2)).toFixed(1)} Z" fill="#fff0a0" opacity="${i%2?.75:.45}"/>`).join('')}
- <circle cx="70" cy="70" r="36" fill="url(#s)" stroke="#f2c14e" stroke-width="3"/>
- <path d="M50 58 Q56 46 68 44" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>`],
-fence:[44,100,()=>'',`
- <rect x="0" y="36" width="44" height="10" fill="#fffaf6" stroke="#dccbe0" stroke-width="2"/><rect x="0" y="72" width="44" height="10" fill="#fffaf6" stroke="#dccbe0" stroke-width="2"/>
- <path d="M11 98 V22 L22 8 L33 22 V98 Z" fill="#fff" stroke="#d4c1d8" stroke-width="2.6"/><path d="M16 26 V92" stroke="#f1e8f3" stroke-width="3"/>`],
-grass:[160,80,()=>'',`
- ${[[14,20],[60,52],[110,24],[140,62],[34,66],[88,10]].map(([x,y])=>`<path d="M${x} ${y} q2 -9 5 -12 M${x+4} ${y} q0 -10 1 -14 M${x+8} ${y} q-1 -8 3 -11" stroke="#8fcf7a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')}
- ${[[48,30,'#fff'],[126,44,'#f7b6cf'],[20,46,'#fde58a'],[96,70,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.2" fill="#f2c14e"/>`).join('')}`],
-bush:[160,96,()=>`${HRG('b','#c8efcf','#7cc792',.4,.3,.8)}`,`
- ${[[40,62,34],[80,46,40],[122,60,34],[100,72,26],[60,74,26]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#b)" stroke="#4f9d68" stroke-width="3"/>`).join('')}
- ${[[40,62,32.3],[80,46,38.3],[122,60,32.3],[100,72,24.3],[60,74,24.3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#b)"/>`).join('')}
- <rect x="10" y="80" width="140" height="16" fill="url(#b)"/>
- ${[[52,48,'#f7a8c8'],[92,30,'#fff'],[118,52,'#f7a8c8'],[76,66,'#fde58a'],[132,74,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#e48bb0" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="1.8" fill="#f2c14e"/>`).join('')}`],
+const GCHK=Object.keys(GCH);
+const gImg=k=>GIMG+'c_'+k+'.webp';
+/* rooms: box = the room's piece of Leah's photo (x0,y0,w,h in photo pixels); hot = where the room is in the dollhouse
+   photo (97.png, 297x361); objects and starting spots are in photo pixels; s = character size (part of the room height per 100) */
+const GR={
+ kitchen:{en:'Kitchen',he:'מטבח',hd:'המטבח',vid:'L9wzw88FDFg',box:[0,63,277,225],hot:[88,284,173,358],badge:'cakey',s:.36,
+  own:{cakey:[170,271]},at:{gabby:[58,281],pandy:[232,276]},
+  obj:[['fridge','Fridge','המקרר',185,105,252,233],['cake','Cake','העוגה',117,116,156,172],['oven','Oven','התנור',45,170,111,233],['cupcakes','Cupcakes','הקאפקייקס',70,146,110,170],
+       ['door','Door','הדלת',0,98,40,252],['cupboard','Cupboard','הארון',112,172,183,233],['cakey0','Cakey','קייקי',84,202,142,262]],
+  tasks:[['tap','cake'],['tap','fridge'],['tap','oven'],['tap','door'],['put','cakey','next','fridge'],['put','pandy','next','oven'],['put','gabby','next','door']]},
+ bedroom:{en:'Bedroom',he:'חדר שינה',hd:'חדר השינה',vid:'jWGzG-N41gE',box:[130,0,430,352],hot:[213,202,297,283],badge:'pillow',s:.33,
+  own:{pillow:[445,328],fairy:[238,214]},at:{gabby:[205,338],pandy:[318,330]},
+  obj:[['bed','Bed','המיטה',170,118,300,292],['lamp','Lamp','המנורה',298,118,346,178],['drawers','Drawers','השידה',296,172,360,242],['mirror','Mirror','המראה',384,72,446,226],
+       ['moon','Moon','הירח',238,28,288,76],['stars','Stars','הכוכבים',168,18,232,112],['door','Door','הדלת',470,70,556,282],['pillow0','Pillow Cat','פילו קאט',326,222,420,312]],
+  tasks:[['tap','bed'],['tap','lamp'],['tap','mirror'],['tap','moon'],['put','pandy','on','bed'],['put','pillow','on','bed'],['put','gabby','next','mirror']]},
+ craft:{en:'Craft room',he:'חדר יצירה',hd:'חדר היצירה',vid:'VDSNqY_fOwY',box:[96,52,255,246],hot:[213,122,297,201],badge:'babybox',s:.36,
+  own:{babybox:[318,292]},at:{gabby:[122,295],pandy:[178,293]},
+  obj:[['box','Box','הקופסה',124,140,216,242],['wheel','Ferris wheel','הגלגל הענק',232,108,332,236],['picture','Picture','התמונה',198,92,258,130],['crayons','Crayons','הצבעים',134,76,188,116],['babybox0','Baby Box','בייבי בוקס',208,180,266,262]],
+  tasks:[['tap','box'],['tap','wheel'],['tap','picture'],['tap','crayons'],['put','babybox','next','wheel'],['put','pandy','in','box']]},
+ bathroom:{en:'Bathroom',he:'חדר אמבטיה',hd:'חדר האמבטיה',vid:'M1MCIwU9zUQ',box:[1,61,224,209],hot:[88,202,173,283],badge:'mercat',s:.36,
+  own:{mercat:[162,262]},at:{gabby:[30,268],pandy:[206,264]},
+  obj:[['bath','Bath','האמבטיה',14,158,116,208],['shower','Shower','המקלחת',30,76,112,158],['mirror','Mirror','המראה',120,104,180,156],['duck','Duck','הברווז',114,202,143,242],['mercat0','MerCat','מרקאט',38,180,102,246]],
+  tasks:[['tap','bath'],['tap','duck'],['tap','mirror'],['tap','shower'],['put','mercat','in','bath'],['put','pandy','next','duck'],['put','gabby','next','mirror']]},
+ music:{en:'Music room',he:'חדר מוזיקה',hd:'חדר המוזיקה',vid:'XUo9U1jBWnY',box:[92,0,217,200],hot:[213,284,297,358],badge:'dj',s:.34,
+  own:{dj:[162,196]},at:{gabby:[112,198],pandy:[212,197]},
+  obj:[['piano','Piano','הפסנתר',145,55,236,140],['drum','Drum','התוף',114,124,158,172],['trumpet','Trumpet','החצוצרה',164,144,211,186],['ball','Disco ball','כדור הדיסקו',180,14,222,56],
+       ['note','Music note','התו',122,18,144,52],['plant','Plant','העציץ',116,56,146,122],['dj0','DJ Catnip',"די ג'יי קטניפ",228,88,286,170]],
+  tasks:[['tap','piano'],['tap','drum'],['tap','trumpet'],['tap','ball'],['put','dj','next','piano'],['put','pandy','next','drum']]},
+ play:{en:'Play room',he:'חדר משחקים',hd:'חדר המשחקים',vid:'UcbvFkxc3e8',box:[0,44,231,192],hot:[88,122,173,201],badge:'carlita',s:.34,
+  own:{carlita:[128,230]},at:{gabby:[42,235],pandy:[222,233]},
+  obj:[['track','Race track','המסלול',55,94,182,166],['light','Traffic light','הרמזור',180,94,226,182],['cone','Cone','הקונוס',176,178,212,220],['balls','Balls','הכדורים',44,136,122,158],['ramp','Ramp','הרמפה',50,156,152,214],['flags','Flags','הדגלים',40,58,92,100]],
+  tasks:[['tap','cone'],['tap','light'],['tap','ramp'],['tap','track'],['put','carlita','on','track'],['put','pandy','next','cone']]},
 };
-/* ===== MY HOUSE: drawings end, the house itself next ===== */
-// every picture as a data: URL (each SVG has its own gradients, so the same thing can show many times)
-const hURL={};
-function hsrc(id){ if(hURL[id]) return hURL[id]; const [w,h,d,b]=HART[id]||HSCN[id];
-  return hURL[id]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs>${d()}</defs><g stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`) }
+const GRK=Object.keys(GR);
+HELP.gabby='זה בית הבובות של גבי! לחצי על חדר, תראי סרטון, ואז תיכנסי לחדר. בכל חדר יש חתול אחר: קייקי במטבח, פילו קאט בחדר השינה, בייבי בוקס בחדר היצירה, מרקאט באמבטיה, די ג\'יי קטניפ בחדר המוזיקה, וקרליטה בחדר המשחקים. ליד הבית עומדים גבי ופנדי, לחצי עליהם!';
+HELP.groom='זה חדר בבית של גבי! לחצי על דמות, והיא תזוז ותגיד את השם שלה באנגלית. אפשר לגרור את הדמויות עם האצבע לכל מקום בחדר, ולהביא עוד חברים מהמדף שבצד. לחצי על דברים בחדר, ותשמעי איך קוראים להם באנגלית. המטרה הירוקה זה משחק, והבית הקטן מחזיר לבית של גבי.';
+HELP.ggame='תקשיבי למה שמבקשים באנגלית, ותעשי את זה: ללחוץ על משהו בחדר, או לגרור דמות למקום הנכון. על זה על, ליד זה נקסט טו, ובתוך זה אין. הכפתור עם הרמקול משמיע שוב, והדגל בבועה אומר את זה בעברית.';
+HELP.cake='בואי נקשט עוגה עם קייקי! למעלה בוחרים כמה קומות יש לעוגה, ואז צבע של קרם. את הקישוטים לוחצים, או גוררים עם האצבע אל העוגה: תות, סוכריות, נרות, דובדבנים, לבבות, כוכבים ופרצוף של חתול. כשסיימת, לחצי על הוי הירוק, וקייקי יאכל את העוגה! החץ המסתובב מתחיל עוגה חדשה.';
+HELP.home+=' והבית הקטן בפינה, זה בית הבובות של גבי!';
 
-// [id, English, Hebrew, Hebrew with "the" (when not just ה+word), price, width in room-heights, layer, plural, garden]
-// layer: 0 = rug/pool (always underneath), 1 = hangs on the wall, 2 = furniture, 3 = small things (always on top)
-const HIT=[
- ['ball','Ball','כדור','',5,.11,3],['balloon','Balloon','בלון','',5,.1,3],['pillow','Pillow','כרית','',6,.16,3],
- ['vase','Flowers','פרחים','',8,.11,3,1],['blanket','Blanket','שמיכה','',8,.38,3],['picture','Picture','תמונה','',8,.2,1],
- ['plant','Plant','עציץ','',10,.2,2],['rug','Rug','שטיח','',10,.66,0],['lamp','Lamp','מנורה','',10,.14,3],
- ['clock','Clock','שעון','',10,.15,1],['chair','Chair','כיסא','',12,.19,2],['teddy','Teddy bear','דובי','',12,.17,3],
- ['curtains','Curtains','וילונות','',12,.385,1,1],['mirror','Mirror','מראה','',15,.13,1],['fishbowl','Fish','דג','',15,.16,3],
- ['table','Table','שולחן','',15,.42,2],['toybox','Toy box','ארגז צעצועים','ארגז הצעצועים',18,.29,2],['cat','Cat','חתול','',20,.17,3],
- ['dog','Dog','כלב','',20,.18,3],['horse','Rocking horse','סוס נדנדה','סוס הנדנדה',25,.34,2],['desk','Desk','שולחן כתיבה','שולחן הכתיבה',25,.42,2],
- ['bookshelf','Bookshelf','ספרייה','',25,.28,2],['bed','Bed','מיטה','',30,.6,2],['sofa','Sofa','ספה','',30,.56,2],
- ['dollhouse','Doll house','בית בובות','בית הבובות',35,.3,2],['wardrobe','Closet','ארון','',35,.31,2],
- ['sunflower','Sunflower','חמנייה','',6,.13,2,0,1],['duck','Duck','ברווז','',8,.12,3,0,1],['birdhouse','Bird house','בית ציפורים','בית הציפורים',12,.15,2,0,1],
- ['bunny','Bunny','ארנב','',15,.14,3,0,1],['bench','Bench','ספסל','',15,.42,2,0,1],['tree','Tree','עץ','',20,.48,2,0,1],
- ['sandbox','Sandbox','ארגז חול','ארגז החול',20,.46,2,0,1],['pool','Pool','בריכה','',25,.6,0,0,1],['swing','Swing','נדנדה','',30,.5,2,0,1],['slide','Slide','מגלשה','',35,.56,2,0,1],
-].map(([id,en,he,hd,p,w,l,pl,g])=>({id,en,he,hd:hd||'ה'+he,p,w,l,pl:!!pl,g:!!g}));
-const HI=Object.fromEntries(HIT.map(d=>[d.id,d]));
-// where small things can stand on furniture: [surface height from the top (0-1), usable part x0..x1, "in" instead of "on"]
-const HSURF={bench:[.5,.06,.94],swing:[.72,.3,.7],slide:[.29,.14,.5],sandbox:[.4,.12,.88,1],bed:[.52,.17,.9],table:[.1,.04,.96],desk:[.09,.03,.97],chair:[.53,.08,.92],sofa:[.5,.14,.86],bookshelf:[.02,.02,.98],toybox:[.38,.08,.92,1],wardrobe:[.12,.04,.96],horse:[.42,.34,.6]};
-const HTAP={cat:['Meow! A cat!','מיאו! חתול!'],dog:['Woof woof! A dog!','הב הב! כלב!'],fishbowl:['Blub blub! A fish!','בלוב בלוב! דג!'],clock:['Tick tock! A clock!','טיק טק! שעון!'],
- teddy:['A teddy bear! I love you, teddy!','דובי! אני אוהבת אותך, דובי!'],balloon:['A balloon! Up, up, up!','בלון! למעלה, למעלה!'],horse:['A rocking horse! Neigh!','סוס נדנדה! ייהההה!'],mirror:['A mirror! I see you, Carmi!','מראה! אני רואה אותך, כרמי!'],
- duck:['Quack quack! A duck!','גע גע! ברווז!'],bunny:['Hop hop! A bunny!','הופ הופ! ארנב!'],swing:['Swing! Up and down!','נדנדה! למעלה ולמטה!'],slide:['A slide! Wheee!','מגלשה! ויייי!'],
- tree:['A tree! Yummy apples!','עץ! תפוחים טעימים!'],pool:['A pool! Splash splash!','בריכה! שפריץ שפריץ!']};
-
-if(typeof S.coins!=='number'||!(S.coins>=0)) S.coins=0;
-if(!Array.isArray(S.house)) S.house=[]; if(!Array.isArray(S.hbox)) S.hbox=[];
-S.house=S.house.filter(o=>o&&HI[o.id]&&isFinite(o.x)&&isFinite(o.y)); S.house.forEach(o=>{o.r=o.r===1?1:0}); S.hbox=S.hbox.filter(id=>HI[id]);
-HELP.house='זה הבית שלך! לחצי על החנות הוורודה, כדי לקנות דברים לבית. לחיצה אחת על דבר בחנות, ולומי אומרת איך קוראים לו באנגלית. לחיצה שנייה קונה אותו במטבעות. את הדברים בחדר אפשר להזיז עם האצבע לכל מקום, וללחוץ עליהם כדי לשמוע את השם. כדי להחזיר דבר, גררי אותו לקופסה. הדלת הירוקה מובילה לגינה. מטבעות מקבלים כשמצליחים במשחקים!';
-HELP.home+=' והבית הקטן בפינה, זה הבית שלך! שם קונים דברים במטבעות.';
-BUDDY.house=1;
-
-SFX.coin=function(){if(!audio())return;const t=AC.currentTime;tone(1976,t,.09,'triangle',.16,sfxG,.003);tone(2637,t+.075,.34,'triangle',.16,sfxG,.003);tone(5274,t+.075,.12,'sine',.03,sfxG,.003)};
-SFX.kaching=function(){if(!audio())return;const t=AC.currentTime;[0,.06,.12,.2].forEach((d,i)=>tone(2200+i*260,t+d,.12,'triangle',.11,sfxG,.002));
-  [1568,2093,2637].forEach((f,i)=>tone(f,t+.3+i*.02,.7,'sine',.12,sfxG,.005))};
 SFX.whoosh=function(){if(!audio())return;const t=AC.currentTime,o=tone(900,t,.32,'sine',.18,sfxG,.02);o.frequency.exponentialRampToValueAtTime(240,t+.3)};
+SFX.boing=function(){if(!audio())return;const t=AC.currentTime,o=tone(220,t,.4,'triangle',.25,sfxG,.01);o.frequency.exponentialRampToValueAtTime(660,t+.18);o.frequency.exponentialRampToValueAtTime(330,t+.36)};
+SFX.nom=function(){if(!audio())return;const t=AC.currentTime;[0,.28,.56].forEach(d=>{const o=tone(330,t+d,.16,'square',.07,sfxG,.005);o.frequency.exponentialRampToValueAtTime(140,t+d+.14)})};
 
-/* ---- coins anywhere in the game: addCoins(n, element it pops out of) ---- */
-function coinPop(n,el){
-  let x=AW/2,y=AH*.42; if(el){try{const r=lrect(el); if(r.width){x=r.left+r.width/2;y=r.top+r.height*.35}}catch(e){}}
-  const p=document.createElement('div'); p.className='cpop'; p.innerHTML=`<img src="${hsrc('coin')}" alt="">+${n}`;
-  p.style.left=Math.max(50,Math.min(AW-50,x))+'px'; p.style.top=Math.max(40,y)+'px'; APP.appendChild(p); setTimeout(()=>p.remove(),1500); SFX.coin();
+/* ---------- YouTube: load the IFrame API once; "dead" when it can't load (CSP in the claude.ai preview, offline) ---------- */
+let YTst='idle', ytWait=[], ytP=null, ytPReady=false, ytPWait=[];
+function ytLoad(){
+  return new Promise(res=>{
+    if(YTst==='ready'||(window.YT&&YT.Player&&YTst!=='dead'&&(YTst='ready'))) return res(true);
+    if(YTst==='dead') return res(false);
+    ytWait.push(res); if(YTst==='loading') return;
+    YTst='loading';
+    const fin=ok=>{ if(ok) YTst='ready'; else if(YTst!=='ready') YTst='dead'; ytWait.splice(0).forEach(f=>f(YTst==='ready')); gNoteUpd() };
+    const prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=()=>{ try{prev&&prev()}catch(e){} fin(true) };   // a late load still revives the videos
+    try{ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; s.async=true; s.onerror=()=>fin(false); document.head.appendChild(s) }catch(e){ fin(false) }
+    setTimeout(()=>{ if(YTst==='loading') fin(!!(window.YT&&YT.Player)) },6000);
+  });
 }
-function addCoins(n,el){ S.coins=(+S.coins||0)+n; saveS(); coinPop(n,el) }
+const GPV={controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,autoplay:1};
+function ytCreate(v){
+  const pv={...GPV,start:0}; if(v.end) pv.end=v.end;
+  try{ if(/^https?:/.test(location.protocol)) pv.origin=location.origin }catch(e){}
+  const flush=ok=>ytPWait.splice(0).forEach(f=>f(ok));
+  try{
+    ytP=new YT.Player('gvHost',{width:'100%',height:'100%',videoId:v.id,playerVars:pv,
+      events:{onReady:e=>{ ytPReady=true; if(gv===v){ v.t0=Date.now(); try{e.target.playVideo()}catch(x){} } flush(true) },
+              onStateChange:gvState, onError:()=>{ if(gv) gvFail(gv) }}});
+    try{ const f=document.querySelector('#gv iframe'); if(f){ f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture'); f.setAttribute('tabindex','-1') } }catch(e){}
+  }catch(e){ ytP=null; YTst='dead'; gNoteUpd(); flush(false); if(gv===v) gvFail(v); return }
+  // the API loaded but the player never got ready (frames blocked): give up on videos
+  setTimeout(()=>{ if(!ytPReady){ YTst='dead'; gNoteUpd(); flush(false); if(gv===v) gvFail(v) } },12000);
+}
 
-/* ---- geometry (game pixels) ---- */
-const hDim=id=>{const a=HART[id],w=HI[id].w*AH;return {w,h:w*a[1]/a[0]}};
-function hBoxOf(o){const {w,h}=hDim(o.id),cx=o.x*AW,b=o.y*AH;return {l:cx-w/2,r:cx+w/2,t:b-h,b,w,h,cx}}
-let hRm=0; // 0 = Carmi's room, 1 = the garden
-const hHere=()=>S.house.filter(o=>(o.r||0)===hRm);
-function hWinR(){const w=AH*.34;return hRm?{l:AH*.04,t:AH*.12,w,h:w*262/260}:{l:AW*.38-AH*.17,t:AH*.09,w,h:w*262/260}}
-const hFrontR=()=>AH*.636; // the garden: right edge of the house front
-// the door (to the garden / back inside) must stay tappable
-function hDoorR(){try{const r=lrect(hRm?$('#hDoor2'):$('#hDoor'));if(r.width) return {l:r.left+r.width*.1,r:r.left+r.width*.9,t:r.top,b:r.top+r.height*.93}}catch(e){} return {l:0,r:0,t:0,b:0}}
-const hOv=(r,q)=>Math.max(0,Math.min(r.r,q.r)-Math.max(r.l,q.l))*Math.max(0,Math.min(r.b,q.b)-Math.max(r.t,q.t));
-const hFloor=()=>AH*.64;
-const hLow=s=>s.toLowerCase();
-const hA=d=>d.pl?d.en:(/^[aeiou]/i.test(d.en)?'An ':'A ')+hLow(d.en);
-const hThe=d=>'The '+hLow(d.en)+(d.pl?' are':' is');
-const hBare=d=>d.hd==='ה'+d.he?d.he:d.hd; // for ב/ל in front: "לשולחן", "בארגז הצעצועים"
-
-/* Where did she put it? Snaps it neatly onto furniture / the window and returns a little English sentence + Hebrew. */
-function hWhere(it){
-  const d=HI[it.id], B=hBoxOf(it), fl=hFloor();
-  if(it.id==='curtains'){const W=hWinR(); if(Math.abs(B.cx-(W.l+W.w/2))<W.w*.7&&Math.abs(B.t-W.t)<W.h*.7){
-    it.x=(W.l+W.w/2)/AW; it.y=(W.t-AH*.012+B.h)/AH; return [hThe(d)+' on the window!',d.hd+' על החלון!']}}
-  const others=hHere().filter(o=>o!==it), place=hRm?['in the garden','בגינה']:['in the room','בחדר'];
-  if(d.l===3){
-    let best=null;
-    for(const o of others){const s=HSURF[o.id]; if(!s) continue; const F=hBoxOf(o), sy=F.t+s[0]*F.h;
-      if(B.cx<F.l+s[1]*F.w||B.cx>F.l+s[2]*F.w||B.b<sy-B.h*.6||B.b>sy+Math.min(F.h*.4,(F.b-sy)*.6)) continue;
-      const dd=Math.abs(B.b-sy); if(!best||dd<best.dd) best={o,sy,dd,s}}
-    if(best){const o=HI[best.o.id];
-      it.y=(it.id==='blanket'?best.sy+B.h*.86:best.sy+B.h*(it.id==='pillow'?.12:.05))/AH;
-      if(best.s[3]) return [hThe(d)+' in the '+hLow(o.en)+'!',d.hd+' ב'+hBare(o)+'!'];
-      return [hThe(d)+' on the '+hLow(o.en)+'!',d.hd+' על '+o.hd+'!']}
+/* ---------- one video at a time: gPlay(id, {end}, done) ---------- */
+let gv=null;
+const GVE=$('#gv');
+function gvClass(c,on){ GVE.classList.toggle(c,on) }
+function gPlay(id,opt,done){
+  gStopVid();
+  const v=gv={id,end:opt.end||0,done,t0:Date.now(),started:false,fin:false,tap:false,iv:0,wall:0};
+  vidOn=true; stopSpeech(); hideBubble(); setMusicLevel();
+  document.body.classList.add('vidOn'); document.body.classList.remove('vidPlay');
+  GVE.className='loading'; GVE.setAttribute('aria-hidden','false');
+  v.iv=setInterval(()=>gvTick(v),500);
+  ytLoad().then(ok=>{
+    if(gv!==v) return; if(!ok) return gvFail(v);
+    if(!ytP) ytCreate(v);
+    else if(!ytPReady) ytPWait.push(ok2=>{ if(gv===v){ if(ok2) gvLoadV(v); else gvFail(v) } });
+    else gvLoadV(v);
+  });
+}
+function gvLoadV(v){ const o={videoId:v.id,startSeconds:0}; if(v.end) o.endSeconds=v.end; v.t0=Date.now(); try{ytP.loadVideoById(o)}catch(e){gvFail(v)} }
+function gvSame(v){ try{ const d=ytP&&ytP.getVideoData&&ytP.getVideoData(); return !(d&&d.video_id&&d.video_id!==v.id) }catch(e){ return true } }
+function gvState(e){
+  const v=gv; if(!v||v.fin||!gvSame(v)) return; const s=e&&e.data;
+  if(s===1){ // playing
+    if(!v.started){ v.started=true; if(v.end) v.wall=setTimeout(()=>gvFinish(v),v.end*1000) }  // Pandy: exactly 20 s, also by the clock
+    v.tap=false; gvClass('tapme',false); gvClass('loading',false); document.body.classList.add('vidPlay');
+  } else if(s===0){ if(v.started||Date.now()-v.t0>1500) gvFinish(v) }   // ended
+  else if(s===2&&v.started) gvTapMode(v);   // the phone paused it (app switch, call): one tap goes on
+}
+function gvTapMode(v){
+  if(v.fin||v.tap) return; v.tap=true; v.tapT=Date.now();
+  gvClass('loading',false); gvClass('tapme',true); document.body.classList.remove('vidPlay');   // the 🏠 shows while waiting for her tap
+}
+function gvTick(v){
+  if(v.fin||gv!==v) return clearInterval(v.iv);
+  const el=Date.now()-v.t0;
+  if(!ytPReady){ if(YTst==='dead'||el>14000) gvFail(v); return }
+  let st, t=0, d=0; try{ st=ytP.getPlayerState(); t=ytP.getCurrentTime()||0; d=ytP.getDuration()||0 }catch(e){}
+  if(!v.started){
+    if(st===1&&gvSame(v)) return gvState({data:1});
+    if(!v.tap&&el>2500&&(st===-1||st===5||st===2||st==null)) gvTapMode(v);   // autoplay with sound was blocked
+    if(!v.tap&&el>20000) gvFail(v);                                           // never started (network)
+    if(v.tap&&v.end&&Date.now()-v.tapT>20000) gvFinish(v);                    // the Pandy clip: nobody tapped, let it go
+    return;
   }
-  if(d.l>=2&&B.b>fl){
-    for(const o of others){ if(HI[o.id].l!==0) continue; const F=hBoxOf(o), rx=F.w/2, ry=F.h*.62, dx=(B.cx-F.cx)/rx, dy=(B.b-(F.t+F.h/2))/ry;
-      if(dx*dx+dy*dy<1&&(o.id!=='pool'||d.l===3)) return o.id==='pool'?[hThe(d)+' in the pool!',d.hd+' בבריכה!']:[hThe(d)+' on the '+hLow(HI[o.id].en)+'!',d.hd+' על '+HI[o.id].hd+'!']}
-    if(d.l===3) for(const o of others){ if(!['table','desk','chair','tree'].includes(o.id)) continue; const F=hBoxOf(o);
-      if(B.cx>F.l+F.w*.12&&B.cx<F.r-F.w*.12&&Math.abs(B.b-F.b)<AH*.07&&B.h<F.h*.75) return [hThe(d)+' under the '+hLow(HI[o.id].en)+'!',d.hd+' מתחת ל'+hBare(HI[o.id])+'!']}
-    let nb=null;
-    for(const o of others){ if(HI[o.id].l!==2) continue; const F=hBoxOf(o); if(Math.abs(B.b-F.b)>AH*.1) continue;
-      const gap=Math.max(F.l-B.r,B.l-F.r); if(gap<AH*.08&&gap>-Math.min(B.w,F.w)*.5&&(!nb||gap<nb.gap)) nb={o,gap}}
-    if(nb) return [hThe(d)+' next to the '+hLow(HI[nb.o.id].en)+'!',d.hd+' ליד '+HI[nb.o.id].hd+'!'];
-  }
-  if(B.b<fl-AH*.03){
-    if(it.id==='balloon') return [hThe(d)+' up in the air!',d.hd+' למעלה באוויר!'];
-    if(hRm&&B.cx>hFrontR()) return [hThe(d)+' in the sky! Silly!',d.hd+' בשמיים! איזה מצחיק!'];
-    if(d.l===1) return [hThe(d)+' on the wall!',d.hd+' על הקיר!'];
-    return [hThe(d)+' on the wall! Silly!',d.hd+' על הקיר! איזה מצחיק!'];
-  }
-  if(d.l===2) return [hThe(d)+' '+place[0]+'!',d.hd+' '+place[1]+'!'];
-  return hRm?[hThe(d)+' on the grass!',d.hd+' על הדשא!']:[hThe(d)+' on the floor!',d.hd+' על הרצפה!'];
+  if(v.end&&t>=v.end-.15) return gvFinish(v);
+  if(!v.end&&d>1&&t>=d-.3&&st!==1&&st!==3) return gvFinish(v);              // at the end but no ENDED event
 }
+function gvFail(v){
+  if(v.fin||v.oops) return; v.oops=true; clearInterval(v.iv); clearTimeout(v.wall);
+  try{ ytP&&ytPReady&&ytP.stopVideo() }catch(e){}
+  GVE.className='oops'; document.body.classList.remove('vidPlay');
+  speak('Oops!','en'); speak('אופס! הסרטון לא עובד עכשיו.','he',false);
+  setTimeout(()=>gvFinish(v),2200);
+}
+function gvFinish(v){
+  if(v.fin) return; v.fin=true; clearInterval(v.iv); clearTimeout(v.wall);
+  if(gv===v){ gv=null; try{ ytP&&ytPReady&&ytP.stopVideo() }catch(e){} gvHide() }
+  v.done&&v.done();
+}
+function gvHide(){ GVE.className='off'; GVE.setAttribute('aria-hidden','true'); vidOn=false; document.body.classList.remove('vidOn','vidPlay'); setMusicLevel() }
+function gStopVid(){ const v=gv; if(!v) return; v.fin=true; clearInterval(v.iv); clearTimeout(v.wall); gv=null; try{ ytP&&ytPReady&&ytP.stopVideo() }catch(e){} gvHide() }
+// the shield: swallows every tap on the video. While waiting for her first tap, a tap on it (or on the ▶ in the
+// middle, which reaches the player itself) starts the video.
+$('#gvShield').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const v=gv; if(v&&v.tap&&ytPReady){ try{ytP.playVideo()}catch(x){} } });
+['click','dblclick','contextmenu','touchstart'].forEach(t=>$('#gvShield').addEventListener(t,e=>{e.preventDefault();e.stopPropagation()},{passive:false}));
+addEventListener('blur',()=>{ const v=gv; if(v&&v.tap) setTimeout(()=>{ if(gv===v&&v.tap&&ytPReady){ try{ytP.playVideo()}catch(e){} } },350) });
+GVE.addEventListener('keydown',e=>e.preventDefault(),true);
 
-// new small things go where they belong when that furniture is there: [furniture, where along it]
-const HPREF={pillow:[['bed',.28],['sofa',.3]],blanket:[['bed',.64],['sofa',.6]],lamp:[['desk',.78],['table',.5],['bookshelf',.5],['wardrobe',.5]],vase:[['table',.5],['desk',.4],['bookshelf',.5]],
- fishbowl:[['desk',.3],['table',.5],['bookshelf',.5]],teddy:[['bed',.46],['sofa',.5],['chair',.5],['horse',.5],['toybox',.5],['swing',.5],['bench',.5]],cat:[['sofa',.4],['bed',.75],['rug',.4],['bench',.3]],dog:[['rug',.6]],ball:[['toybox',.62],['sandbox',.3]],
- duck:[['pool',.4]],bunny:[['bench',.6]]};
-/* a free spot for something new: try a few places and take the one that covers the least */
-function hSpot(id){
-  const d=HI[id], {w,h}=hDim(id), W=hWinR();
-  const ov=hOv, rectAt=(x,y)=>({l:x*AW-w/2,r:x*AW+w/2,t:y*AH-h,b:y*AH});
-  if(id==='curtains'&&!hHere().some(o=>o.id==='curtains')) return [(W.l+W.w/2)/AW,(W.t-AH*.012+h)/AH];
-  for(const [fid,f] of HPREF[id]||[]){
-    for(const o of hHere()){ if(o.id!==fid) continue; const F=hBoxOf(o), s=HSURF[fid];
-      const x=(F.l+F.w*f)/AW, y=s?(F.t+F.h*s[0])/AH:(F.t+F.h*.62)/AH, r=rectAt(x,y);
-      if(hHere().some(q=>HI[q.id].l===3&&ov(r,hBoxOf(q))>w*h*.25)) continue;
-      return [x,y] } }
-  const g0=hRm?(hFrontR()+AH*.06)/AW:0; // the garden's lawn starts right of the house front
-  if(d.l===0) return [hRm?(g0+1)/2:.5,.97];
-  let ys=d.l===1?[(AH*.29+h/2)/AH,(AH*.24+h/2)/AH]:d.l===2?[.9,.83]:[.96,.9];
-  let xs=[.5,.36,.64,.28,.72,.44,.56,.2,.8,.14,.86];
-  if(hRm){ if(d.l===1){xs=[AH*.5/AW,AH*.21/AW];ys=[(AH*.25)/AH,(AH*.6)/AH]} else xs=[.5,.62,.74,.86,.56,.68,.8,.44].map(x=>g0+(x-.44)/(.86-.44)*(.9-g0)) }
-  const avoid=[{l:AW-AH*.62,r:AW,t:AH*.8,b:AH},{l:0,r:AH*.26,t:AH*.66,b:AH},{l:AW-AH*.3,r:AW,t:0,b:AH*.2},{l:0,r:AH*.35,t:0,b:AH*.2}];
-  let best=null;
-  for(const y of ys) for(const x of xs){
-    const r=rectAt(x,y); let cost=0;
-    if(r.l<0||r.r>AW) cost+=w*h;
-    for(const o of hHere()){const l=HI[o.id].l; if(l===d.l||(d.l===3&&l===2)||(d.l===2&&l===3)) cost+=ov(r,hBoxOf(o))*(l===d.l?1:.5)}
-    if(d.l===1) cost+=ov(r,{l:W.l,r:W.l+W.w,t:W.t,b:W.t+W.h})*2;
-    cost+=ov(r,hDoorR())*3;
-    for(const a of avoid) cost+=ov(r,a)*1.5;
-    cost+=(Math.abs(x-.5)*.08+(y===ys[0]?0:.04))*w*h;
-    if(!best||cost<best.c) best={x,y,c:cost}}
-  return [best.x,best.y];
+/* ---------- shared bits ---------- */
+let gView=null, ghBusy=false, gPT=0, gRoomK=null;
+function gNoteUpd(){ const n=$('#gNote'); if(n) n.hidden=!(YTst==='dead'&&gView==='house') }
+function gPuff(x,y,n=9,sz){ const p=document.createElement('div'); p.className='gpuff'; p.style.left=x+'px'; p.style.top=y+'px';
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+Math.random()*.5, r=AH*(.08+Math.random()*.07), s=document.createElement('i');
+    s.textContent=rnd(['✨','⭐','💖','✨','🌟']); s.style.fontSize=Math.round(sz||AH*(.045+Math.random()*.03))+'px'; s.style.setProperty('--dx',Math.cos(a)*r+'px'); s.style.setProperty('--dy',Math.sin(a)*r*.8+'px'); s.style.animationDelay=Math.random()*.12+'s'; p.appendChild(s) }
+  $('#s-gabby').appendChild(p); setTimeout(()=>p.remove(),1100) }
+function gAnim(img,an){ const c='ga-'+an; img.classList.remove(c); void img.offsetWidth; img.classList.add(c); clearTimeout(img._at); img._at=setTimeout(()=>img.classList.remove(c),1300) }
+const gCenter=el=>{ const r=lrect(el); return [r.left+r.width/2,r.top+r.height*.4] };
+function gCharSay(k,el){ const c=GCH[k], img=el.querySelector('img')||el; SFX.boing(); gAnim(img,c.an); if(c.fx||c.an==='grow') { const [x,y]=gCenter(el); gPuff(x,y) }
+  say(`I'm ${c.s}!`,`אני ${c.he}!`) }
+// pointer tracking in GAME space (lp2), so dragging works when the game is turned sideways
+function gTrack(ev,mv,up){
+  const id=ev.pointerId, [sx,sy]=lp2(ev.clientX,ev.clientY); let moved=false;
+  const M=e=>{ if(e.pointerId!==id) return; const [x,y]=lp2(e.clientX,e.clientY); if(!moved&&Math.hypot(x-sx,y-sy)>9) moved=true; if(moved) mv(x,y) };
+  const U=e=>{ if(e.pointerId!==id) return; removeEventListener('pointermove',M); removeEventListener('pointerup',U); removeEventListener('pointercancel',U);
+    const [x,y]=lp2(e.clientX,e.clientY); up(x,y,moved,e.type==='pointercancel') };
+  addEventListener('pointermove',M); addEventListener('pointerup',U); addEventListener('pointercancel',U);
 }
+const gIn=(x,y,r,m=0)=>x>r.left-m&&x<r.left+r.width+m&&y>r.top-m&&y<r.top+r.height+m;
 
-/* ---- the room ---- */
-let hShopOn=false, hMode='shop', hSel=null, hBusy=false, hDrag=null, hVisit=0, hReady=false, hTouch=0;
-function hInit(){
-  if(hReady) return; hReady=true;
-  $('#hWin').src=hsrc('win'); $('#hDoor').src=hsrc('door');
-  $$('#s-house .hcoin').forEach(i=>i.src=hsrc('coin'));
-  $('#hBoxBtn img').src=hsrc('box'); $('#hShopBtn img').src=hsrc('shop'); $('#hTabShop img').src=hsrc('shop'); $('#hTabBox img').src=hsrc('box');
-  $('#hShopBtn').onclick=()=>{SFX.tap();hOpen('shop')};
-  $('#hBoxBtn').onclick=()=>{SFX.tap();hOpen('box')};
-  $('#hTabShop').onclick=()=>{if(hMode!=='shop'){SFX.tap();hOpen('shop')}};
-  $('#hTabBox').onclick=()=>{if(hMode!=='box'){SFX.tap();hOpen('box')}};
-  $('#hShopX').onclick=()=>{SFX.tap();hClose()};
-  const coinsSay=()=>{SFX.coin();const n=S.coins;say(n===1?'One coin!':n+' coins!',n===1?'יש לך מטבע אחד!':'יש לך '+n+' מטבעות!')};
-  $('#hCoins').onclick=coinsSay; $('#hCoins2').onclick=coinsSay;
-  $('#hDoor').onclick=hSwap; $('#hDoor2').onclick=hSwap;
-  $('#hWin2').src=hsrc('win'); $('#hDoor2').src=hsrc('door'); $$('#s-house .gcloud').forEach(i=>i.src=hsrc('cloud')); $('#s-house .gsun').src=hsrc('sun'); $('#s-house .gbush').src=hsrc('bush');
-  $('#s-house .gfence').style.backgroundImage=`url("${hsrc('fence')}")`; $('#s-house .glawn').style.backgroundImage=`url("${hsrc('grass')}"),linear-gradient(#c4e8a6,#a6d888)`;
-  $('#hRoom').addEventListener('pointerdown',e=>{if(hShopOn&&!e.target.closest('.hshop')) hClose()});
-  $('#s-house').addEventListener('pointerdown',()=>{hTouch++},true);
+/* ---------- the dollhouse ---------- */
+(()=>{ const card=$('#gCard');
+  GRK.forEach(k=>{ const R=GR[k],[x0,y0,x1,y1]=R.hot, b=document.createElement('button'); b.className='groomhot'; b.dataset.k=k; b.setAttribute('aria-label',R.en);
+    b.style.cssText=`left:${x0/297*100}%;top:${y0/361*100}%;width:${(x1-x0)/297*100}%;height:${(y1-y0)/361*100}%`;
+    b.innerHTML=`<span class="gbadge"><img src="${gImg(R.badge)}" alt=""></span>`;
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); gRoomTap(k,b) }); card.appendChild(b) });
+  $('#gSideG').addEventListener('pointerdown',e=>{ e.preventDefault(); gCharSay('gabby',$('#gSideG')) });
+  $('#gSideP').addEventListener('pointerdown',e=>{ e.preventDefault(); gCharSay('pandy',$('#gSideP')) });
+})();
+function gShow(view){ gView=view; $('#gHouse').hidden=view!=='house'; $('#gRoom').hidden=view!=='room'&&view!=='act'&&view!=='cake'; $('#gCake').hidden=view!=='cake'; $('#gActBox').hidden=view!=='act'; gNoteUpd() }
+function gShowHouse(o={}){
+  gShow('house'); ghBusy=false; const c=$('#gCard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+  if(o.greet){ SFX.sparkle(); say("Gabby's dollhouse!",'בית הבובות של גבי! לחצי על חדר.') }
+  clearTimeout(gPT); gPT=0;
+  // 5 s after the dollhouse appears (after the song), Pandy Paws says hi: the first 20 seconds of his video
+  if(o.pandy&&YTst!=='dead') gPT=setTimeout(()=>{ gPT=0; if(cur!=='gabby'||gView!=='house'||ghBusy||gv) return;
+    gPlay(GV.pandy,{end:20},()=>{ if(cur==='gabby') gShowHouse() }) },5000);
 }
-function hEl(it){
-  const d=HI[it.id], e=document.createElement('div');
-  e.className='hi'+(d.l>=2&&it.id!=='balloon'?' fl':'')+(it.id==='balloon'?' sway':'')+(it.on?' on':'');
-  e.style.setProperty('--w',d.w); e.innerHTML=(it.id==='lamp'?'<i class="glow"></i>':'')+`<img src="${hsrc(it.id)}" alt="">`;
-  e.setAttribute('aria-label',d.en); e._it=it; hPos(e,it); e.addEventListener('pointerdown',hDown);
-  e.addEventListener('animationend',ev=>{if(ev.target===e.lastChild&&ev.animationName!=='hSway') e.classList.remove('land','hop','bounce','rock','wig')});
+function gRoomTap(k,b){
+  if(ghBusy||gView!=='house'||gv) return; ghBusy=true; clearTimeout(gPT); gPT=0;   // no Pandy now: she chose a room
+  const R=GR[k]; SFX.tap(); say(R.en+'!',R.he+'!'); b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');
+  setTimeout(()=>{ b.classList.remove('tap'); if(cur!=='gabby'||gView!=='house'){ghBusy=false;return}
+    if(YTst==='dead'){ ghBusy=false; gShowRoom(k); return }
+    gPlay(R.vid,{},()=>{ ghBusy=false; if(cur==='gabby') gShowRoom(k) }) },1000);
+}
+function gEnter(){
+  gStopVid(); clearTimeout(gPT); gPT=0; ghBusy=false; gGm=null; gShow(null); $('#gCake').hidden=true;
+  if(YTst==='dead'){ gShowHouse({greet:1}); return }
+  gPlay(GV.song,{},()=>{ if(cur==='gabby') gShowHouse({greet:1,pandy:1}) });   // the theme song first, all of it
+}
+function gLeave(){ if(gAct) gActClose(); gStopVid(); clearTimeout(gPT); gPT=0; ghBusy=false; gGameStop(); gView=null; gDragging=null }
+$('#gBack').onclick=()=>{ if(gDragging) return; SFX.whoosh(); gGameStop(); gShowHouse({pandy:1}) };
+
+/* ---------- a room ---------- */
+let gIn_=[], gDragging=null;   // gIn_ = characters in the room: {k,x,y,el} (x = middle, y = feet; 0..1 of the room picture)
+const gObjN=(R,o)=>{ const [X,Y,W,H]=R.box; return {x0:(o[3]-X)/W,y0:(o[4]-Y)/H,x1:(o[5]-X)/W,y1:(o[6]-Y)/H} };
+function gShowRoom(k){
+  gRoomK=k; const R=GR[k]; gGameStop(); gShow('room');
+  const st=$('#gStage'); st.style.setProperty('--ar',R.box[2]/R.box[3]); $('#gBg').src=GIMG+'room_'+k+'.webp';
+  const ob=$('#gObjs'); ob.innerHTML='';
+  R.obj.forEach(o=>{ const n=gObjN(R,o), b=document.createElement('button'); b.className='gobj'; b.dataset.k=o[0]; b.setAttribute('aria-label',o[1]);
+    b.style.cssText=`left:${n.x0*100}%;top:${n.y0*100}%;width:${(n.x1-n.x0)*100}%;height:${(n.y1-n.y0)*100}%`;
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); gObjTap(o,b) }); ob.appendChild(b) });
+  $('#gChars').innerHTML=''; gIn_=[];
+  const [X,Y,W,H]=R.box, put=(c,[px,py])=>gAddChar(c,(px-X)/W,(py-Y)/H);
+  Object.entries(R.own).forEach(([c,p])=>put(c,p)); put('gabby',R.at.gabby); put('pandy',R.at.pandy);
+  gActBtn(); gGameBtn();
+  gLayout(); gTrayDraw(); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in');
+  SFX.sparkle(); say(R.en+'!',R.he+'! לחצי על הדמויות, ותזיזי אותן עם האצבע.');
+}
+function gLayout(){
+  if(cur!=='gabby'||gView!=='room') return; const R=GR[gRoomK], st=$('#gStage');
+  const bl=lrect($('#gBack')), tr=lrect($('#gTray')), L=bl.left+bl.width+12, Rt=tr.left-10, T=10, B=AH-6;
+  const ar=R.box[2]/R.box[3]; let w=Rt-L, h=B-T; if(w/h>ar) w=h*ar; else h=w/ar;
+  st.style.width=w+'px'; st.style.height=h+'px'; st.style.left=(L+(Rt-L-w)/2)+'px'; st.style.top=(T+(B-T-h))+'px';
+  gIn_.forEach(c=>gPlace(c));
+}
+function gPlace(c){ const st=$('#gStage'), H=st.offsetHeight||1, h=GCH[c.k].h/100*GR[gRoomK].s*H;
+  c.el.style.height=h+'px'; c.el.style.left=c.x*100+'%'; c.el.style.top=c.y*100+'%'; c.el.style.zIndex=100+Math.round(c.y*1000) }
+function gAddChar(k,x,y){
+  const el=document.createElement('button'); el.className='gch'; el.setAttribute('aria-label',GCH[k].s); el.innerHTML=`<img src="${gImg(k)}" alt="">`;
+  const c={k,x,y,el}; gIn_.push(c); $('#gChars').appendChild(el); gPlace(c);
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); gCharDown(e,c) }); return c;
+}
+const gFixed=k=>k==='gabby'||k==='pandy';
+function gStageN(x,y){ const r=lrect($('#gStage')); return [(x-r.left)/r.width,(y-r.top)/r.height] }
+function gCharDown(e,c){
+  if(gDragging) return; const st=lrect($('#gStage')); const fx=st.left+c.x*st.width, fy=st.top+c.y*st.height, [px,py]=lp2(e.clientX,e.clientY), ox=fx-px, oy=fy-py;
+  gDragging=c;
+  gTrack(e,(x,y)=>{ c.el.classList.add('drag'); const [nx,ny]=gStageN(x+ox,y+oy); c.x=nx; c.y=ny; gPlace(c); $('#gTray').classList.toggle('over',!gFixed(c.k)&&gIn(x,y,lrect($('#gTray')))) },
+    (x,y,moved)=>{ gDragging=null; c.el.classList.remove('drag'); $('#gTray').classList.remove('over');
+      if(!moved){ gCharSay(c.k,c.el); return }
+      if(!gFixed(c.k)&&gIn(x,y,lrect($('#gTray')))){ SFX.pop(); c.el.remove(); gIn_=gIn_.filter(q=>q!==c); gTrayDraw(); say('Bye-bye, '+GCH[c.k].s+'!','ביי ביי '+GCH[c.k].he+'!'); return }
+      gDrop(c) });
+}
+function gDrop(c){
+  c.x=Math.max(.04,Math.min(.96,c.x)); c.y=Math.max(.3,Math.min(1.01,c.y)); gPlace(c);
+  c.el.classList.remove('land'); void c.el.offsetWidth; c.el.classList.add('land'); setTimeout(()=>c.el.classList.remove('land'),500); SFX.pop();
+  gGameDrop(c);
+}
+// the shelf: every friend who isn't in the room; drag one in (a tap says the name)
+function gTrayDraw(){
+  const t=$('#gTray'); t.innerHTML=''; const inR=new Set(gIn_.map(c=>c.k));
+  GCHK.filter(k=>!inR.has(k)).forEach(k=>{ const b=document.createElement('button'); b.className='gti'; b.setAttribute('aria-label',GCH[k].s); b.innerHTML=`<img src="${gImg(k)}" alt="">`;
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); gTrayDown(e,k,b) }); t.appendChild(b) });
+}
+function gTrayDown(e,k,b){
+  if(gDragging) return; let c=null;
+  gDragging={k};
+  gTrack(e,(x,y)=>{ if(!c){ const [nx,ny]=gStageN(x,y); c=gAddChar(k,nx,ny); c.el.classList.add('drag','pop'); b.classList.add('out') }
+      const st=lrect($('#gStage')), h=c.el.offsetHeight; const [nx,ny]=gStageN(x,y+h*.45); c.x=nx; c.y=ny; gPlace(c) },
+    (x,y,moved)=>{ gDragging=null;
+      if(!moved||!c){ b.classList.remove('say'); void b.offsetWidth; b.classList.add('say'); SFX.boing(); say(`I'm ${GCH[k].s}!`,`אני ${GCH[k].he}!`); return }
+      c.el.classList.remove('drag','pop');
+      if(!gIn(x,y,lrect($('#gStage')),10)){ c.el.remove(); gIn_=gIn_.filter(q=>q!==c); b.classList.remove('out'); return }
+      gTrayDraw(); say(GCH[k].s+'!',GCH[k].he+'!'); gDrop(c) });
+}
+function gObjTap(o,b){
+  if(gDragging) return; b.classList.remove('say'); void b.offsetWidth; b.classList.add('say');
+  if(gGameTap(o)) return;
+  SFX.tap(); const ch=GCHK.find(k=>o[0]===k+'0');
+  if(ch){ say(GCH[ch].s+'!',GCH[ch].he+'!'); return }
+  say(o[1]+'!',o[2].replace(/^ה/,'')+'!');
+}
+addEventListener('resize',()=>requestAnimationFrame(()=>{ if(cur==='gabby'){ gLayout(); if(gView==='cake') ckLayout() } }));
+
+/* ---------- the English game: "Tap the cake!" / "Put Pandy on the bed!" ---------- */
+let gGm=null;
+const GREL={on:['on','על'],next:['next to','ליד'],in:['in','בתוך']};
+function gTaskText(t){
+  const R=GR[gRoomK], o=R.obj.find(x=>x[0]===(t[0]==='tap'?t[1]:t[3])), n=o[1].toLowerCase();
+  if(t[0]==='tap') return [`Where is the ${n}? Tap the ${n}!`,`איפה ${o[2]}? לחצי על ${o[2]}!`,o];
+  const c=GCH[t[1]], r=GREL[t[2]]; return [`Put ${c.s} ${r[0]} the ${n}!`,`שימי את ${c.he} ${r[1]} ${o[2]}!`,o];
+}
+function gGameBtn(){ const b=$('#gGame'); b.textContent=gGm?'🔊':'🎯'; b.classList.toggle('on',!!gGm); b.setAttribute('aria-label',gGm?'Hear again':'Play') }
+$('#gGame').onclick=()=>{ if(gDragging) return; if(gGm){ gAsk(); return }
+  const R=GR[gRoomK]; gGm={list:shuffle(R.tasks).slice(0,5),i:0,ok:0,busy:false}; gGameBtn(); SFX.sparkle();
+  speak("Let's play!",'en'); setTimeout(()=>{ if(gGm&&!gGm.busy) gAsk() },1100) };
+function gAsk(){ if(!gGm) return; const t=gGm.list[gGm.i], [en,he]=gTaskText(t); say(en,he) }
+function gGameStop(){ gGm=null; gGameBtn(); $$('#gObjs .hint').forEach(b=>b.classList.remove('hint')) }
+function gHint(t){ const o=t[0]==='tap'?t[1]:t[3], b=$(`#gObjs .gobj[data-k="${o}"]`);
+  if(b){ b.classList.add('hint'); setTimeout(()=>b.classList.remove('hint'),2600) }
+  if(t[0]==='put'){ const c=gIn_.find(q=>q.k===t[1]); if(c) gAnim(c.el.querySelector('img'),'hint') } }
+function gRight(x,y){
+  const g=gGm; g.busy=true; SFX.ding(); confetti(90); if(x!=null) gPuff(x,y,10);
+  const c=rnd([['Yes! Great job!','כן! כל הכבוד!'],['Yay! You did it!','יש! הצלחת!'],['Wonderful!','נפלא!'],['Super, Carmi!','סופר, כרמי!']]); say(c[0],c[1]);
+  g.ok++; g.i++;
+  const next=()=>{ if(gGm!==g) return; g.busy=false; if(g.i>=g.list.length) gGameEnd(); else gAsk() };
+  if(g.ok%3===0) setTimeout(()=>{ if(gGm!==g) return; award(); rewardQ.then(()=>setTimeout(next,500)) },1300);
+  else setTimeout(next,2300);
+}
+function gWrong(t,he){ SFX.oops(); say('Try again!','נסי שוב! '+he); gHint(t) }
+function gGameEnd(){ SFX.fanfare(); confetti(170); say('You did it! Great job!','כל הכבוד! סיימת את המשחק!'); gGameStop() }
+function gGameTap(o){   // true = the game handled this tap
+  if(!gGm||gGm.busy) return false; const t=gGm.list[gGm.i]; if(t[0]!=='tap') return false;
+  const [,he]=gTaskText(t), b=$(`#gObjs .gobj[data-k="${o[0]}"]`);
+  if(o[0]===t[1]){ const [x,y]=gCenter(b); gRight(x,y) }
+  else { SFX.oops(); speak(`That's the ${o[1].toLowerCase()}. Try again!`,'en'); lastHe=`זה ${o[2]}. נסי שוב! ${he}`; showBubble(o[1]+' ✋'); gHint(t) }
+  return true;
+}
+function gGameDrop(c){
+  if(!gGm||gGm.busy) return; const t=gGm.list[gGm.i]; if(t[0]!=='put'||t[1]!==c.k) return;   // other friends can play freely
+  const R=GR[gRoomK], o=gObjN(R,R.obj.find(x=>x[0]===t[3])), st=$('#gStage'), W=st.offsetWidth, H=st.offsetHeight;
+  const w=c.el.offsetWidth/W, h=c.el.offsetHeight/H, cx=c.x, cy=c.y-h/2;
+  let ok;
+  if(t[2]==='next'){ const mx=.16, my=.14; ok=!(c.x+w/2<o.x0-mx||c.x-w/2>o.x1+mx||c.y<o.y0-my||c.y-h>o.y1+my) }
+  else { const m=.07, inR=(x,y)=>x>o.x0-m&&x<o.x1+m&&y>o.y0-m&&y<o.y1+m; ok=inR(c.x,c.y)||inR(cx,cy) }
+  if(ok){ const [x,y]=gCenter(c.el); gRight(x,y) } else gWrong(t,gTaskText(t)[1]);
+}
+function gHelpKey(){ return gView==='act'?(HELP['g_'+(gAct&&gAct.k)]?'g_'+gAct.k:'gact'):gView==='cake'?'cake':gView==='room'?(gGm?'ggame':'groom'):'gabby' }
+
+/* ---------- 🎂 decorate a cake with Cakey (kitchen) — Leah's picture: fruit tray left, toppings tray right ---------- */
+// [key, English, Hebrew, tile x0,y0,x1,y1 in the 1672x941 picture, stamp width]
+const CKT=[
+ ['strawberries','Strawberries','תותים',28,95,240,295],['blueberries','Blueberries','אוכמניות',250,95,460,295],
+ ['cherries','Cherries','דובדבנים',28,305,240,495],['raspberries','Raspberries','פטל',250,305,460,495],
+ ['banana','Banana','בננה',28,505,240,690],['kiwi','Kiwi','קיווי',250,505,460,690],
+ ['mandarin','Mandarin','קלמנטינה',28,698,240,882],['blackberries','Blackberries','פטל שחור',250,698,460,882],
+ ['cream','Whipped cream','קצפת',1208,95,1422,295],['swirl','Pink frosting','קרם ורוד',1432,95,1645,295],
+ ['sprinkles','Sprinkles','סוכריות צבעוניות',1208,305,1422,495],['curls','Chocolate curls','תלתלי שוקולד',1432,305,1645,495],
+ ['hearts','Candy hearts','לבבות סוכריה',1208,505,1422,690],['stars','Stars','כוכבים',1432,505,1645,690],
+ ['marsh','Marshmallows','מרשמלו',1208,698,1422,882],['chips','Chocolate chips',"שוקולד צ'יפס",1432,698,1645,882]];
+const CKI=Object.fromEntries(CKT.map(t=>[t[0],t]));
+// counting questions use the toppings that are ONE thing per stamp
+const CKASK=[['cream','swirls of whipped cream',n=>heNumM(n)+' סלסולים של קצפת'],['swirl','swirls of pink frosting',n=>heNumM(n)+' סלסולים של קרם ורוד']];
+const NUMW=['zero','one','two','three','four','five'];
+let ckTops=[], ckSel=null, ckAsk=null, ckBusy=false, ckBuilt=false;
+// the cake in the picture: top = an ellipse, sides = a box (stage pixels)
+const ckOnCake=(x,y)=>((x-822)/330)**2+((y-338)/150)**2<=1||(x>505&&x<1140&&y>330&&y<735);
+function ckSave(){ S.cake=ckTops.map(t=>[t.k,Math.round(t.x),Math.round(t.y),+t.s.toFixed(2),Math.round(t.r)]); saveS() }
+function ckStageXY(x,y){ const r=lrect($('#ckStage')); return [(x-r.left)/r.width*1672,(y-r.top)/r.height*941] }
+function ckBuild(){
+  if(ckBuilt) return; ckBuilt=true; const box=$('#ckTiles');
+  CKT.forEach(t=>{ const b=document.createElement('button'); b.className='ckt'; b.dataset.k=t[0]; b.setAttribute('aria-label',t[1]);
+    b.style.cssText=`left:${t[3]}px;top:${t[4]}px;width:${t[5]-t[3]}px;height:${t[6]-t[4]}px`;
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); ckTileDown(e,t,b) }); box.appendChild(b) });
+  // tap the cake after picking a tile = put one there
+  $('#ckStage').addEventListener('pointerdown',e=>{ if(e.target!==$('#ckStage')&&!e.target.classList.contains('bg')) return; if(ckBusy) return;
+    const [x,y]=ckStageXY(...lp2(e.clientX,e.clientY));
+    if(ckSel&&ckOnCake(x,y)) ckPut(ckSel,x,y); else if(ckOnCake(x,y)){ SFX.tap(); say('Pick a topping!','בחרי קישוט מהמגשים, ואז לחצי על העוגה!') } });
+  $('#ckCakey').addEventListener('pointerdown',e=>{ e.preventDefault(); if(ckBusy) return; gAnim($('#ckCakey img'),'jump'); SFX.boing(); say("I'm Cakey! Let's make a cake!",'אני קייקי! בואי נכין עוגה!') });
+  $('#ckBack').onclick=()=>{ if(ckBusy) return; SFX.whoosh(); ckClose() };
+  $('#ckUndo').onclick=()=>{ if(ckBusy) return; const t=ckTops.pop(); if(!t){ SFX.oops(); return } SFX.pop(); ckGone(t); ckSave(); say('Undo!','ביטול!') };
+  $('#ckClear').onclick=()=>{ if(ckBusy) return; if(!ckTops.length){ SFX.oops(); return } SFX.whoosh(); ckTops.splice(0).forEach(ckGone); ckSave(); ckAsk=null; ckMark(); say('A new cake!','עוגה חדשה!'); setTimeout(()=>{ if(gView==='cake'&&!ckBusy) ckAskNew() },1500) };
+  $('#ckOk').onclick=ckDone;
+}
+function ckMark(){ $$('#ckTiles .ckt').forEach(b=>{ b.classList.toggle('sel',b.dataset.k===ckSel); b.classList.toggle('ask',!!ckAsk&&b.dataset.k===ckAsk.k&&b.dataset.k!==ckSel) }); $('#ckOk').classList.toggle('beckon',ckTops.length>=3) }
+function ckEl(t,isNew){
+  const T=CKI[t.k], e=document.createElement('div'); e.className='ctop'+(isNew?' in':''); e.style.left=t.x+'px'; e.style.top=t.y+'px';
+  e.style.width=Math.round((T[5]-T[3])*(t.k==='cream'||t.k==='swirl'?.86:.74))+'px'; e.style.setProperty('--r',t.r+'deg'); e.style.setProperty('--s',t.s);
+  e.innerHTML=`<img src="${GIMG}t_${t.k}.webp" alt="">`; t.el=e; $('#ckTops').appendChild(e);
+  e.style.zIndex=Math.round(t.y);
+  e.addEventListener('pointerdown',ev=>{ ev.preventDefault(); ev.stopPropagation(); ckTopDown(ev,t) });
   return e;
 }
-function hPos(e,it){e.style.setProperty('--x',it.x.toFixed(4));e.style.setProperty('--y',it.y.toFixed(4))}
-function hRestack(){[...$('#hItems').children].forEach(e=>{const i=S.house.indexOf(e._it);e.style.zIndex=HI[e._it.id].l*500+i+1})}
-function hRender(){const box=$('#hItems');box.innerHTML='';hHere().forEach(it=>box.appendChild(hEl(it)));hRestack();$('#hRoom').classList.toggle('g',hRm===1)}
-// through the door: the room <-> the garden
-function hSwap(){
-  if(hBusy||hDrag) return; hClose(true); const d=hRm?$('#hDoor2'):$('#hDoor'); d.classList.remove('jump'); void d.offsetWidth; d.classList.add('jump'); SFX.whoosh();
-  hBusy=true; setTimeout(()=>{ hRm=1-hRm; hRender(); const r=$('#hRoom'); r.classList.remove('swap'); void r.offsetWidth; r.classList.add('swap'); hBusy=false;
-    if(hRm) say('The garden!','הגינה! כאן אפשר לשים עץ, נדנדה ומגלשה.'); else say('My room!','החדר שלי!') },260);
+function ckGone(t){ const e=t.el; if(!e) return; e.classList.add('gone'); e.style.transform+=' translateY(60%) scale(.4)'; setTimeout(()=>e.remove(),480) }
+function ckPut(k,x,y,quiet){
+  const t={k,x,y,s:.86+Math.random()*.26,r:Math.round((Math.random()-.5)*44)}; ckTops.push(t); ckEl(t,true); ckSave(); SFX.pop();
+  const T=CKI[k];
+  if(ckAsk&&ckAsk.k===k){ ckAsk.got++; const n=ckAsk.got; ckCount(n,x,y);
+    if(n>=ckAsk.n){ const a=ckAsk; ckAsk=null; ckMark(); setTimeout(()=>{ SFX.sparkle(); confetti(90); const w=NUMW[a.n]||a.n;
+        say(`${w[0].toUpperCase()+w.slice(1)} ${a.en}! Yay!`,`כל הכבוד! ${a.he(a.n)}!`) },700) }
+    else speak(NUMW[n][0].toUpperCase()+NUMW[n].slice(1)+'!','en');
+  } else if(!quiet) say(T[1]+'!',T[2]+'!');
+  ckMark(); if(ckTops.length>45){ const o=ckTops.shift(); ckGone(o) }
 }
-function hSetCoins(n){$$('#s-house .hcN').forEach(x=>x.textContent=n)}
-function hBump(){$$('#s-house .hcoins').forEach(c=>{c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')})}
-function hBoxCount(){const n=S.hbox.length,b=$('#hBoxN');b.hidden=!n;b.textContent=n}
-function hPose(p,ms=2200){const b=$('#buddyImg');if(!$('#buddy').classList.contains('on'))return;b.src='img/lumi/'+p+'.png';b.classList.remove('jump');void b.offsetWidth;b.classList.add('jump');
-  clearTimeout(hPose.t);hPose.t=setTimeout(()=>{if(cur==='house')b.src='img/lumi/'+BUDDY.house+'.png'},ms)}
-function hPuff(x,y,n=10){const p=document.createElement('div');p.className='hpuff';p.style.left=x+'px';p.style.top=y+'px';
-  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.5,r=AH*(.08+Math.random()*.07),s=document.createElement('i');
-    s.textContent=rnd(['✨','⭐','💖','✨']);s.style.fontSize=Math.round(AH*(.045+Math.random()*.03))+'px';s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r*.8+'px');s.style.animationDelay=Math.random()*.12+'s';p.appendChild(s)}
-  $('#s-house').appendChild(p);setTimeout(()=>p.remove(),1100)}
-function hBeckon(){$('#hShopBtn').classList.toggle('beckon',!S.house.length&&!S.hbox.length)}
-// the shop shows the things for the place she is in first (room things in the room, garden things in the garden)
-const hList=()=>[...HIT.filter(d=>d.g===(hRm===1)),...HIT.filter(d=>d.g!==(hRm===1))];
+function ckCount(n,x,y){ const d=document.createElement('div'); d.className='ckcount'; d.textContent=n; d.style.left=x+'px'; d.style.top=(y-90)+'px'; $('#ckTops').appendChild(d); setTimeout(()=>d.remove(),1100) }
+function ckTileDown(e,T,b){
+  if(ckBusy) return; let ghost=null;
+  gTrack(e,(x,y)=>{ const [sx,sy]=ckStageXY(x,y);
+      if(!ghost){ ghost={k:T[0],x:sx,y:sy,s:1,r:0}; ckEl(ghost,false).classList.add('drag') }
+      ghost.x=sx; ghost.y=sy-40; ghost.el.style.left=ghost.x+'px'; ghost.el.style.top=ghost.y+'px' },
+    (x,y,moved)=>{
+      if(!moved||!ghost){ // a tap: say it, and pick it for tap-on-the-cake
+        b.classList.remove('say'); void b.offsetWidth; b.classList.add('say'); SFX.tap(); ckSel=T[0]; ckMark(); say(T[1]+'!',T[2]+'! לחצי על העוגה כדי לשים.'); return }
+      ghost.el.remove(); const gx=ghost.x, gy=ghost.y;
+      if(ckOnCake(gx,gy)){ ckSel=T[0]; ckPut(T[0],gx,gy) } else { SFX.oops() } });
+}
+function ckTopDown(e,t){
+  if(ckBusy) return; const [sx,sy]=ckStageXY(...lp2(e.clientX,e.clientY)), ox=t.x-sx, oy=t.y-sy;
+  gTrack(e,(x,y)=>{ const [a,b]=ckStageXY(x,y); t.x=a+ox; t.y=b+oy; t.el.classList.add('drag'); t.el.style.left=t.x+'px'; t.el.style.top=t.y+'px' },
+    (x,y,moved)=>{ t.el.classList.remove('drag'); const T=CKI[t.k];
+      if(!moved){ SFX.tap(); gAnim(t.el.querySelector('img'),'wiggle'); say(T[1]+'!',T[2]+'!'); return }
+      if(!ckOnCake(t.x,t.y)){ ckTops=ckTops.filter(q=>q!==t); ckGone(t); SFX.pop() } else { t.el.style.zIndex=Math.round(t.y); SFX.pop() }
+      ckSave(); ckMark() });
+}
+function ckAskNew(){
+  const [k,en,he]=rnd(CKASK), n=2+Math.floor(Math.random()*2); ckAsk={k,n,en,he,got:0}; ckMark();
+  say(`Can you put ${NUMW[n]} ${en} on the cake?`,`את יכולה לשים ${he(n)} על העוגה?`);
+}
+function ckOpen(){
+  ckBuild(); gGameStop(); $('#gCake').hidden=false; gShow('cake'); fitStages();
+  $('#ckTops').innerHTML=''; ckTops=[]; ckSel=null; ckAsk=null; ckBusy=false;
+  (Array.isArray(S.cake)?S.cake:[]).slice(-45).forEach(a=>{ if(Array.isArray(a)&&CKI[a[0]]&&isFinite(a[1])&&isFinite(a[2])){ const t={k:a[0],x:+a[1],y:+a[2],s:Math.min(1.3,Math.max(.6,+a[3]||1)),r:+a[4]||0}; ckTops.push(t); ckEl(t,false) } });
+  ckMark(); SFX.sparkle(); say("Let's decorate a cake!",'בואי נקשט עוגה עם קייקי! לחצי על פרי או קישוט, וגררי אותו אל העוגה.');
+  setTimeout(()=>{ if(gView==='cake'&&!ckAsk&&!ckBusy) ckAskNew() },5200);
+}
+function ckClose(){ ckBusy=false; ckAsk=null; $('#gCake').hidden=true; gShow('room'); gLayout() }
+function ckDone(){
+  if(ckBusy) return; if(!ckTops.length){ SFX.oops(); say('Put something on the cake!','קודם שימי משהו על העוגה!'); return }
+  ckBusy=true; ckAsk=null; ckSel=null; ckMark(); SFX.fanfare(); confetti(160);
+  speak('Yummy! What a beautiful cake!','en'); lastHe='יאמי! איזו עוגה יפה!'; showBubble('Yummy! What a beautiful cake!');
+  const ck=$('#ckCakey'), cr=[ck.offsetLeft+ck.offsetWidth*.5, ck.offsetTop+ck.offsetHeight*.45];
+  setTimeout(()=>{ if(gView!=='cake') return; ck.classList.add('chomp'); speak('Nom nom nom!','en',false); SFX.nom();
+    // Cakey eats every topping: they fly into his mouth one after another
+    const L=ckTops.splice(0); L.forEach((t,i)=>setTimeout(()=>{ const e=t.el; if(!e) return; e.style.transition='left .45s ease-in,top .45s cubic-bezier(.3,-.6,.7,1),opacity .45s';
+      e.style.left=cr[0]+'px'; e.style.top=cr[1]+'px'; e.style.setProperty('--s',.15); e.style.opacity='.2'; setTimeout(()=>{e.remove(); if(i%2===0) SFX.pop()},460) },i*Math.min(180,2400/L.length)));
+    setTimeout(()=>{ ck.classList.remove('chomp'); ckSave(); if(gView!=='cake'){ ckBusy=false; return }
+      confetti(120); award(); rewardQ.then(()=>{ ckBusy=false; if(gView==='cake') setTimeout(()=>{ if(gView==='cake'&&!ckBusy){ say('Let’s make another cake!','בואי נכין עוד עוגה!'); setTimeout(()=>{ if(gView==='cake'&&!ckBusy&&!ckAsk) ckAskNew() },2600) } },400) }) },
+      Math.min(180,2400/Math.max(1,L.length))*L.length+700);
+  },2200);
+}
+/* ---------- each room's own activity: kitchen = the cake (above); the others come from roomgames.js (window.RoomGames) ---------- */
+const GACT={kitchen:['cake','🎂','Decorate a cake!','בואי נקשט עוגה!'],play:['tictactoe','❌⭕','Tic-tac-toe!','איקס עיגול!'],bedroom:['story','📖','A story!','סיפור!'],
+  bathroom:['eggs','🥚','Find the eggs!','בואי נמצא ביצים!'],music:['music','🎹','Music!','מוזיקה!'],craft:['glitter','✨','Glitter!','נצנצים!']};
+const GQUIET={music:1,story:1};   // activities with their own sound: the game music waits
+HELP.gact='זה משחק מיוחד של החדר! החץ למעלה מחזיר לחדר.';
+const GIMGMAP={pillowcat:'pillow',catnip:'dj',djcatnip:'dj',kittyfairy:'fairy',cakeycat:'cakey',pandypaws:'pandy'};
+let gAct=null;
+function gActOk(k){ const a=GACT[k]; return a&&(a[0]==='cake'||(window.RoomGames&&typeof window.RoomGames[a[0]]==='function')) }
+function gActBtn(){ const b=$('#gAct'), a=GACT[gRoomK]; b.hidden=!gActOk(gRoomK); if(!a) return; b.textContent=a[1]; b.classList.toggle('ttt',a[0]==='tictactoe'); b.setAttribute('aria-label',a[2]) }
+$('#gAct').onclick=()=>{ if(gDragging||gAct) return; const a=GACT[gRoomK]; if(!a||!gActOk(gRoomK)) return; SFX.tap();
+  if(a[0]==='cake'){ ckOpen(); return }
+  gGameStop(); const box=$('#gActIn'); box.innerHTML=''; $('#gActBox').hidden=false; gShow('act');
+  actQuiet=!!GQUIET[a[0]]; setMusicLevel(); say(a[2],a[3]);
+  const api={say,speak,sayHe,SFX,confetti,award,lp2,lrect,img:n=>{ n=String(n||'').toLowerCase().replace(/[^a-z]/g,''); n=GIMGMAP[n]||n; return GCH[n]?gImg(n):null }};
+  try{ const h=window.RoomGames[a[0]](box,api); gAct={k:a[0],h:h||null} }catch(e){ console.warn('room game',a[0],e); gAct={k:a[0],h:null}; gActClose(); $('#gAct').hidden=true; gShow('room'); gLayout() } };
+function gActClose(){ const a=gAct; gAct=null; if(a&&a.h&&typeof a.h.destroy==='function'){ try{a.h.destroy()}catch(e){ console.warn(e) } }
+  $('#gActIn').innerHTML=''; $('#gActBox').hidden=true; actQuiet=false; setMusicLevel() }
+$('#gActX').onclick=()=>{ SFX.whoosh(); gActClose(); gShow('room'); gLayout() };
 
-/* coins flying (game space) from one rect to another; onEach runs as each one lands */
-function hCoinsFly(from,to,k,onEach,size){
-  const sec=$('#s-house'); size=size||Math.round(AH*.1);
-  for(let i=0;i<k;i++) setTimeout(()=>{
-    const c=document.createElement('img');c.className='hfly';c.src=hsrc('coin');c.style.width=size+'px';sec.appendChild(c);
-    const sx=from.left+from.width*(from.rand?Math.random():.5), sy=from.top+from.height*.5, tx=to.left+to.width/2, ty=to.top+to.height/2;
-    const mx=(sx+tx)/2+(Math.random()-.5)*AW*.12, my=Math.min(sy,ty)-AH*(.12+Math.random()*.1);
-    const T=(x,y,s)=>`translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
-    const an=c.animate([{transform:T(sx,sy,.6),opacity:0},{transform:T(sx,sy,1),opacity:1,offset:.12},{transform:T(mx,my,1.1),offset:.5},{transform:T(tx,ty,.55),opacity:1}],{duration:820,easing:'ease-in-out'});
-    let done=false; const fin=()=>{if(done)return;done=true;c.remove();onEach&&onEach(i)}; an.onfinish=fin; setTimeout(fin,1100);
-  },i*120);
-}
-function hRain(from0,n,then){ // new coins pour into the purse
-  const k=Math.min(12,Math.max(3,Math.ceil(n/2))), to=lrect($('#hCoins')); let got=0;
-  hCoinsFly({left:AW*.3,top:-AH*.06,width:AW*.4,height:1,rand:1},to,k,()=>{got++;hSetCoins(Math.round(from0+n*got/k));hBump();SFX.coin();if(got===k&&then)then()});
-}
+/* ---------- home button + entering / leaving ---------- */
+(()=>{ const b=document.createElement('button'); b.id='gabbyBtn'; b.setAttribute('aria-label',"Gabby's dollhouse");
+  b.innerHTML=`<img src="${GIMG}housebtn.webp" alt="">`;
+  b.onclick=()=>{ if(cur!=='home'||b.classList.contains('jump')) return; SFX.tap(); b.classList.add('jump'); setTimeout(()=>{ b.classList.remove('jump'); go('gabby') },300) };
+  $('#s-home').appendChild(b) })();
+const _goG=go; go=function(n){ if(cur==='gabby'&&n!=='gabby') gLeave(); _goG(n); document.body.classList.toggle('ingabby',n==='gabby'); if(n==='gabby') gEnter() };
+ytLoad();   // start loading YouTube early, so the song is ready when she taps the house
+/* ===== /GABBY'S DOLLHOUSE ===== */
 
-function hEnter(){
-  hInit(); hClose(true); hRm=0; hRender(); hBunting(); hBoxCount();
-  const v=++hVisit, gift=!S.hgift;
-  if(gift){S.hgift=1;S.coins=(+S.coins||0)+20}
-  const seen=Math.max(0,Math.min(+S.hseen||0,S.coins)), got=S.coins-seen; S.hseen=S.coins; saveS();
-  hSetCoins(seen); hBeckon();
-  if(got>0) setTimeout(()=>{ if(cur!=='house'||v!==hVisit) return; hPose(11,3000);
-    hRain(seen,got,()=>{ if(cur==='house'&&v===hVisit) hSetCoins(S.coins) });
-    if(gift) sayBoth('A present for you! Twenty coins!','מתנה בשבילך! עשרים מטבעות! לחצי על החנות הוורודה, ובואי נקנה משהו לבית!');
-    else sayBoth(got===1?'You got one coin!':`You got ${got} coins!`,got===1?'קיבלת מטבע אחד!':`קיבלת ${got} מטבעות!`);
-  },1300);
-  else if(!S.house.length&&!S.hbox.length) setTimeout(()=>{ if(cur==='house'&&v===hVisit&&!hShopOn) sayBoth("Let's buy something!",'בואי נקנה משהו לבית! לחצי על החנות הוורודה.') },1500);
-}
-function hBunting(){
-  const s=$('#hBunt'), W=AW, H=AH*.14, cols=[['#f7a8c8','#d6779f'],['#fde58a','#d8b445'],['#b5e4c8','#69b48b'],['#c9b0f2','#8f6bc9'],['#a9d8f5','#5fa5d6']];
-  s.setAttribute('viewBox',`0 0 ${W.toFixed(1)} ${H.toFixed(1)}`); s.setAttribute('preserveAspectRatio','none');
-  const fw=AH*.05, fh=AH*.065, y0=H*.06, sag=H*.36; let out='', k=0;
-  for(const [x0,x1] of [[-10,W*.5],[W*.5,W+10]]){
-    const cx=(x0+x1)/2, cy=y0+2*sag;
-    out+=`<path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y0}" stroke="#c9a3c9" stroke-width="2" fill="none"/>`;
-    const n=Math.max(3,Math.round((x1-x0)/(fw*1.55)));
-    for(let i=1;i<n;i++){const t=i/n, u=1-t, x=u*u*x0+2*u*t*cx+t*t*x1, y=u*u*y0+2*u*t*cy+t*t*y0,
-      a=Math.atan2(2*u*(cy-y0)+2*t*(y0-cy),2*u*(cx-x0)+2*t*(x1-cx))*180/Math.PI, [f,o]=cols[k++%5];
-      out+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><path d="M${-fw/2} 0 H${fw/2} Q${fw*.1} ${fh*.6} 0 ${fh} Q${-fw*.1} ${fh*.6} ${-fw/2} 0 Z" fill="${f}" stroke="${o}" stroke-width="1.6" stroke-linejoin="round"/><circle cy="${(fh*.36).toFixed(1)}" r="${(fw*.12).toFixed(1)}" fill="#fff" opacity=".85"/></g>`}
-  }
-  s.innerHTML=out;
-}
-
-/* ---- drag things around (game coordinates via lp2, so it works turned sideways too) ---- */
-function hOverBox(x,y){try{const r=lrect($('#hBoxBtn')),m=AH*.06;return x>r.left-m&&x<r.left+r.width+m&&y>r.top-m&&y<r.top+r.height+m}catch(e){return false}}
-function hDown(ev){
-  if(hShopOn||hDrag||hBusy) return; const e=ev.currentTarget, it=e._it; ev.preventDefault();
-  try{e.setPointerCapture(ev.pointerId)}catch(_){}
-  const [gx,gy]=lp2(ev.clientX,ev.clientY);
-  hDrag={e,it,id:ev.pointerId,sx:gx,sy:gy,ox:it.x*AW-gx,oy:it.y*AH-gy,moved:false};
-  e.addEventListener('pointermove',hMove); e.addEventListener('pointerup',hUp); e.addEventListener('pointercancel',hUp); e.addEventListener('lostpointercapture',hUp);
-}
-function hMove(ev){
-  const D=hDrag; if(!D||ev.pointerId!==D.id) return; const [gx,gy]=lp2(ev.clientX,ev.clientY);
-  if(!D.moved){ if(Math.hypot(gx-D.sx,gy-D.sy)<9) return; D.moved=true; D.e.classList.add('drag');
-    S.house.splice(S.house.indexOf(D.it),1); S.house.push(D.it); hRestack(); $('#hBoxBtn').classList.add('target'); $('#hItems').classList.add('dragging'); SFX.tap() }
-  const {w,h}=hDim(D.it.id);
-  const x=Math.max(w*.2,Math.min(AW-w*.2,gx+D.ox)), y=Math.max(h*.55,Math.min(AH*.995,gy+D.oy));
-  D.it.x=x/AW; D.it.y=y/AH; hPos(D.e,D.it);
-  const ob=hOverBox(gx,gy); $('#hBoxBtn').classList.toggle('hot',ob); D.e.classList.toggle('over',ob);
-}
-function hUp(ev){
-  const D=hDrag; if(!D||ev.pointerId!==D.id) return; hDrag=null;
-  const e=D.e; ['pointermove','pointerup','pointercancel','lostpointercapture'].forEach(t=>e.removeEventListener(t,t==='pointermove'?hMove:hUp));
-  e.classList.remove('drag','over'); $('#hBoxBtn').classList.remove('target','hot'); $('#hItems').classList.remove('dragging');
-  if(!D.moved){ if(ev.type==='pointerup') hTap(e,D.it); return }
-  const [gx,gy]=lp2(ev.clientX,ev.clientY);
-  if(ev.type==='pointerup'&&hOverBox(gx,gy)){ hStore(e,D.it); return }
-  hFree(D.it); const [en,he]=hWhere(D.it); hPos(e,D.it); hRestack(); saveS();
-  e.classList.remove('land'); void e.offsetWidth; e.classList.add('land'); SFX.pop(); say(en,he);
-}
-// never leave a thing hidden under the coin/box/shop buttons or under Lumi, and keep the door free
-function hFree(it){
-  const x=it.x*AW, y=it.y*AH;
-  for(const el of [$('#hBar'),$('#buddy')]){ if(!el||!el.offsetParent&&el.id!=='buddy') continue; let r; try{r=lrect(el)}catch(e){continue}
-    if(!r.width) continue; if(x>r.left-AH*.04&&x<r.left+r.width+AH*.04&&y>r.top+AH*.03) it.y=Math.max(hDim(it.id).h*.55,r.top+AH*.03)/AH }
-  const Dr=hDoorR(), B=hBoxOf(it), da=(Dr.r-Dr.l)*(Dr.b-Dr.t);
-  if(da>0&&hOv(B,Dr)>da*.35) it.x=(hRm?Dr.r+B.w/2+4:Dr.l-B.w/2-4)/AW;
-}
-function hTap(e,it){
-  const d=HI[it.id];
-  if(it.id==='lamp'){ it.on=!it.on; e.classList.toggle('on',it.on); saveS(); SFX.tap(); say(it.on?'Light on!':'Light off!',it.on?'האור דלוק!':'האור כבוי!'); return }
-  const an=it.id==='ball'?'bounce':it.id==='horse'?'rock':['cat','dog','teddy','balloon','fishbowl'].includes(it.id)?'wig':'hop';
-  e.classList.remove('land','hop','bounce','rock','wig'); void e.offsetWidth; e.classList.add(an); SFX.tap();
-  const t=HTAP[it.id]; if(t) say(t[0],t[1]); else say(hA(d)+'!',d.he+'!');
-}
-function hStore(e,it){
-  const d=HI[it.id]; S.house.splice(S.house.indexOf(it),1); S.hbox.push(it.id); saveS();
-  const r=lrect($('#hBoxBtn')), B=hBoxOf(it), dx=r.left+r.width/2-B.cx, dy=r.top+r.height*.4-(B.t+B.h/2);
-  e.style.pointerEvents='none'; e.style.zIndex=4000;
-  const an=e.animate([{transform:'translate(-50%,-100%) scale(1)'},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.08)`,opacity:.3}],{duration:420,easing:'cubic-bezier(.5,0,.8,.5)'});
-  let done=false; const fin=()=>{if(done)return;done=true;e.remove();const b=$('#hBoxBtn');b.classList.remove('gulp');void b.offsetWidth;b.classList.add('gulp');setTimeout(()=>b.classList.remove('gulp'),600);hBoxCount();SFX.pop()};
-  an.onfinish=fin; setTimeout(fin,600); SFX.whoosh();
-  say(hThe(d)+' in the box!',d.hd+' בקופסה!');
-}
-
-/* ---- the shop and the box ---- */
-function hOpen(mode){
-  if(hBusy) return; hMode=mode; hShopOn=true; hSel=null;
-  const sh=$('#hShop'); sh.classList.add('on'); sh.classList.toggle('box',mode==='box'); $('#hBar').classList.add('off');
-  $('#hTabShop').classList.toggle('sel',mode==='shop'); $('#hTabBox').classList.toggle('sel',mode==='box');
-  hSetCoins(S.coins); hCards();
-  if(mode==='box'){ if(!S.hbox.length) say('The box is empty!','הקופסה ריקה. אפשר לגרור אליה דברים מהחדר.'); else say('My box!','הקופסה שלי! לחצי על משהו, והוא יחזור לחדר.') }
-  else say('The shop!','החנות! לחצי על משהו כדי לשמוע איך קוראים לו. לחיצה נוספת קונה אותו.');
-}
-function hClose(quiet){ hShopOn=false; hSel=null; $('#hShop').classList.remove('on'); $('#hBar').classList.remove('off'); if(!quiet) hBeckon() }
-function hCards(){
-  const c=$('#hCards'); c.innerHTML=''; c.scrollLeft=0;
-  if(hMode==='shop') hList().forEach((d,i)=>{
-    const b=document.createElement('button'); b.className='hcard'+(S.coins<d.p?' poor':''); b.style.animationDelay=Math.min(i,7)*.045+'s'; b.setAttribute('aria-label',d.en);
-    const own=S.house.filter(o=>o.id===d.id).length+S.hbox.filter(x=>x===d.id).length;
-    b.innerHTML=`<span class="pic"><img src="${hsrc(d.id)}" alt=""></span><span class="hprice"><img src="${hsrc('coin')}" alt=""><b>${d.p}</b></span>`+(own?`<span class="own">${own}</span>`:'');
-    b.onclick=()=>hCardTap(b,d); c.appendChild(b)});
-  else{
-    const ids=[...new Set(S.hbox)];
-    if(!ids.length){const b=document.createElement('div');b.className='hcard empty';b.innerHTML=`<img src="${hsrc('box')}" alt=""><span>🧸➡️📦</span>`;c.appendChild(b);return}
-    ids.forEach((id,i)=>{const d=HI[id],n=S.hbox.filter(x=>x===id).length,b=document.createElement('button');b.className='hcard';b.style.animationDelay=Math.min(i,7)*.045+'s';b.setAttribute('aria-label',d.en);
-      b.innerHTML=`<span class="pic"><img src="${hsrc(id)}" alt=""></span>`+(n>1?`<span class="own">${n}</span>`:'');
-      b.onclick=()=>hTakeOut(b,d); c.appendChild(b)});
-  }
-}
-// first tap: hear the name (and the price); second tap: buy it
-function hCardTap(b,d){
-  if(hBusy) return;
-  b.classList.toggle('poor',S.coins<d.p);
-  if(hSel!==b){ $$('#hCards .sel').forEach(x=>x.classList.remove('sel')); hSel=b; b.classList.add('sel'); SFX.tap();
-    if(S.coins>=d.p){ say(`${hA(d)}! ${d.p} coins!`,`${d.he}! ${d.p} מטבעות.`) } else hPoor(b,d); return }
-  if(S.coins<d.p){ hPoor(b,d); return }
-  hBuy(b,d);
-}
-function hPoor(b,d){
-  b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); const p=$('#hCoins2'); p.classList.remove('low'); void p.offsetWidth; p.classList.add('low');
-  SFX.oops(); hPose(10,2600); say(hA(d)+'!',d.he); speak('צריך עוד מטבעות. שחקי במשחקים, ותקבלי עוד מטבעות!','he',false);
-}
-function hBuy(b,d){
-  hBusy=true; const from=lrect($('#hCoins2')), pr=lrect(b.querySelector('.hprice')), start=S.coins;
-  S.coins-=d.p; S.hseen=S.coins; saveS();
-  const k=Math.min(6,Math.max(2,Math.round(d.p/6))); let n=0;
-  hCoinsFly(from,pr,k,()=>{n++;hSetCoins(Math.round(start-d.p*n/k));hBump();SFX.coin()},Math.round(AH*.075));
-  setTimeout(()=>{
-    SFX.kaching(); const cr=lrect(b); hPuff(cr.left+cr.width/2,cr.top+cr.height*.4,12); b.classList.remove('sel');
-    hPose(3,2600);
-    const yay=speak('Yay! '+(d.pl?'New ':'A new ')+hLow(d.en)+'!','en'); lastHe='יש! קנית '+d.he+'!'; showBubble('Yay! '+(d.pl?'New ':'A new ')+hLow(d.en)+'!');
-    setTimeout(()=>{ hClose(); hAdd(d.id,cr,yay); hBusy=false },650);
-  },120*k+700);
-}
-function hTakeOut(b,d){
-  if(hBusy) return; const i=S.hbox.indexOf(d.id); if(i<0) return; S.hbox.splice(i,1); saveS(); hBoxCount();
-  SFX.whoosh(); const cr=lrect(b); hClose(); hAdd(d.id,cr,null);
-}
-// a new thing flies from the card into its spot, then Lumi says where it is
-function hAdd(id,from,after){
-  const [x,y]=hSpot(id), it={id,x,y,r:hRm}; S.house.push(it); const [en,he]=hWhere(it); saveS();
-  const e=hEl(it); $('#hItems').appendChild(e); hRestack();
-  const B=hBoxOf(it), dx=from.left+from.width/2-B.cx, dy=from.top+from.height/2-(B.t+B.h/2);
-  e.style.pointerEvents='none';
-  const an=e.animate([{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.25)`,opacity:.4},{transform:`translate(calc(-50% + ${dx*.4}px),calc(-100% + ${dy*.4-AH*.18}px)) scale(.8)`,opacity:1,offset:.55},{transform:'translate(-50%,-100%) scale(1)'}],{duration:700,easing:'cubic-bezier(.4,0,.3,1)'});
-  let done=false; const fin=()=>{ if(done) return; done=true; e.style.pointerEvents=''; e.classList.add('land'); SFX.pop(); hPuff(B.cx,B.t+B.h*.5,10); confetti(40); hBeckon();
-    const n0=hTouch; Promise.resolve(after).then(()=>{ if(cur!=='house'||hDrag||hTouch!==n0) return; say(en,he);
-      if(!S.htip){S.htip=1;saveS();speak('אפשר להזיז את זה עם האצבע, לכל מקום שאת רוצה!','he',false)} }) };
-  an.onfinish=fin; setTimeout(fin,950);
-}
-addEventListener('resize',()=>requestAnimationFrame(()=>{if(cur==='house') hBunting()}));
-
-// home: Carmi's little house button (with a wiggling coin when new coins are waiting)
-(()=>{const b=document.createElement('button');b.id='houseBtn';b.setAttribute('aria-label','My house');
-  b.innerHTML=`<img src="${hsrc('house')}" alt=""><img class="hnew" src="${hsrc('coin')}" alt="" hidden>`;
-  b.onclick=()=>{if(cur!=='home'||b.classList.contains('jump'))return;SFX.tap();b.classList.add('jump');setTimeout(()=>{b.classList.remove('jump');go('house')},300)};
-  $('#s-home').appendChild(b)})();
-function hHomeBadge(){const n=$('#houseBtn .hnew');if(n)n.hidden=!(!S.hgift||S.coins>(+S.hseen||0))}
-hHomeBadge();
-// entering the house: "My house!"
-const _goH=go; go=function(n){ if(cur==='house'&&n!=='house'){hDrag=null;hClose(true)} _goH(n); if(n==='house'){say('My house!','הבית שלי!');hEnter()} if(n==='home') hHomeBadge() };
-/* ===== /MY HOUSE ===== */
 </script>
 
 </body>
