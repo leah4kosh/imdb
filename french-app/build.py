@@ -28,11 +28,19 @@ for part in sorted((here / "dict").glob("part*.json")):
         if key in seen:
             continue
         seen.add(key)
-        words.append({k: d.get(k, "") for k in ("fr", "he", "en", "hp", "em", "cat")})
+        w = {k: d.get(k, "") for k in ("fr", "he", "en", "hp", "em", "cat")}
+        if part.stem in ("part1", "part2", "part3", "part4", "part5"):
+            w["b"] = 1
+        words.append(w)
 dict_js = json.dumps(words, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 html = (here / "template.html").read_text(encoding="utf-8").replace("/*FONTFACE*/", css)
 html = html.replace("/*DICT*/[]", dict_js)
+game = {}
+for f in sorted((here / "game").glob("*.webp")):
+    game[f.stem] = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
+html = html.replace("/*GAMEJS*/", (here / "game" / "game.js").read_text(encoding="utf-8"))
+html = html.replace("/*GAME*/{}", json.dumps(game))
 print("dictionary words:", len(words))
 (here / "index.html").write_text(html, encoding="utf-8")
 print("built", len(html), "bytes")
