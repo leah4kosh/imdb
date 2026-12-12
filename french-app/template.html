@@ -135,6 +135,28 @@ h3.sec{font:700 24px Fredoka,Rubik;margin:26px 0 12px}
 .wr canvas{display:block;width:100%;height:260px;touch-action:none;cursor:crosshair;background:#fff}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2340;color:#fff;padding:10px 18px;border-radius:14px;max-width:90vw;text-align:center;z-index:9;font-size:16px}
 .note{font-size:14px;color:var(--mute);text-align:center;margin-top:30px}
+.search{border:3px solid var(--blue);border-radius:18px;padding:14px;margin-bottom:20px;background:linear-gradient(#eef5ff,#fff)}
+.search label{font:700 22px Fredoka,Rubik;display:block;margin-bottom:8px}
+.search input{width:100%;font:600 21px Rubik,sans-serif;padding:12px 16px;border:3px solid var(--line);border-radius:14px;min-height:54px}
+#res{display:grid;gap:12px;margin-top:12px}
+#res:empty{display:none}
+.hit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:#fff;border:2px solid color-mix(in srgb,var(--c,#1f4fd1) 35%,#fff);border-radius:16px;padding:10px 14px}
+.hit .pic{font-size:40px;min-height:0;width:auto}
+.hit .word{font-size:23px}
+.hit .cur{font-size:22px;color:#3a4a8a}
+.hit .side{display:grid;gap:6px;justify-items:center}
+.hit .pron{grid-column:1/-1}
+.web{font-size:13px;background:#fff3cd;color:#6b4e00;border-radius:8px;padding:2px 8px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sug button{border:2px solid var(--line);background:#f5f8ff;border-radius:12px;padding:6px 12px;min-height:44px}
+.rows{display:grid;gap:8px}
+.wrow{display:grid;grid-template-columns:48px minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.3fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 4px}
+.wrow .p{font-size:30px;text-align:center}
+.wrow .fr{font-weight:600;font-size:19px;color:var(--blue)}
+.wrow .pr{font-size:14px;color:var(--mute);display:grid}
+.wrow .spk{width:40px;height:40px;font-size:16px}
+.wrow .small{min-height:40px;padding:4px 10px}
+@media(max-width:700px){.wrow{grid-template-columns:40px minmax(0,1fr) auto auto}.wrow .he{grid-column:2}.wrow .pr{grid-column:2}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -255,6 +277,10 @@ const T=[
 ];
 const ALL={};T.forEach(t=>t.items.concat(t.sent).forEach(i=>{i.t=t.id;i.c=t.c;ALL[i.fr]=i}));
 const COLS=T[1].items.map(i=>i.fr);
+const DICT=/*DICT*/[];
+const CATS={food:['La nourriture','אוכל ושתייה','🍽️','#e63946'],animals:['Les animaux','חיות','🐾','#2a9d58'],body:['Le corps','גוף ובריאות','🖐️','#e8457a'],clothes:['Les vêtements','בגדים','👕','#8e44ad'],people:['Les gens','משפחה, אנשים ומקצועות','👨‍👩‍👧','#f08a24'],house:['La maison','בית וחפצים','🏠','#1f4fd1'],school:["L'école",'בית ספר','🎒','#0f8b8d'],city:['La ville et les voyages','עיר, תחבורה וטיולים','✈️','#1f4fd1'],nature:['La nature et le temps','טבע, מזג אוויר וזמן','🌦️','#2a9d58'],hobbies:['Les loisirs','ספורט, משחקים ומוזיקה','⚽','#f08a24'],verbs:['Les verbes','פעלים','🏃‍♀️','#e63946'],adjectives:['Les adjectifs','תארים ורגשות','😊','#8e44ad'],words:['Les petits mots','מילים קטנות וביטויים','💬','#0f8b8d'],countries:['Les pays','ארצות ושפות','🌍','#e8457a']};
+DICT.forEach(d=>{d.c=(CATS[d.cat]||[,,,'#1f4fd1'])[3]});
+const SRC=(()=>{const seen=new Set(),out=[];Object.values(ALL).concat(DICT).forEach(i=>{const k=i.fr.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(i)}});return out})();
 const WR=['Oui','Non','Salut','Merci','Bonjour','rouge','bleu','vert','rose','jaune','un','deux','trois','le chien','la pomme','la fleur','le livre','la maison','le soleil','j\'aime','Au revoir'].map(f=>ALL[f]).filter(Boolean);
 
 const K='fr-app-v1';
@@ -307,7 +333,9 @@ function stats(){
 function home(){
   stopPad();stats();const miss=Object.keys(S.miss).filter(k=>S.miss[k]>0&&ALL[k]);
   const box=t=>{const b=S.best[t.id];return `<section class="box" style="--c:${t.c}"><header><b class="fr">${t.fr}</b><small>(${t.he})</small></header><div class="in"><div class="prev">${t.items.slice(0,5).map(i=>`<div><span class="p">${i.hex?pic(i):i.num!=null?pic(i):i.em}</span><span class="pill fr">${esc(i.fr)}</span><span>${esc(i.he)}</span></div>`).join('')}</div><span class="mini">${t.items.length+t.sent.length} מילים ומשפטים${b!=null?` · שיא בחידון: ${b}/8 ⭐`:''}</span><button class="go" data-topic="${t.id}">ללמוד ${t.em} ←</button></div></section>`};
-  app.innerHTML=`<div class="boxes">${T.map(box).join('')}
+  app.innerHTML=`<div class="search"><label for="q">🔍 מה זה בצרפתית?</label><input id="q" type="search" autocomplete="off" placeholder="כתבי מילה בעברית או בצרפתית… למשל: גלידה" aria-label="חיפוש מילה"><div id="res" aria-live="polite"></div></div>
+  <div class="boxes">${T.map(box).join('')}
+  <section class="box" style="--c:#1f4fd1"><header><b class="fr">Le dictionnaire</b><small>(מילון)</small></header><div class="in"><div class="prev">${['🍽️ אוכל','🐾 חיות','✈️ טיולים','⚽ ספורט'].map(x=>`<div><span class="p">${x.split(' ')[0]}</span><span class="pill">${x.split(' ')[1]}</span><span></span></div>`).join('')}</div><span class="mini">${SRC.length} מילים לפי נושאים</span><button class="go" data-dict="1">לפתוח את המילון 📖 ←</button></div></section>
   <section class="box" style="--c:#e8457a"><header><b class="fr">Petit dialogue</b><small>(שיחה עם Chloé)</small></header><div class="in">
    <div class="bubbleS fr" dir="ltr">👧 Bonjour ! Comment tu t'appelles ?</div><div class="bubbleS fr" dir="ltr" style="background:#eef3ff;border-color:#b9c9f6;text-align:right">Je m'appelle… 😊</div>
    <span class="mini">כותבים לקלואה במקלדת, והכלב שלה Biscuit 🐶 מצטרף${S.chats?` · סיימת ${S.chats} שיחות`:''}</span><button class="go" data-chat="1">לדבר עם Chloé 💬 ←</button></div></section>
@@ -364,10 +392,10 @@ function result(){
 }
 
 /* ---------- writing ---------- */
-let W={i:0,strokes:[],guide:true,cv:null};
-function write(i){
-  stopPad();i=(i+WR.length)%WR.length;const it=WR[i];W={i,strokes:[],guide:true,cv:null};
-  app.innerHTML=`<div class="bar"><button class="back" data-home="1">→ חזרה</button><h2><span class="fr" style="color:#0f8b8d">L'écriture</span> · כתב מחובר</h2><b>מילה ${i+1} מתוך ${WR.length}</b></div>
+let W={i:0,strokes:[],guide:true,cv:null,list:WR};
+function write(i,list){
+  stopPad();list=list||WR;i=(i+list.length)%list.length;const it=list[i];W={i,strokes:[],guide:true,cv:null,list};
+  app.innerHTML=`<div class="bar"><button class="back" data-home="1">→ חזרה</button><h2><span class="fr" style="color:#0f8b8d">L'écriture</span> · כתב מחובר</h2>${list.length>1?`<b>מילה ${i+1} מתוך ${list.length}</b>`:''}</div>
   <div class="wr" style="--c:#0f8b8d"><div class="model"><div class="cur">${esc(it.fr)}</div><div class="he">${esc(it.he)}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">${spk(it.fr)}<span class="fr word" style="font-size:20px">${esc(it.fr)}</span></div>${pron(it)}</div>
   <canvas id="pad" aria-label="דף כתיבה"></canvas></div>
   <p style="text-align:center">✍️ עברי עם העכבר על המילה האפורה, כמו בעיפרון!</p>
@@ -390,13 +418,127 @@ function draw(){
   const m=Math.max(30,w*.07);x.beginPath();x.moveTo(m,0);x.lineTo(m,h);x.strokeStyle='#e63946';x.lineWidth=1.5;x.stroke();
   for(let k=1;k*4*u<w;k++){x.beginPath();x.moveTo(m+k*4*u,0);x.lineTo(m+k*4*u,h);x.strokeStyle='rgba(201,194,234,.55)';x.lineWidth=.6;x.stroke()}
   if(W.guide){
-    const word=WR[W.i].fr;let fs=u*5;x.font=`${fs}px EcritureFR, cursive`;
+    const word=W.list[W.i].fr;let fs=u*5;x.font=`${fs}px EcritureFR, cursive`;
     const xh=x.measureText('x').actualBoundingBoxAscent||fs*.4;fs=fs*(2*u)/xh;x.font=`${fs}px EcritureFR, cursive`;
     const tw=x.measureText(word).width,room=w-m-40;if(tw>room){fs*=room/tw;x.font=`${fs}px EcritureFR, cursive`}
     x.fillStyle='#cdd3ea';x.textBaseline='alphabetic';x.direction='ltr';x.textAlign='left';x.fillText(word,m+24,12*u);
   }
   x.strokeStyle='#1d3fa8';x.lineWidth=Math.max(3,u*.3);x.lineCap='round';x.lineJoin='round';
   for(const s of W.strokes){x.beginPath();s.forEach((p,j)=>j?x.lineTo(p[0]*w,p[1]*h):x.moveTo(p[0]*w,p[1]*h));if(s.length===1)x.lineTo(s[0][0]*w+.1,s[0][1]*h);x.stroke()}
+}
+
+/* ---------- search ---------- */
+const heN=s=>s.replace(/[֑-ׇ]/g,'').replace(/[^א-תa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim();
+const isHe=s=>/[א-ת]/.test(s);
+const heParts=i=>i.he.split(/[\/,()]/).map(heN).filter(Boolean);
+const frParts=i=>i.fr.split('/').map(x=>norm(x)).filter(Boolean);
+function score(i,q,he){
+  const parts=he?heParts(i):frParts(i).flatMap(p=>[p,noArt(p)]);
+  if(parts.includes(q))return 0;
+  if(parts.some(p=>p.startsWith(q)))return 1;
+  if(parts.some(p=>p.split(' ').includes(q)))return 1.5;
+  if(parts.some(p=>p.includes(q)))return 2;
+  return -1;
+}
+function findWords(raw){
+  const he=isHe(raw);let q=he?heN(raw):norm(raw);if(!q)return [];
+  let r=SRC.map(i=>[score(i,q,he),i]).filter(a=>a[0]>=0);
+  if(!r.length&&he&&q.length>2&&/^[הוולבמשכ]/.test(q)){q=q.slice(1);r=SRC.map(i=>[score(i,q,he),i]).filter(a=>a[0]>=0)}
+  return r.sort((a,b)=>a[0]-b[0]||a[1].fr.length-b[1].fr.length).slice(0,30).map(a=>a[1]);
+}
+function suggest(raw){
+  const he=isHe(raw),q=he?heN(raw):norm(raw);
+  return SRC.map(i=>{const ps=he?heParts(i):frParts(i).map(noArt);let d=99;ps.forEach(p=>{d=Math.min(d,lev(p,q))});return [d,i]}).filter(a=>a[0]<=Math.max(1,Math.floor(q.length/3))).sort((a,b)=>a[0]-b[0]).slice(0,6).map(a=>a[1]);
+}
+const hit=(i,web)=>`<div class="hit" style="--c:${i.c||'#1f4fd1'}">${i.hex||i.num!=null?pic(i):`<div class="pic">${i.em||'📘'}</div>`}<div><div class="word fr">${esc(i.fr)}</div><div class="cur">${esc(i.fr)}</div><div class="he">${esc(i.he)} ${web?'<span class="web">🌐 מהאינטרנט, אולי לא מדויק</span>':''}</div></div><div class="side">${spk(i.fr)}<button class="small" data-wword="${esc(i.fr)}">✍️ לכתוב</button></div>${pron(i)}</div>`;
+let ST=0,SQ='';const WEB={};
+function doSearch(){
+  const inp=document.getElementById('q'),box=document.getElementById('res');if(!inp||!box)return;
+  const raw=inp.value.trim();SQ=raw;clearTimeout(ST);
+  if(!raw){box.innerHTML='';return}
+  const r=findWords(raw);
+  if(r.length){box.innerHTML=r.map(i=>hit(i)).join('');return}
+  const sg=suggest(raw);
+  box.innerHTML=`<div class="sug">🤔 המילה הזו לא נמצאת במילון.${sg.length?' אולי התכוונת ל:':''} ${sg.map(i=>`<button data-q="${esc(isHe(raw)?i.he.split('/')[0].replace(/\(.*?\)/g,'').trim():i.fr)}">${esc(i.fr)} · ${esc(i.he)}</button>`).join('')}</div><div id="webres"></div>`;
+  ST=setTimeout(()=>webLook(raw),500);
+}
+async function webLook(raw){
+  const el=document.getElementById('webres');if(!el)return;
+  if(!navigator.onLine||!window.fetch){el.innerHTML='<p class="mini">🔌 אין אינטרנט, אז אי אפשר לחפש מילים שלא במילון.</p>';return}
+  el.innerHTML='<p class="mini">🌐 מחפשת באינטרנט…</p>';
+  const he=isHe(raw);
+  try{
+    const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),7000);
+    const res=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(raw)+'&langpair='+(he?'he|fr':'fr|he'),{signal:ctl.signal});clearTimeout(tm);
+    const j=await res.json();let t=String((j&&j.responseData&&j.responseData.translatedText)||'').trim();
+    if(SQ!==raw)return;
+    if(!t||norm(t)===norm(raw)||/MYMEMORY|INVALID|QUERY LENGTH/i.test(t))throw 0;
+    t=t.replace(/[.!]+$/,'');
+    const fr=he?t.toLowerCase():raw,heT=he?raw:t,g=guess(fr);
+    const it={fr,he:heT,en:g.en+' (ניחוש)',hp:g.he+' (ניחוש)',em:'🌐'};WEB[fr]=it;
+    el.innerHTML=hit(it,true);
+  }catch(e){if(SQ===raw)el.innerHTML='<p class="mini">😕 לא הצלחתי למצוא את המילה גם באינטרנט. אולי יש שגיאת כתיב?</p>'}
+}
+/* rough French pronunciation guess, only for words from the internet */
+function guess(w){
+  w=w.toLowerCase().replace(/[’']/g,'').trim();
+  const out=[];
+  w.split(/\s+/).forEach(word=>{
+    let s=word.replace(/(?<=.)(s|t|d|x|z|p|g)$/,'').replace(/(?<=..)es$/,'').replace(/(?<=..)e$/,'').replace(/h/g,'').replace(/(.)\1/g,'$1');
+    const V='aeiouyéèêëàâîïôûù';const T=[];let i=0;
+    const nx=k=>s[i+k]||'',nv=k=>V.includes(nx(k))||nx(k)==='n'||nx(k)==='m';
+    while(i<s.length){
+      const r=s.slice(i);let m;
+      if(m=r.match(/^(eaux|eau|aux|au)/)){T.push('o');i+=m[0].length;continue}
+      if(r.startsWith('oin')&&!nv(3)){T.push('wan');i+=3;continue}
+      if(r.startsWith('oi')){T.push('wa');i+=2;continue}
+      if(r.startsWith('ou')){T.push('u');i+=2;continue}
+      if(r.startsWith('ill')){T.push('ee','y');i+=3;continue}
+      if((m=r.match(/^(ain|aim|ein|in|im|yn|ym)/))&&!nv(m[0].length)){T.push('AN');i+=m[0].length;continue}
+      if((m=r.match(/^(an|am|en|em)/))&&!nv(2)){T.push('AHN');i+=2;continue}
+      if((m=r.match(/^(on|om)/))&&!nv(2)){T.push('OHN');i+=2;continue}
+      if((m=r.match(/^(un|um)/))&&!nv(2)){T.push('UHN');i+=2;continue}
+      if(r.startsWith('ch')){T.push('sh');i+=2;continue}
+      if(r.startsWith('ph')){T.push('f');i+=2;continue}
+      if(r.startsWith('qu')){T.push('k');i+=2;continue}
+      if(r.startsWith('gn')){T.push('n','y');i+=2;continue}
+      if(r.startsWith('gu')&&'eiy'.includes(nx(2))){T.push('g');i+=2;continue}
+      if(/^(er|ez|et)$/.test(r)){T.push('ay');i+=2;continue}
+      if(r.startsWith('ai')||r.startsWith('ei')){T.push('eh');i+=2;continue}
+      const c=r[0];
+      if(c==='g'&&'eiy'.includes(nx(1))||c==='j'){T.push('zh');i++;continue}
+      if(c==='c'){T.push('ceiyéèê'.includes(nx(1))&&nx(1)!=='c'?'s':'k');i++;continue}
+      if(c==='ç'){T.push('s');i++;continue}
+      if(c==='s'&&i>0&&V.includes(s[i-1])&&V.includes(nx(1))){T.push('z');i++;continue}
+      if(c==='x'){T.push('k','s');i++;continue}
+      if(c==='w'){T.push('v');i++;continue}
+      const vm={'a':'a','à':'a','â':'a','é':'ay','è':'eh','ê':'eh','ë':'eh','e':'uh','i':'ee','î':'ee','ï':'ee','y':'ee','o':'o','ô':'o','u':'ew','û':'ew','ù':'ew'};
+      T.push(vm[c]||c);i++;
+    }
+    const EN={a:'a',ay:'ay',eh:'eh',uh:'uh',ee:'ee',o:'oh',u:'oo',ew:'ew',wa:'wa',wan:'wan',AN:'an',AHN:'ahn',OHN:'ohn',UHN:'uhn'};
+    const HV={a:'ָא',ay:'ֵה',eh:'ֶ',uh:'ְ',ee:'ִי',o:'וֹ',u:'וּ',ew:'וּ',wa:'וָא',wan:'וֶן',AN:'ֶן',AHN:'ָאן',OHN:'וֹן',UHN:'ָאן'};
+    const HC={b:'בּ',d:'ד',f:'פ',g:'ג',k:'ק',l:'ל',m:'מ',n:'נ',p:'פּ',r:'ר',s:'ס',t:'ט',v:'ו',z:'ז',sh:'ש',zh:"ז'",y:'י'};
+    let en='',hb='';
+    T.forEach((t,k)=>{const prev=T[k-1];const vowel=t in HV;
+      en+=EN[t]||t;
+      if(vowel){if(k===0||(prev in HV))hb+=(t==='o'||t==='u'||t==='ew'||t==='OHN'||t==='wa')?'א':'א';hb+=HV[t]}else hb+=HC[t]||''});
+    hb=hb.replace(/ָא$/,'ָה').replace(/נ$/,'ן').replace(/מ$/,'ם').replace(/פ$/,'ף');
+    out.push([en,hb]);
+  });
+  return {en:out.map(a=>a[0]).join(' '),he:out.map(a=>a[1]).join(' ')};
+}
+
+/* ---------- dictionary browse ---------- */
+function dictHome(){
+  stopPad();
+  const cnt={};DICT.forEach(d=>{cnt[d.cat]=(cnt[d.cat]||0)+1});
+  app.innerHTML=`<div class="bar"><button class="back" data-home="1">→ חזרה</button><h2><span class="fr" style="color:var(--blue)">Le dictionnaire</span> · מילון</h2></div>
+  <div class="boxes">${Object.keys(CATS).filter(k=>cnt[k]).map(k=>{const c=CATS[k];const ex=DICT.filter(d=>d.cat===k).slice(0,3);return `<section class="box" style="--c:${c[3]}"><header><b class="fr">${c[0]}</b><small>(${c[1]})</small></header><div class="in"><div class="prev">${ex.map(i=>`<div><span class="p">${i.em||c[2]}</span><span class="pill fr">${esc(i.fr)}</span><span>${esc(i.he)}</span></div>`).join('')}</div><span class="mini">${cnt[k]} מילים</span><button class="go" data-cat="${k}">${c[2]} לכל המילים ←</button></div></section>`}).join('')}</div>`;top();
+}
+function dictCat(k){
+  stopPad();const c=CATS[k],list=DICT.filter(d=>d.cat===k);
+  app.innerHTML=`<div class="bar"><button class="back" data-dict="1">→ למילון</button><h2><span class="fr" style="color:${c[3]}">${c[0]}</span> · ${c[1]}</h2><b>${list.length} מילים</b></div>
+  <div class="rows">${list.map(i=>`<div class="wrow"><span class="p">${i.em||''}</span><span class="fr">${esc(i.fr)}</span><span class="he">${esc(i.he)}</span><span class="pr"><span class="en">${esc(i.en)}</span><span>${esc(i.hp)}</span></span>${spk(i.fr)}<button class="small" data-wword="${esc(i.fr)}" aria-label="לכתוב">✍️</button></div>`).join('')}</div>`;top();
 }
 
 /* ---------- chat ---------- */
@@ -504,10 +646,14 @@ document.addEventListener('click',e=>{
   if(d.chat)return chat();
   if(d.hint)return hint();
   if(d.write!=null)return write(+d.write);
-  if(d.wprev)return write(W.i-1);
+  if(d.wprev)return write(W.i-1,W.list);
+  if(d.wword){const it=SRC.find(x=>x.fr===d.wword)||WEB[d.wword];if(it)return write(0,[it]);return}
+  if(d.dict)return dictHome();
+  if(d.cat)return dictCat(d.cat);
+  if(d.q!=null){const i=document.getElementById('q');if(i){i.value=d.q;doSearch()}return}
   if(d.wclear){W.strokes=[];return draw()}
   if(d.wguide){W.guide=!W.guide;b.textContent=W.guide?'👻 להסתיר את המילה':'👀 להראות את המילה';b.classList.toggle('on',!W.guide);return draw()}
-  if(d.wdone){if(!W.strokes.length){toast('✍️ קודם כתבי את המילה עם העכבר!');return}const it=WR[W.i];if(!S.written[it.fr]){S.written[it.fr]=1}S.stars++;mark();save();stats();say(['Bravo !','Super !','Très bien !'][Math.floor(Math.random()*3)],'kid');toast('⭐ כל הכבוד! עוד כוכב');return write(W.i+1)}
+  if(d.wdone){if(!W.strokes.length){toast('✍️ קודם כתבי את המילה עם העכבר!');return}const it=W.list[W.i];if(!S.written[it.fr]){S.written[it.fr]=1}S.stars++;mark();save();stats();say(['Bravo !','Super !','Très bien !'][Math.floor(Math.random()*3)],'kid');toast('⭐ כל הכבוד! עוד כוכב');return W.list.length>1?write(W.i+1,W.list):home()}
   if(d.review){const pool=Object.keys(S.miss).filter(k=>S.miss[k]>0&&ALL[k]).map(k=>ALL[k]);return quiz('review',pool)}
   if(d.topicback)return Q.id==='review'?home():topic(Q.id);
   if(d.again)return Q.id==='review'?home():quiz(Q.id);
@@ -515,6 +661,7 @@ document.addEventListener('click',e=>{
   if(d.ans!=null&&Q){const q=Q.qs[Q.n];if(q.done)return;const ok=d.ans===q.it.fr;b.classList.add(ok?'ok':'no');if(!ok)document.querySelectorAll('.opt').forEach(o=>{if(o.dataset.ans===q.it.fr)o.classList.add('ok')});return answer(ok)}
   if(d.next){Q.n++;return Q.n<8?qrender():result()}
 });
+document.addEventListener('input',e=>{if(e.target.id==='q'){clearTimeout(ST);ST=setTimeout(doSearch,180)}});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='cf'){const i=document.getElementById('ci');send(i.value);i.value='';return}

@@ -15,6 +15,24 @@ for fam, file, weight, rng in fonts:
     css += f"@font-face{{font-family:'{fam}';font-weight:{weight};font-display:swap;src:url(data:font/woff2;base64,{data}) format('woff2');"
     css += f"unicode-range:{rng};}}\n" if rng else "}\n"
 
+import json
+words, seen = [], set()
+for part in sorted((here / "dict").glob("part*.json")):
+    try:
+        data = json.loads(part.read_text(encoding="utf-8"))
+    except Exception as e:
+        print("skipping", part.name, e)
+        continue
+    for d in data:
+        key = d["fr"].strip().lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        words.append({k: d.get(k, "") for k in ("fr", "he", "en", "hp", "em", "cat")})
+dict_js = json.dumps(words, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
 html = (here / "template.html").read_text(encoding="utf-8").replace("/*FONTFACE*/", css)
+html = html.replace("/*DICT*/[]", dict_js)
+print("dictionary words:", len(words))
 (here / "index.html").write_text(html, encoding="utf-8")
 print("built", len(html), "bytes")
