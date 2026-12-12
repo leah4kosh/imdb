@@ -21,3 +21,8 @@ Rules
 - Kid-appropriate only: no violence-heavy, sexual, drug or swear words.
 - No duplicates inside your file. Don't add words that belong to another agent's categories (listed in your task).
 - Valid JSON (UTF-8, double quotes, apostrophes inside strings are fine as-is). Validate it at the end with: python3 -c "import json;d=json.load(open('FILE'));print(len(d))"
+
+# Round 2 rules (extra)
+- Before writing, load every existing dict/part*.json and collect their "fr" values (lowercased). Do NOT add any word that is already there.
+- Aim for the stated number of NEW entries. Still only real, useful words a learner might meet; prefer common over rare.
+- Validate at the end and also print how many of your words collide with existing files (should be 0).
