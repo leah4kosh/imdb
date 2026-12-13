@@ -113,6 +113,7 @@ function gIntro(){
   <p><b>⬅️ ➡️</b> מחליפים מסלול · <b>⬆️ / רווח</b> קופצים · <b>⬇️</b> מתכופפים מתחת לגרזנים ולדרקון!</p>
   <p>💬 Chloé שואלת אותך שאלות בצרפתית. רוצי לתשובה שלך, ואין תשובה לא נכונה!</p>
   ${(()=>{const n=Object.keys(S.me||{}).map(q=>prefNote(q,S.me[q])).filter(Boolean);return n.length?`<p>👧 Chloé זוכרת אותך:<br>${n.join(' · ')}</p>`:''})()}
+  ${Object.keys(S.me||{}).length?`<p><button class="gctlb" data-greset="1">🔄 לאפס את התשובות ולענות מחדש</button></p>`:''}
   ${S.run?`<p>🏆 השיא שלך: <b>${S.run}</b></p>`:''}<button class="big" data-gstart="1">Jouer ! ▶️</button></div>`;
 }
 function gStart(){
@@ -242,7 +243,7 @@ function startEvent(){
   G.recent=[q.q,...G.recent].slice(0,8);
   G.ev={kind:'me',q};
   [...q.a].sort(()=>Math.random()-.5).forEach((a,i)=>G.objs.push({t:'ans',lane:i-1,z:ZF,a}));
-  setQ(`<button class="gsay" data-say="${esc(q.q)}" aria-label="להשמיע">🔊</button><span style="display:flex;flex-direction:column;align-items:center;line-height:1.25"><b class="fr">${esc(q.q)}</b><small>${q.hp} · ${q.he}</small></span><span>רוצי לתשובה שלך!</span>`);
+  setQ(`<button class="gsay" data-say="${esc(q.q)}" aria-label="להשמיע">🔊</button><span style="display:flex;flex-direction:column;align-items:center;line-height:1.25"><b class="fr">${esc(q.q)}</b><small>${q.hp} · ${q.he}</small></span><span>רוצי לתשובה שלך!</span><span class="gans">${G.objs.filter(o=>o.t==='ans').sort((x,y)=>x.lane-y.lane).map(o=>`<i style="border-color:${['#e63946','#1f4fd1','#2a9d58'][o.lane+1]}">${['⬅️','⬆️','➡️'][o.lane+1]} ${o.a[2]} <b class="fr">${esc(o.a[0])}</b> ${esc(o.a[1])}</i>`).join('')}</span>`);
   say(q.q,'kid');
 }
 function answerMe(a){
@@ -294,7 +295,7 @@ function hitMe(kind){
 function jumpH(){return G.jt>=0?APEX*Math.sin(Math.PI*G.jt):0}
 function gUpdate(dt){
   G.t+=dt;
-  G.v=Math.min(15,8+G.dist/400)*PREF().speed;
+  {const full=Math.min(15,8+G.dist/400)*PREF().speed,slow=G.ev&&G.ev.kind==='me'&&G.objs.some(o=>o.t==='ans');G.v+=((slow?ZF/10:full)-G.v)*Math.min(1,dt*3)}
   const dz=G.v*dt;G.dist+=dz;G.ft+=dt*(15+G.v*.45);
   G.lx+=(G.lane-G.lx)*Math.min(1,dt*14);
   if(G.jt>=0){G.jt+=dt/JUMP;if(G.jt>=1)G.jt=-1}
@@ -406,13 +407,13 @@ function drawObj(c,o){
   }
   else if(o.t==='it'||o.t==='heart')drawItem(c,o,p.x,p.y,s);
   else if(o.t==='ans'){
-    const bw=L*.98,bh=L*.62,top=p.y-L*1.25-Math.abs(Math.sin(G.t*3+o.lane))*L*.05;
-    c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=L*.1;rr(c,p.x-bw/2,top,bw,bh,L*.2);c.fillStyle='rgba(255,253,247,.96)';c.fill();c.restore();
-    rr(c,p.x-bw/2,top,bw,bh,L*.2);c.lineWidth=L*.05;c.strokeStyle=['#e63946','#1f4fd1','#2a9d58'][o.lane+1];c.stroke();
-    c.textAlign='center';c.textBaseline='middle';c.font=`${L*.2}px ${EMOF}`;c.fillText(o.a[2],p.x,top+bh*.24);
-    let fs=L*.15;c.font=`700 ${fs}px ${FONTF}`;while(c.measureText(o.a[0]).width>bw-L*.08&&fs>5){fs-=.5;c.font=`700 ${fs}px ${FONTF}`}
+    const Lb=L*.97;const bw=Lb*.98,bh=Lb*.62,top=Math.max(G.H*.3,p.y-Lb*1.25-Math.abs(Math.sin(G.t*3+o.lane))*Lb*.05);
+    c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=Lb*.1;rr(c,p.x-bw/2,top,bw,bh,Lb*.2);c.fillStyle='rgba(255,253,247,.96)';c.fill();c.restore();
+    rr(c,p.x-bw/2,top,bw,bh,Lb*.2);c.lineWidth=Lb*.05;c.strokeStyle=['#e63946','#1f4fd1','#2a9d58'][o.lane+1];c.stroke();
+    c.textAlign='center';c.textBaseline='middle';c.font=`${Lb*.2}px ${EMOF}`;c.fillText(o.a[2],p.x,top+bh*.24);
+    let fs=Lb*.15;c.font=`700 ${fs}px ${FONTF}`;while(c.measureText(o.a[0]).width>bw-Lb*.08&&fs>5){fs-=.5;c.font=`700 ${fs}px ${FONTF}`}
     c.fillStyle='#1b2340';c.direction='ltr';c.fillText(o.a[0],p.x,top+bh*.55);
-    let fh=L*.11;c.font=`500 ${fh}px Rubik,sans-serif`;c.fillStyle='#55607a';c.direction='rtl';c.fillText(o.a[1],p.x,top+bh*.82);c.direction='ltr';
+    let fh=Lb*.11;c.font=`500 ${fh}px Rubik,sans-serif`;c.fillStyle='#55607a';c.direction='rtl';c.fillText(o.a[1],p.x,top+bh*.82);c.direction='ltr';
   }
   else if(o.t==='sign'){
     const lw=L*.94,bh=L*.5,top=p.y-L*1.95;c.fillStyle='#6b4a2a';c.fillRect(p.x-lw/2+L*.05,top+bh,L*.06,p.y-top-bh);c.fillRect(p.x+lw/2-L*.11,top+bh,L*.06,p.y-top-bh);
