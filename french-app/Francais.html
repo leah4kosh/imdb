@@ -834,8 +834,8 @@ const WL={
  alpes:{fr:'Les Alpes',he:'האלפים',em:'⛰️',item:'i_flake',itemEm:'❄️',low:['o_rocks'],tall:['o_snowman'],duck:[],side:['o_snowman','o_rocks'],cats:['nature','clothes','body'],amb:'snow'}
 };
 // width of each thing on the road, in lanes
-const OW={o_barrier:.95,o_crate:.78,o_cart:1.05,o_buoy:.8,o_castle:1.1,o_spikes:.95,o_knight:.75,o_dragon:1.25,o_axes:3.6,o_rocks:.95,o_snowman:.85,
-  i_croissant:.5,i_starfish:.45,i_gem:.36,i_flake:.45};
+const OW={o_barrier:1.35,o_crate:1.1,o_cart:1.45,o_buoy:1.15,o_castle:1.5,o_spikes:1.35,o_knight:1.1,o_dragon:1.7,o_axes:3.6,o_rocks:1.35,o_snowman:1.2,
+  i_croissant:.62,i_starfish:.56,i_gem:.46,i_flake:.56};
 const ZF=30,JUMP=.66,APEX=1.25,DUCK=.75,PER=.5;
 let G=null;
 function sheetFrame(k,i){const m=GM[k],im=gimg(k);if(!m||!ok(im))return null;return {im,sx:(i%m.n)*m.w,w:m.w,h:m.h}}
@@ -920,7 +920,7 @@ document.addEventListener('fullscreenchange',()=>setTimeout(sizeGame,60));
 function gReset(){
   const w0=ORDER[(+(location.hash.match(/w=(\d)/)||[0,0])[1])%4];
   Object.assign(G,{zones:[{k:w0,start:-99}],zk:w0,bg:w0,portal:null,objs:[],lane:0,lx:0,jt:-1,dk:-1,hearts:3,items:0,ok:0,events:0,inv:0,t:0,ft:0,dist:0,v:12,
-    nextRow:14,nextSide:4,learnIn:6,ev:null,evN:0,zoneEv:0,nextZone:null,shake:0,flash:0,parts:[],dragon:null,recent:[],met:{},over:false,started:false,paused:false,score:0});
+    nextRow:20,count:0,countN:4,goT:0,nextSide:4,learnIn:6,ev:null,evN:0,zoneEv:0,nextZone:null,shake:0,flash:0,parts:[],dragon:null,recent:[],met:{},over:false,started:false,paused:false,score:0});
   for(let z=4;z<ZF;z+=3.2)spawnSide(z);G.nextSide=ZF;
   gHud();setQ(null);
 }
@@ -936,7 +936,7 @@ function gIntro(){
 function gStart(){
   if(!G)return;if(G.over)gReset();
   document.getElementById('gover').hidden=true;G.started=true;G.last=performance.now();
-  sfx('world');say('C\'est parti !','kid');mark();bigTitle(WL[G.zk].em+' '+WL[G.zk].fr,WL[G.zk].he);
+  G.count=3.999;G.countN=4;mark();
 }
 function gHud(){
   const h=document.getElementById('ghud');if(!h||!G)return;const w=WL[G.zk];
@@ -1225,12 +1225,24 @@ function gDraw(){
   drawAmb(c);
   if(G.flash>0){c.fillStyle=`rgba(230,57,70,${G.flash})`;c.fillRect(0,0,G.W,G.H)}
   if(G.portal&&G.portal.t<.25){c.fillStyle=`rgba(255,255,255,${.6*(1-G.portal.t/.25)})`;c.fillRect(0,0,G.W,G.H)}
+  if(G.started&&!G.over&&(G.count>0||G.goT>0)){
+    const n=Math.ceil(G.count),txt=G.count>0?String(n):'Partez !',f=G.count>0?1-(G.count%1):1-G.goT/.9,sz=Math.min(G.W,G.H)*(G.count>0?.32:.16)*(1.25-.25*Math.min(1,f*3));
+    c.save();c.globalAlpha=G.count>0?1:Math.max(0,G.goT/.9);c.font=`700 ${sz}px ${FONTF}`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=sz*.08;c.strokeStyle='#1f4fd1';c.fillStyle='#fff';
+    c.strokeText(txt,G.W/2,G.H*.45);c.fillText(txt,G.W/2,G.H*.45);
+    if(G.count>0){c.font=`700 ${sz*.22}px Rubik,sans-serif`;c.direction='rtl';c.fillStyle='#1b2340';c.strokeStyle='#fff';c.lineWidth=6;const he=['','אחת','שתיים','שלוש'][n],fr=['','un','deux','trois'][n];c.strokeText(fr+' · '+he,G.W/2,G.H*.45+sz*.62);c.fillText(fr+' · '+he,G.W/2,G.H*.45+sz*.62);c.direction='ltr'}
+    c.restore();
+  }
   if(G.paused){c.fillStyle='rgba(20,20,40,.5)';c.fillRect(0,0,G.W,G.H);c.fillStyle='#fff';c.font='700 44px Rubik,sans-serif';c.textAlign='center';c.direction='rtl';c.fillText('⏸️ הפסקה',G.W/2,G.H/2);c.font='500 22px Rubik,sans-serif';c.fillText('לוחצים על חץ או Esc כדי להמשיך',G.W/2,G.H/2+44);c.direction='ltr'}
 }
 function gLoop(now){
   if(!G||!document.getElementById('gc')){G=null;return}
   const dt=Math.min(.05,(now-G.last)/1000);G.last=now;
-  if(G.started&&!G.over&&!G.paused)gUpdate(dt);
+  if(G.started&&!G.over&&!G.paused){
+    if(G.count>0){G.count-=dt;const n=Math.ceil(G.count);if(n!==G.countN){G.countN=n;
+      if(n>0){sfx('letter');say(['','Un','Deux','Trois'][n],'kid')}else{sfx('world');say('Partez !','kid');setTimeout(()=>{if(G)bigTitle(WL[G.zk].em+' '+WL[G.zk].fr,WL[G.zk].he)},900)}}
+      if(G.count<=0)G.goT=.9}
+    else{gUpdate(dt);if(G.goT>0)G.goT-=dt}
+  }
   if(!G)return;gDraw();G.raf=requestAnimationFrame(gLoop);
 }
 
