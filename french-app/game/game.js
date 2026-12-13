@@ -450,7 +450,7 @@ function gDraw(){
   drawAmb(c);
   const pf=PREF();
   if(pf.night){c.fillStyle='rgba(15,20,70,.38)';c.fillRect(0,0,G.W,G.H);c.font=`${G.H*.07}px ${EMOF}`;c.textAlign='center';c.textBaseline='middle';c.fillText('🌙',G.W*.85,G.H*.12)}
-  if(pf.pet&&G.started){const rp=P(G.lx,1),lx=rp.x+G.LS*.45,by=rp.y-Math.abs(Math.sin(G.t*9))*G.H*.025;const pk={'🐶':'pet_chien','🐿️':'pet_ecureuil','🐯':'pet_tigre'}[pf.pet];if(pk&&GM[pk]&&GA[pk])drawSheet(c,pk,Math.floor(G.ft*.6)%GM[pk].n,lx,rp.y+G.LS*.02,G.LS*.42);else{c.font=`${G.H*.075}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(pf.pet,lx,by)}}
+  if(pf.pet&&G.started){const rp=P(G.lx,1),lx=rp.x+G.LS*.45,by=rp.y-Math.abs(Math.sin(G.t*9))*G.H*.025;const pk={'🐶':'pet_chien','🐿️':'pet_ecureuil','🐯':'pet_tigre'}[pf.pet];if(pk&&GM[pk]&&GA[pk])drawSheet(c,pk,Math.floor(G.ft*.6)%GM[pk].n,lx,rp.y+G.LS*.02,G.LS*.48*GM[pk].w/GM[pk].h);else{c.font=`${G.H*.075}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(pf.pet,lx,by)}}
   if(G.flash>0){c.fillStyle=`rgba(230,57,70,${G.flash})`;c.fillRect(0,0,G.W,G.H)}
   if(G.portal&&G.portal.t<.25){c.fillStyle=`rgba(255,255,255,${.6*(1-G.portal.t/.25)})`;c.fillRect(0,0,G.W,G.H)}
   if(G.started&&!G.over&&(G.count>0||G.goT>0)){
