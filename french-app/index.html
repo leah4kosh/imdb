@@ -139,8 +139,8 @@ h3.sec{font:700 24px Fredoka,Rubik;margin:26px 0 12px}
 .wr canvas{display:block;width:100%;height:260px;touch-action:none;cursor:crosshair;background:#fff}
 .gstage{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none}
 .gpage .top{display:none}
-body.gpage main{padding:8px 0}
-body.gpage .wrap{max-width:none;padding:0 8px}
+body.gpage main{padding:0}body.gpage{overflow:hidden}body.gpage footer{display:none}
+body.gpage .wrap{max-width:none;padding:0}body.gpage #gc{border-radius:0;box-shadow:none}
 #gc{display:block;border-radius:18px;box-shadow:0 6px 24px rgba(20,40,100,.25);touch-action:none;background:#cfe3ff}
 .gback{position:absolute;top:10px;right:10px;z-index:3;border:0;border-radius:999px;background:rgba(255,255,255,.92);padding:8px 16px;font-weight:800;font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .gbtns{position:absolute;top:10px;left:10px;z-index:3;display:flex;gap:6px}
@@ -165,7 +165,7 @@ body.gpage .wrap{max-width:none;padding:0 8px}
 .gtitle.on{animation:gtl 2.4s both}
 @keyframes gtl{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
 .gctl{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:10px}
-.gctl button{font-size:26px;width:70px;height:58px;border-radius:16px;border:3px solid rgba(31,79,209,.7);background:rgba(255,255,255,.75)}
+.gctl button{font-size:22px;width:56px;height:46px;opacity:.75;border-radius:16px;border:3px solid rgba(31,79,209,.7);background:rgba(255,255,255,.75)}
 .gover{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(20,30,70,.45);border-radius:18px;padding:10px}
 .gover[hidden],.gq[hidden],.gfb[hidden],.gtitle[hidden]{display:none}
 .gcard{background:#fff;border-radius:22px;padding:18px 24px;text-align:center;max-width:min(720px,94%);max-height:94%;overflow:auto;border:4px solid #e63946;display:grid;gap:10px}
@@ -910,8 +910,7 @@ function game(){
 function stopGame(){if(G){cancelAnimationFrame(G.raf);G.over=true;G=null}}
 function sizeGame(){
   if(!G)return;const st=document.getElementById('gst');const fs=!!st&&document.fullscreenElement===st;
-  let W=fs?window.innerWidth:Math.min(window.innerWidth-16,1400),H=fs?window.innerHeight:Math.min(window.innerHeight-16,W*.8);
-  if(!fs)W=Math.min(W,H*1.45);W=Math.max(320,W);H=Math.max(300,H);
+  let W=Math.max(320,window.innerWidth),H=Math.max(300,window.innerHeight);
   const d=Math.min(2,window.devicePixelRatio||1);G.cv.style.width=W+'px';G.cv.style.height=H+'px';G.cv.width=Math.round(W*d);G.cv.height=Math.round(H*d);
   if(st)st.style.width=W+'px';
   const HZ=H*.36,FOOT=H*.93;
@@ -931,7 +930,7 @@ function gIntro(){
   o.innerHTML=`<div class="gcard"><h3 class="fr">La course ! 🏃‍♀️</h3><p>Chloé רצה בכל צרפת! מפריז לחוף הים, לטירה ולאלפים.</p>
   <div class="gworlds">${ORDER.map(k=>`<div><img src="${GA['w_'+k]||''}" alt=""><span>${WL[k].em} ${WL[k].he}</span></div>`).join('')}</div>
   <p><b>⬅️ ➡️</b> מחליפים מסלול · <b>⬆️ / רווח</b> קופצים · <b>⬇️</b> מתכופפים מתחת לגרזנים ולדרקון!</p>
-  <p>🔊 כשמופיעה מילה, רצים לשלט הנכון · ✏️ ב-<b class="fr">Épelle !</b> אוספים את האותיות לפי הסדר</p>
+  <p>💬 Chloé שואלת אותך שאלות בצרפתית. רוצי לתשובה שלך, ואין תשובה לא נכונה!</p>
   ${S.run?`<p>🏆 השיא שלך: <b>${S.run}</b></p>`:''}<button class="big" data-gstart="1">Jouer ! ▶️</button></div>`;
 }
 function gStart(){
@@ -1000,8 +999,50 @@ function spawnRow(){
 }
 function coinTrail(l,z,n){for(let i=0;i<n;i++)G.objs.push({t:'it',lane:l,z:z+i*1.15,y:.3})}
 
-// ---------- learning events ----------
-function startEvent(depth){
+// ---------- questions about her (no wrong answers) ----------
+const ME=[
+ {q:"Comment ça va ?",hp:"קוֹמָאן סָה וָה?",he:"מה שלומך?",a:[["Très bien !","טוב מאוד!","😄"],["Bien","טוב","🙂"],["Comme ci, comme ça","ככה-ככה","😐"]]},
+ {q:"Tu aimes les chiens ?",hp:"טוּ אֶם לֶה שְׁיֶין?",he:"את אוהבת כלבים?",a:[["Oui !","כן!","🐶"],["Un peu","קצת","🤏"],["Non","לא","🙅‍♀️"]]},
+ {q:"Quelle est ta couleur préférée ?",hp:"קֶל אֶה טָה קוּלֶר פְּרֶפֶרֶה?",he:"מה הצבע האהוב עלייך?",a:[["le rouge","אדום","❤️"],["le bleu","כחול","💙"],["le violet","סגול","💜"]]},
+ {q:"Tu as quel âge ?",hp:"טוּ אָה קֶל אָז'?",he:"בת כמה את?",a:[["J'ai neuf ans","אני בת 9","9️⃣"],["J'ai dix ans","אני בת 10","🔟"],["J'ai onze ans","אני בת 11","1️⃣"]]},
+ {q:"Quel est ton animal préféré ?",hp:"קֶל אֶה טוֹן אָנִימָל פְּרֶפֶרֶה?",he:"מה החיה האהובה עלייך?",a:[["le chien","כלב","🐶"],["l'écureuil","סנאי","🐿️"],["le tigre","טיגריס","🐯"]]},
+ {q:"Tu préfères la plage ou la montagne ?",hp:"טוּ פְּרֶפֶר לָה פְּלָאז' אוּ לָה מוֹנְטָנְיְה?",he:"את מעדיפה ים או הרים?",a:[["la plage","הים","🏖️"],["la montagne","ההרים","⛰️"],["les deux !","שניהם!","🤩"]]},
+ {q:"Tu aimes les croissants ?",hp:"טוּ אֶם לֶה קְרוּאָסוֹן?",he:"את אוהבת קרואסונים?",a:[["Oui, miam !","כן, יאמי!","🥐"],["Un peu","קצת","🤏"],["Non, merci","לא, תודה","🙅‍♀️"]]},
+ {q:"Quelle saison tu préfères ?",hp:"קֶל סֶזוֹן טוּ פְּרֶפֶר?",he:"איזו עונה את הכי אוהבת?",a:[["l'été","הקיץ","☀️"],["l'hiver","החורף","❄️"],["le printemps","האביב","🌸"]]},
+ {q:"Quel est ton fruit préféré ?",hp:"קֶל אֶה טוֹן פְרוּאִי פְּרֶפֶרֶה?",he:"מה הפרי האהוב עלייך?",a:[["la fraise","תות","🍓"],["la pomme","תפוח","🍎"],["la banane","בננה","🍌"]]},
+ {q:"Tu aimes voyager ?",hp:"טוּ אֶם וּוֹאָיָאז'ֶה?",he:"את אוהבת לטייל?",a:[["Oui, beaucoup !","כן, מאוד!","✈️"],["Oui","כן","🙂"],["Un peu","קצת","🤏"]]},
+ {q:"Tu parles français ?",hp:"טוּ פָּרְל פְרָאנְסֶה?",he:"את מדברת צרפתית?",a:[["Un peu !","קצת!","🤏"],["Oui !","כן!","🇫🇷"],["Pas encore","עוד לא","🌱"]]},
+ {q:"Quel est ton sport préféré ?",hp:"קֶל אֶה טוֹן סְפּוֹר פְּרֶפֶרֶה?",he:"מה הספורט האהוב עלייך?",a:[["la natation","שחייה","🏊‍♀️"],["la danse","ריקוד","💃"],["le foot","כדורגל","⚽"]]},
+ {q:"Chocolat ou vanille ?",hp:"שׁוֹקוֹלָה אוּ וָנִיי?",he:"שוקולד או וניל?",a:[["le chocolat","שוקולד","🍫"],["la vanille","וניל","🍦"],["les deux !","שניהם!","😋"]]},
+ {q:"Tu aimes l'école ?",hp:"טוּ אֶם לֶקוֹל?",he:"את אוהבת את בית הספר?",a:[["Oui !","כן!","🏫"],["Un peu","קצת","🤏"],["Non","לא","🙈"]]},
+ {q:"Tu aimes dessiner ?",hp:"טוּ אֶם דֶסִינֶה?",he:"את אוהבת לצייר?",a:[["Oui, beaucoup !","כן, מאוד!","🎨"],["Un peu","קצת","🤏"],["Non","לא","🙅‍♀️"]]},
+ {q:"Quel est ton jour préféré ?",hp:"קֶל אֶה טוֹן ז'וּר פְּרֶפֶרֶה?",he:"מה היום האהוב עלייך?",a:[["le vendredi","שישי","🎉"],["le samedi","שבת","😴"],["le mercredi","רביעי","📅"]]},
+ {q:"Tu aimes la musique ?",hp:"טוּ אֶם לָה מוּזִיק?",he:"את אוהבת מוזיקה?",a:[["Oui !","כן!","🎵"],["Beaucoup !","מאוד!","🎶"],["Un peu","קצת","🤏"]]},
+ {q:"Tu es fatiguée ?",hp:"טוּ אֶה פָטִיגֶה?",he:"את עייפה?",a:[["Non !","לא!","⚡"],["Un peu","קצת","🥱"],["Oui","כן","😴"]]},
+ {q:"Tu aimes Paris ?",hp:"טוּ אֶם פָּרִי?",he:"את אוהבת את פריז?",a:[["J'adore !","אני מתה על זה!","😍"],["Oui !","כן!","🗼"],["Un peu","קצת","🤏"]]},
+ {q:"Tu préfères le jour ou la nuit ?",hp:"טוּ פְּרֶפֶר לֶה ז'וּר אוּ לָה נוּאִי?",he:"את מעדיפה יום או לילה?",a:[["le jour","יום","☀️"],["la nuit","לילה","🌙"],["les deux !","שניהם!","🌗"]]},
+];
+const REPLY=[["Moi aussi !","גם אני!"],["Super !","סופר!"],["C'est génial !","זה מעולה!"],["Ah, d'accord !","אה, בסדר!"],["Moi aussi, j'adore !","גם אני מתה על זה!"]];
+function startEvent(){
+  let q,g=0;do{q=ME[Math.floor(Math.random()*ME.length)]}while(G.recent.includes(q.q)&&g++<40);
+  G.recent=[q.q,...G.recent].slice(0,8);
+  G.ev={kind:'me',q};
+  [...q.a].sort(()=>Math.random()-.5).forEach((a,i)=>G.objs.push({t:'ans',lane:i-1,z:ZF,a}));
+  setQ(`<button class="gsay" data-say="${esc(q.q)}" aria-label="להשמיע">🔊</button><span style="display:flex;flex-direction:column;align-items:center;line-height:1.25"><b class="fr">${esc(q.q)}</b><small>${q.hp} · ${q.he}</small></span><span>רוצי לתשובה שלך!</span>`);
+  say(q.q,'kid');
+}
+function answerMe(a){
+  const e=G.ev;if(!e)return;const r=REPLY[Math.floor(Math.random()*REPLY.length)];
+  G.ok++;S.stars++;S.me=S.me||{};S.me[e.q.q]=a[0];save();stats();sfx('good');
+  say(a[0],'kid');setTimeout(()=>say(r[0],'kid'),1300);
+  feedback(`${a[2]} <b class="fr">${esc(a[0])}</b> = ${esc(a[1])} · 👧 <b class="fr">${r[0]}</b> (${r[1]})`,true);
+  G.met[a[0]]={fr:a[0],he:a[1],em:a[2]};
+  G.ev=null;setQ(null);G.events++;G.zoneEv++;G.learnIn=5;
+  if(G.zoneEv>=3&&!G.nextZone){G.zoneEv=0;const k=ORDER[(ORDER.indexOf(zoneAt(G.dist+ZF))+1)%4],st=G.dist+ZF+2;G.zones.push({k,start:st});G.nextZone={k,start:st}}
+  gHud();
+}
+// ---------- (old word events, not used any more) ----------
+function startEventOld(depth){
   const kind=['fr2he','he2fr','spell'][G.evN%3];G.evN++;
   let it=pickWord();
   if(kind==='spell'){let tries=0;while(!spellOf(it)&&tries++<40)it=pickWord();if(!spellOf(it)){if((depth||0)<3)startEvent((depth||0)+1);return}}
@@ -1049,7 +1090,7 @@ function gUpdate(dt){
   while(G.nextSide<G.dist+ZF){spawnSide(G.nextSide-G.dist);G.nextSide+=2.6+Math.random()*2}
   if(G.dist+ZF>=G.nextRow){spawnRow();G.nextRow=G.dist+ZF+Math.max(8,12-G.dist/500)}
   if(!G.ev){G.learnIn-=dt;if(G.learnIn<=0&&!nearZone(G.dist+ZF))startEvent()}
-  else if(G.ev.kind==='spell'){const e=G.ev;e.rowIn-=dt;if(e.rowIn<=0){e.rowIn=1.2;e.rows++;
+  else if(G.ev.kind==='spell'&&false){const e=G.ev;e.rowIn-=dt;if(e.rowIn<=0){e.rowIn=1.2;e.rows++;
     const need=e.word[e.got],pool='abcdefghilmnoprstuvéèàç'.split('').filter(c=>c!==need),pk=()=>pool[Math.floor(Math.random()*pool.length)];
     const ls=[need,pk(),pk()];while(ls[2]===ls[1])ls[2]=pk();
     ls.sort(()=>Math.random()-.5).forEach((c,i)=>G.objs.push({t:'letter',lane:i-1,z:ZF,c,good:c===need,row:e.rows}));
@@ -1064,12 +1105,13 @@ function gUpdate(dt){
     else if(o.t==='ob'){
       const hit=o.kind==='duck'?!ducking:o.kind==='low'?jh<.68:true;
       if(hit){o.hit=1;hitMe();if(G.over)return}}
+    else if(o.t==='ans'){if(G.ev&&G.ev.kind==='me'){G.objs.forEach(s=>{if(s.t==='ans')s.done=true});o.got=1;answerMe(o.a)}}
     else if(o.t==='sign'){if(G.ev&&G.ev.it){G.objs.forEach(s=>{if(s.t==='sign'&&s.z<1.8)s.res=1});endEvent(o.good)}}
     else if(o.t==='letter'){const e=G.ev;if(!e||e.kind!=='spell')continue;G.objs.forEach(s=>{if(s.t==='letter'&&s.row===o.row)s.done=true});
       if(o.good){o.got=1;e.got++;sfx('letter');renderSpell();if(e.got>=e.word.length){say(e.it.fr,'kid');endEvent(true)}}else{o.hit=1;sfx('bad')}}
   }
   G.objs=G.objs.filter(o=>o.z>.25&&!o.got);
-  if(G.ev&&G.ev.kind!=='spell'&&!G.objs.some(o=>o.t==='sign'))endEvent(false);
+  if(G.ev&&G.ev.kind==='me'&&!G.objs.some(o=>o.t==='ans')){G.ev=null;setQ(null);G.learnIn=3}
   const amb=WL[G.zk].amb;
   if(amb==='petals'&&G.parts.length<30)G.parts.push({x:Math.random()*G.W*1.2,y:-10,vx:-20-Math.random()*40,vy:40+Math.random()*50,r:Math.random()*5,a:Math.random()*7});
   if(amb==='snow'&&G.parts.length<90)G.parts.push({x:Math.random()*G.W,y:-10,vx:-15+Math.random()*30,vy:40+Math.random()*70,r:1.5+Math.random()*3});
@@ -1138,6 +1180,15 @@ function drawObj(c,o){
     if(o.hit){c.fillStyle='rgba(230,57,70,.3)';c.beginPath();c.arc(p.x,p.y-L*.4,L*.5,0,7);c.fill()}
   }
   else if(o.t==='it'||o.t==='heart')drawItem(c,o,p.x,p.y,s);
+  else if(o.t==='ans'){
+    const bw=L*.98,bh=L*.62,top=p.y-L*1.25-Math.abs(Math.sin(G.t*3+o.lane))*L*.05;
+    c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=L*.1;rr(c,p.x-bw/2,top,bw,bh,L*.2);c.fillStyle='rgba(255,253,247,.96)';c.fill();c.restore();
+    rr(c,p.x-bw/2,top,bw,bh,L*.2);c.lineWidth=L*.05;c.strokeStyle=['#e63946','#1f4fd1','#2a9d58'][o.lane+1];c.stroke();
+    c.textAlign='center';c.textBaseline='middle';c.font=`${L*.2}px ${EMOF}`;c.fillText(o.a[2],p.x,top+bh*.24);
+    let fs=L*.15;c.font=`700 ${fs}px ${FONTF}`;while(c.measureText(o.a[0]).width>bw-L*.08&&fs>5){fs-=.5;c.font=`700 ${fs}px ${FONTF}`}
+    c.fillStyle='#1b2340';c.direction='ltr';c.fillText(o.a[0],p.x,top+bh*.55);
+    let fh=L*.11;c.font=`500 ${fh}px Rubik,sans-serif`;c.fillStyle='#55607a';c.direction='rtl';c.fillText(o.a[1],p.x,top+bh*.82);c.direction='ltr';
+  }
   else if(o.t==='sign'){
     const lw=L*.94,bh=L*.5,top=p.y-L*1.95;c.fillStyle='#6b4a2a';c.fillRect(p.x-lw/2+L*.05,top+bh,L*.06,p.y-top-bh);c.fillRect(p.x+lw/2-L*.11,top+bh,L*.06,p.y-top-bh);
     const col=o.res?(o.good?'#2a9d58':'#e63946'):'#1f4fd1';rr(c,p.x-lw/2,top,lw,bh,L*.1);c.fillStyle=o.res?(o.good?'#e8f8ee':'#fdeaec'):'#fffdf7';c.fill();c.lineWidth=L*.06;c.strokeStyle=col;c.stroke();
