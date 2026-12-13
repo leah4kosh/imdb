@@ -123,7 +123,7 @@ function gStart(){
 }
 function gHud(){
   const h=document.getElementById('ghud');if(!h||!G)return;const w=WL[G.zk];
-  h.innerHTML=`<span>${'❤️'.repeat(G.hearts)}${'🤍'.repeat(Math.max(0,3-G.hearts))}</span><span>${w.itemEm} ${G.items}</span><span>⭐ ${G.ok}</span><span>📏 ${Math.floor(G.dist)} מ'</span><span>🏆 ${S.run||0}</span>`;
+  h.innerHTML=`<span>${'❤️'.repeat(G.hearts)}${'🤍'.repeat(Math.max(0,3-G.hearts))}</span><span>${PREF().croissant?"🥐":w.itemEm} ${G.items}</span><span>⭐ ${G.ok}</span><span>📏 ${Math.floor(G.dist)} מ'</span><span>🏆 ${S.run||0}</span>`;
 }
 function setQ(html){const q=document.getElementById('gq');if(!q)return;if(!html){q.hidden=true;return}q.innerHTML=html;q.hidden=false}
 function feedback(html,good){const f=document.getElementById('gfb');if(!f)return;f.innerHTML=html;f.className='gfb '+(good?'good':'bad');f.hidden=false;clearTimeout(f._t);f._t=setTimeout(()=>{f.hidden=true},2800)}
@@ -166,7 +166,11 @@ function ob(k,lane,z,kind){
 }
 function spawnRow(){
   const z=ZF,za=G.dist+z;if(nearZone(za)||G.ev)return;
-  const w=WL[zoneAt(za)],r=Math.random,lanes=[-1,0,1].sort(()=>r()-.5),p=r();
+  const pf=PREF(),w0=WL[zoneAt(za)],duck=pf.dragon==='none'?w0.duck.filter(k=>k!=='o_dragon'):w0.duck,w={...w0,duck};
+  const r=Math.random,lanes=[-1,0,1].sort(()=>r()-.5);let p=r();
+  if(pf.jump==='more'&&p>=.42&&p<.6&&r()<.6)p=.3;if(pf.jump==='less'&&p<.42&&r()<.5)p=.95;
+  if(pf.surprise&&r()<.07)G.objs.push({t:'gift',lane:lanes[2],z:z+2,y:.5});
+  if(pf.treasure&&r()<.25){coinTrail(lanes[2],z+1,6)}
   if(w.duck.length&&p<.22){
     const k=pick(w.duck);
     if(k==='o_axes'){ob(k,0,z,'duck');coinTrail(lanes[0],z+2,4)}
@@ -184,7 +188,7 @@ function coinTrail(l,z,n){for(let i=0;i<n;i++)G.objs.push({t:'it',lane:l,z:z+i*1
 
 // ---------- questions about her (no wrong answers) ----------
 // ---------- what Chloé knows about you ----------
-const PQ={color:"Quelle est ta couleur préférée ?",place:"Tu préfères la plage ou la montagne ?",season:"Quelle saison tu préfères ?",fruit:"Quel est ton fruit préféré ?",tired:"Tu es fatiguée ?",time:"Tu préfères le jour ou la nuit ?",animal:"Quel est ton animal préféré ?"};
+const PQ={level:"Tu préfères facile ou difficile ?",jump:"Tu aimes sauter ?",dragon:"Tu aimes les dragons ?",treasure:"Tu aimes les trésors ?",surprise:"Tu aimes les surprises ?",croissant:"Tu aimes les croissants ?",snow:"Tu aimes la neige ?",flowers:"Tu aimes les fleurs ?",color:"Quelle est ta couleur préférée ?",place:"Tu préfères la plage ou la montagne ?",season:"Quelle saison tu préfères ?",fruit:"Quel est ton fruit préféré ?",tired:"Tu es fatiguée ?",time:"Tu préfères le jour ou la nuit ?",animal:"Quel est ton animal préféré ?"};
 function PREF(){
   const m=S.me||{},p={};
   p.color={"le rouge":'#e63946',"le bleu":'#1f4fd1',"le violet":'#7b2cbf'}[m[PQ.color]]||null;
@@ -193,6 +197,15 @@ function PREF(){
   p.fruit={"la fraise":'🍓',"la pomme":'🍎',"la banane":'🍌'}[m[PQ.fruit]]||'❤️';
   p.speed={"Oui":.8,"Un peu":.9}[m[PQ.tired]]||1;
   p.night=m[PQ.time]==="la nuit";
+  p.level={"facile":'easy',"difficile":'hard'}[m[PQ.level]]||'mid';
+  if(p.level==='easy')p.speed*=.85;if(p.level==='hard')p.speed*=1.15;
+  p.jump={"Oui, beaucoup !":'more',"Non":'less'}[m[PQ.jump]]||null;
+  p.dragon={"Oui !":'more',"Non, j'ai peur !":'none'}[m[PQ.dragon]]||null;
+  p.treasure=m[PQ.treasure]==="Oui !"||m[PQ.treasure]==="Beaucoup !";
+  p.surprise=m[PQ.surprise]==="Oui !"||m[PQ.surprise]==="Beaucoup !";
+  p.croissant=m[PQ.croissant]==="Oui, miam !";
+  if(!p.amb&&m[PQ.snow]==="Oui !")p.amb='snow';
+  if(!p.amb&&(m[PQ.flowers]==="Oui !"||m[PQ.flowers]==="Beaucoup !"))p.amb='petals';
   p.pet={"le chien":'🐶',"l'écureuil":'🐿️',"le tigre":'🐯'}[m[PQ.animal]]||null;
   return p;
 }
@@ -206,6 +219,15 @@ const PNOTE={
  "le chien":'🐶 כלב קטן ירוץ איתך!',"l'écureuil":'🐿️ סנאי קטן ירוץ איתך!',"le tigre":'🐯 טיגריס קטן ירוץ איתך!'
 };
 function prefNote(q,a){
+  const X={[PQ.level]:{"facile":'🐢 המשחק יהיה קל: פחות מכשולים ויותר לאט',"moyen":'🙂 המשחק בינוני',"difficile":'🔥 המשחק יהיה קשה: יותר מכשולים ויותר מהר!'},
+   [PQ.jump]:{"Oui, beaucoup !":'🦘 יהיו יותר דברים לקפוץ מעליהם!',"Non":'🙂 יהיו פחות קפיצות'},
+   [PQ.dragon]:{"Oui !":'🐉 דרקונים יעופו בשמיים בכל העולמות!',"Non, j'ai peur !":'🛡️ אין יותר דרקונים! רק גרזנים'},
+   [PQ.treasure]:{"Oui !":'💎 יש יותר אוצרות לאסוף, וכל אחד שווה פי 2!',"Beaucoup !":'💎 יש יותר אוצרות לאסוף, וכל אחד שווה פי 2!'},
+   [PQ.surprise]:{"Oui !":'🎁 מדי פעם תופיע מתנת הפתעה: לב או כוכבים!',"Beaucoup !":'🎁 מדי פעם תופיע מתנת הפתעה: לב או כוכבים!'},
+   [PQ.croissant]:{"Oui, miam !":'🥐 בכל העולמות אוספים קרואסונים!'},
+   [PQ.snow]:{"Oui !":'❄️ יורד שלג בכל העולמות!'},
+   [PQ.flowers]:{"Oui !":'🌸 עפים פרחים בכל העולמות!',"Beaucoup !":'🌸 עפים פרחים בכל העולמות!'}};
+  if(X[q])return X[q][a]||'';
   if(q===PQ.tired)return a==="Oui"?'😴 המשחק יהיה יותר לאט, כדי שתנוחי':a==="Un peu"?'🥱 המשחק יהיה קצת יותר לאט':'⚡ מהירות רגילה!';
   const keys=Object.values(PQ);return keys.includes(q)?(PNOTE[a]||''):'';
 }
@@ -236,6 +258,11 @@ const ME=[
  {q:"Tu préfères le jour ou la nuit ?",hp:"טוּ פְּרֶפֶר לֶה ז'וּר אוּ לָה נוּאִי?",he:"את מעדיפה יום או לילה?",a:[["le jour","יום","☀️"],["la nuit","לילה","🌙"],["les deux !","שניהם!","🌗"]]},
 ];
 ME.push(
+ {q:"Tu préfères facile ou difficile ?",hp:"טוּ פְּרֶפֶר פָסִיל אוּ דִיפִיסִיל?",he:"קל או קשה?",a:[["facile","קל","🐢"],["moyen","בינוני","🙂"],["difficile","קשה","🔥"]]},
+ {q:"Tu aimes sauter ?",hp:"טוּ אֶם סוֹטֶה?",he:"את אוהבת לקפוץ?",a:[["Oui, beaucoup !","כן, מאוד!","🦘"],["Un peu","קצת","🤏"],["Non","לא","🙅‍♀️"]]},
+ {q:"Tu aimes les dragons ?",hp:"טוּ אֶם לֶה דְרָאגוֹן?",he:"את אוהבת דרקונים?",a:[["Oui !","כן!","🐉"],["Un peu","קצת","🤏"],["Non, j'ai peur !","לא, אני מפחדת!","😱"]]},
+ {q:"Tu aimes les trésors ?",hp:"טוּ אֶם לֶה טְרֶזוֹר?",he:"את אוהבת אוצרות?",a:[["Oui !","כן!","💎"],["Beaucoup !","מאוד!","👑"],["Un peu","קצת","🤏"]]},
+ {q:"Tu aimes les surprises ?",hp:"טוּ אֶם לֶה סוּרְפְּרִיז?",he:"את אוהבת הפתעות?",a:[["Oui !","כן!","🎁"],["Beaucoup !","מאוד!","🎉"],["Non","לא","🙅‍♀️"]]},
  {q:"Tu aimes la pizza ?",hp:"טוּ אֶם לָה פִּיצָה?",he:"את אוהבת פיצה?",a:[["Oui, miam !","כן, יאמי!","🍕"],["Un peu","קצת","🤏"],["Non","לא","🙅‍♀️"]]},
  {q:"Tu aimes nager ?",hp:"טוּ אֶם נָאז'ֶה?",he:"את אוהבת לשחות?",a:[["Oui !","כן!","🏊‍♀️"],["Un peu","קצת","🤏"],["Non","לא","🙅‍♀️"]]},
  {q:"Tu préfères le chocolat ou les bonbons ?",hp:"טוּ פְּרֶפֶר לֶה שׁוֹקוֹלָה אוּ לֶה בּוֹנְבּוֹן?",he:"שוקולד או סוכריות?",a:[["le chocolat","שוקולד","🍫"],["les bonbons","סוכריות","🍬"],["les deux !","שניהם!","😋"]]},
@@ -363,7 +390,7 @@ function gUpdate(dt){
   if(G.portal){G.portal.t+=dt;if(G.portal.t>1.1)G.portal=null}
   if(G.nextZone&&G.dist>=G.nextZone.start){const k=G.nextZone.k;G.portal={from:G.bg,t:0};G.bg=k;G.zk=k;G.nextZone=null;sfx('world');say(WL[k].fr,'kid');bigTitle(WL[k].em+' '+WL[k].fr,WL[k].he);G.parts=[];gHud()}
   while(G.nextSide<G.dist+ZF){spawnSide(G.nextSide-G.dist);G.nextSide+=2.6+Math.random()*2}
-  if(G.dist+ZF>=G.nextRow){spawnRow();G.nextRow=G.dist+ZF+Math.max(8,12-G.dist/500)}
+  if(G.dist+ZF>=G.nextRow){spawnRow();G.nextRow=G.dist+ZF+Math.max(8,12-G.dist/500)*({easy:1.35,hard:.8}[PREF().level]||1)}
   if(!G.ev){G.learnIn-=dt;if(G.learnIn<=0&&!nearZone(G.dist+ZF))startEvent()}
   else if(G.ev.kind==='spell'&&false){const e=G.ev;e.rowIn-=dt;if(e.rowIn<=0){e.rowIn=1.2;e.rows++;
     const need=e.word[e.got],pool='abcdefghilmnoprstuvéèàç'.split('').filter(c=>c!==need),pk=()=>pool[Math.floor(Math.random()*pool.length)];
@@ -378,8 +405,9 @@ function gUpdate(dt){
     const pz=o.z;o.z-=dz;
     if(o.done||o.t==='dec'||pz<1||o.z>=1)continue;o.done=true;
     if(o.lane!==my&&!o.all)continue;
-    if(o.t==='it'){if(Math.abs(jh-(o.y||0))<1.1){o.got=1;G.items++;sfx('coin')}}
+    if(o.t==='it'){if(Math.abs(jh-(o.y||0))<1.1){o.got=1;G.items+=PREF().treasure?2:1;sfx('coin')}}
     else if(o.t==='heart'){o.got=1;if(G.hearts<3)G.hearts++;sfx('heart');gHud()}
+    else if(o.t==='gift'){o.got=1;if(G.hearts<3){G.hearts++;feedback('🎁 הפתעה! קיבלת לב ❤️',true)}else{G.ok+=3;S.stars+=3;save();stats();feedback('🎁 הפתעה! 3 כוכבים ⭐⭐⭐',true)}sfx('heart');gHud()}
     else if(o.t==='ob'){
       const hit=o.kind==='duck'?!ducking:o.kind==='low'?jh<.68:true;
       if(hit){o.hit=1;hitMe(o.kind+':'+o.k);if(G.over)return}}
@@ -391,11 +419,11 @@ function gUpdate(dt){
   G.objs=G.objs.filter(o=>o.z>.25&&!o.got);
   if(G.ev&&(G.ev.kind==='me'||G.ev.kind==='learn')&&!G.objs.some(o=>o.t==='ans')){G.ev=null;setQ(null);G.learnIn=3}
   const amb=PREF().amb||WL[G.zk].amb;
-  if(WL[G.zk].amb==='dragon'&&amb!=='dragon'&&!G.dragon&&Math.random()<dt/7)G.dragon={x:G.W+150,y:G.HZ*(.2+Math.random()*.5),v:130+Math.random()*70};
+  if((WL[G.zk].amb==='dragon'||PREF().dragon==='more')&&amb!=='dragon'&&PREF().dragon!=='none'&&!G.dragon&&Math.random()<dt/7)G.dragon={x:G.W+150,y:G.HZ*(.2+Math.random()*.5),v:130+Math.random()*70};
   if(amb==='petals'&&G.parts.length<30)G.parts.push({x:Math.random()*G.W*1.2,y:-10,vx:-20-Math.random()*40,vy:40+Math.random()*50,r:Math.random()*5,a:Math.random()*7});
   if(amb==='snow'&&G.parts.length<90)G.parts.push({x:Math.random()*G.W,y:-10,vx:-15+Math.random()*30,vy:40+Math.random()*70,r:1.5+Math.random()*3});
   G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.a=(p.a||0)+dt*3});G.parts=G.parts.filter(p=>p.y<G.H+10);
-  if(amb==='dragon'&&!G.dragon&&Math.random()<dt/7)G.dragon={x:G.W+150,y:G.HZ*(.2+Math.random()*.5),v:130+Math.random()*70};
+  if(amb==='dragon'&&PREF().dragon!=='none'&&!G.dragon&&Math.random()<dt/7)G.dragon={x:G.W+150,y:G.HZ*(.2+Math.random()*.5),v:130+Math.random()*70};
   if(G.dragon){G.dragon.x-=G.dragon.v*dt;if(G.dragon.x<-200)G.dragon=null}
   G.score=Math.floor(G.dist*.5)+G.items*5+G.ok*50;
   if(Math.floor(G.t*4)!==Math.floor((G.t-dt)*4))gHud();
@@ -442,7 +470,7 @@ function drawGround(c){
 function drawItem(c,o,x,y,s){
   const L=G.LS*s,bob=Math.abs(Math.sin(G.t*5+o.z))*L*.08,b=y-(o.y||0)*L-bob-L*.05;
   if(o.t==='heart'){c.font=`${L*.45}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';{const fk={'🍓':'f_fraise','🍎':'f_pomme','🍌':'f_banane'}[PREF().fruit];if(fk&&GM[fk]&&GA[fk]){drawSheet(c,fk,0,x,b,L*.5*GM[fk].w/GM[fk].h);return}}c.fillText(PREF().fruit,x,b);return}
-  const k=WL[zoneAt(G.dist+o.z)].item,wPx=OW[k]*L*(.92+.08*Math.sin(G.t*6+o.z));
+  const k=PREF().croissant?'i_croissant':WL[zoneAt(G.dist+o.z)].item,wPx=OW[k]*L*(.92+.08*Math.sin(G.t*6+o.z));
   c.save();c.shadowColor='rgba(255,240,170,.95)';c.shadowBlur=L*.18;drawSheet(c,k,0,x,b,wPx);c.restore();
 }
 function drawObj(c,o){
@@ -464,6 +492,7 @@ function drawObj(c,o){
       c.font=`${r*1.15}px ${EMOF}`;c.textAlign='center';c.textBaseline='middle';c.fillText(ic,p.x,top+r*.05)}
   }
   else if(o.t==='it'||o.t==='heart')drawItem(c,o,p.x,p.y,s);
+  else if(o.t==='gift'){const L=G.LS*s;c.font=`${L*.5}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';c.fillText('🎁',p.x,p.y-L*.25-Math.abs(Math.sin(G.t*5))*L*.08)}
   else if(o.t==='ans'){
     const Lb=L*.97;const bw=Lb*.98,bh=Lb*.62,top=Math.max(G.H*.3,p.y-Lb*1.25-Math.abs(Math.sin(G.t*3+o.lane))*Lb*.05);
     c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=Lb*.1;rr(c,p.x-bw/2,top,bw,bh,Lb*.2);c.fillStyle='rgba(255,253,247,.96)';c.fill();c.restore();
