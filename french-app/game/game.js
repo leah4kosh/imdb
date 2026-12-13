@@ -383,7 +383,7 @@ function drawGround(c){
 }
 function drawItem(c,o,x,y,s){
   const L=G.LS*s,bob=Math.abs(Math.sin(G.t*5+o.z))*L*.08,b=y-(o.y||0)*L-bob-L*.05;
-  if(o.t==='heart'){c.font=`${L*.45}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(PREF().fruit,x,b);return}
+  if(o.t==='heart'){c.font=`${L*.45}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';{const fk={'🍓':'f_fraise','🍎':'f_pomme','🍌':'f_banane'}[PREF().fruit];if(fk&&GM[fk]&&GA[fk]){drawSheet(c,fk,0,x,b,L*.5*GM[fk].w/GM[fk].h);return}}c.fillText(PREF().fruit,x,b);return}
   const k=WL[zoneAt(G.dist+o.z)].item,wPx=OW[k]*L*(.92+.08*Math.sin(G.t*6+o.z));
   c.save();c.shadowColor='rgba(255,240,170,.95)';c.shadowBlur=L*.18;drawSheet(c,k,0,x,b,wPx);c.restore();
 }
