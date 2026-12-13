@@ -904,7 +904,7 @@ function game(){
   Object.keys(GA).filter(k=>/^(w_|s_|g_|o_|i_)/.test(k)).forEach(gimg);
   const cv=document.getElementById('gc');
   G={cv,ctx:cv.getContext('2d'),pools:gamePools(),started:false,over:false,last:performance.now()};
-  sizeGame();gReset();gIntro();
+  sizeGame();gReset();gIntro();applyLook();
   G.raf=requestAnimationFrame(gLoop);
 }
 function stopGame(){if(G){cancelAnimationFrame(G.raf);G.over=true;G=null}}
@@ -918,7 +918,7 @@ function sizeGame(){
 }
 document.addEventListener('fullscreenchange',()=>setTimeout(sizeGame,60));
 function gReset(){
-  const w0=ORDER[(+(location.hash.match(/w=(\d)/)||[0,0])[1])%4];
+  const hw=location.hash.match(/w=(\d)/),w0=hw?ORDER[(+hw[1])%4]:(PREF().start||'paris');
   Object.assign(G,{zones:[{k:w0,start:-99}],zk:w0,bg:w0,portal:null,objs:[],lane:0,lx:0,jt:-1,dk:-1,hearts:3,items:0,ok:0,events:0,inv:0,t:0,ft:0,dist:0,v:12,
     nextRow:20,lastDuck:-9,duckHint:0,count:0,countN:4,goT:0,nextSide:4,learnIn:6,ev:null,evN:0,zoneEv:0,nextZone:null,shake:0,flash:0,parts:[],dragon:null,recent:[],met:{},over:false,started:false,paused:false,score:0});
   for(let z=4;z<ZF;z+=3.2)spawnSide(z);G.nextSide=ZF;
@@ -931,6 +931,7 @@ function gIntro(){
   <div class="gworlds">${ORDER.map(k=>`<div><img src="${GA['w_'+k]||''}" alt=""><span>${WL[k].em} ${WL[k].he}</span></div>`).join('')}</div>
   <p><b>⬅️ ➡️</b> מחליפים מסלול · <b>⬆️ / רווח</b> קופצים · <b>⬇️</b> מתכופפים מתחת לגרזנים ולדרקון!</p>
   <p>💬 Chloé שואלת אותך שאלות בצרפתית. רוצי לתשובה שלך, ואין תשובה לא נכונה!</p>
+  ${(()=>{const n=Object.keys(S.me||{}).map(q=>prefNote(q,S.me[q])).filter(Boolean);return n.length?`<p>👧 Chloé זוכרת אותך:<br>${n.join(' · ')}</p>`:''})()}
   ${S.run?`<p>🏆 השיא שלך: <b>${S.run}</b></p>`:''}<button class="big" data-gstart="1">Jouer ! ▶️</button></div>`;
 }
 function gStart(){
@@ -1000,6 +1001,36 @@ function spawnRow(){
 function coinTrail(l,z,n){for(let i=0;i<n;i++)G.objs.push({t:'it',lane:l,z:z+i*1.15,y:.3})}
 
 // ---------- questions about her (no wrong answers) ----------
+// ---------- what Chloé knows about you ----------
+const PQ={color:"Quelle est ta couleur préférée ?",place:"Tu préfères la plage ou la montagne ?",season:"Quelle saison tu préfères ?",fruit:"Quel est ton fruit préféré ?",tired:"Tu es fatiguée ?",time:"Tu préfères le jour ou la nuit ?",animal:"Quel est ton animal préféré ?"};
+function PREF(){
+  const m=S.me||{},p={};
+  p.color={"le rouge":'#e63946',"le bleu":'#1f4fd1',"le violet":'#7b2cbf'}[m[PQ.color]]||null;
+  p.start={"la plage":'plage',"la montagne":'alpes'}[m[PQ.place]]||null;
+  p.amb={"l'hiver":'snow',"le printemps":'petals'}[m[PQ.season]]||null;
+  p.fruit={"la fraise":'🍓',"la pomme":'🍎',"la banane":'🍌'}[m[PQ.fruit]]||'❤️';
+  p.speed={"Oui":.8,"Un peu":.9}[m[PQ.tired]]||1;
+  p.night=m[PQ.time]==="la nuit";
+  p.pet={"le chien":'🐶',"l'écureuil":'🐿️',"le tigre":'🐯'}[m[PQ.animal]]||null;
+  return p;
+}
+const PNOTE={
+ "le rouge":'🎨 מעכשיו המשחק אדום!',"le bleu":'🎨 מעכשיו המשחק כחול!',"le violet":'🎨 מעכשיו המשחק סגול!',
+ "la plage":'🏖️ בריצה הבאה מתחילים בים!',"la montagne":'⛰️ בריצה הבאה מתחילים בהרים!',
+ "l'hiver":'❄️ מעכשיו יורד שלג בכל העולמות!',"le printemps":'🌸 מעכשיו עפים פרחים בכל העולמות!',"l'été":'☀️ קיץ! הכל נשאר שמשי',
+ "la fraise":'🍓 במקום לבבות יופיעו תותים!',"la pomme":'🍎 במקום לבבות יופיעו תפוחים!',"la banane":'🍌 במקום לבבות יופיעו בננות!',
+ "Oui":null,"Un peu":null,
+ "la nuit":'🌙 מעכשיו רצים בלילה!',"le jour":'☀️ רצים ביום!',
+ "le chien":'🐶 כלב קטן ירוץ איתך!',"l'écureuil":'🐿️ סנאי קטן ירוץ איתך!',"le tigre":'🐯 טיגריס קטן ירוץ איתך!'
+};
+function prefNote(q,a){
+  if(q===PQ.tired)return a==="Oui"?'😴 המשחק יהיה יותר לאט, כדי שתנוחי':a==="Un peu"?'🥱 המשחק יהיה קצת יותר לאט':'⚡ מהירות רגילה!';
+  const keys=Object.values(PQ);return keys.includes(q)?(PNOTE[a]||''):'';
+}
+function applyLook(){
+  const p=PREF(),q=document.getElementById('gq'),h=document.getElementById('ghud');
+  if(q)q.style.borderColor=p.color||'';if(h)h.style.background=p.color?p.color+'d9':'';
+}
 const ME=[
  {q:"Comment ça va ?",hp:"קוֹמָאן סָה וָה?",he:"מה שלומך?",a:[["Très bien !","טוב מאוד!","😄"],["Bien","טוב","🙂"],["Comme ci, comme ça","ככה-ככה","😐"]]},
  {q:"Tu aimes les chiens ?",hp:"טוּ אֶם לֶה שְׁיֶין?",he:"את אוהבת כלבים?",a:[["Oui !","כן!","🐶"],["Un peu","קצת","🤏"],["Non","לא","🙅‍♀️"]]},
@@ -1024,7 +1055,9 @@ const ME=[
 ];
 const REPLY=[["Moi aussi !","גם אני!"],["Super !","סופר!"],["C'est génial !","זה מעולה!"],["Ah, d'accord !","אה, בסדר!"],["Moi aussi, j'adore !","גם אני מתה על זה!"]];
 function startEvent(){
-  let q,g=0;do{q=ME[Math.floor(Math.random()*ME.length)]}while(G.recent.includes(q.q)&&g++<40);
+  const me=S.me||{},fresh=ME.filter(x=>!(x.q in me)&&!G.recent.includes(x.q)),pool=fresh.length?fresh:ME;
+  let q,g=0;do{q=pool[Math.floor(Math.random()*pool.length)]}while(G.recent.includes(q.q)&&g++<40);
+  G.objs=G.objs.filter(o=>!(o.t==='ob'&&o.z>4));
   G.recent=[q.q,...G.recent].slice(0,8);
   G.ev={kind:'me',q};
   [...q.a].sort(()=>Math.random()-.5).forEach((a,i)=>G.objs.push({t:'ans',lane:i-1,z:ZF,a}));
@@ -1035,7 +1068,8 @@ function answerMe(a){
   const e=G.ev;if(!e)return;const r=REPLY[Math.floor(Math.random()*REPLY.length)];
   G.ok++;S.stars++;S.me=S.me||{};S.me[e.q.q]=a[0];save();stats();sfx('good');
   say(a[0],'kid');setTimeout(()=>say(r[0],'kid'),1300);
-  feedback(`${a[2]} <b class="fr">${esc(a[0])}</b> = ${esc(a[1])} · 👧 <b class="fr">${r[0]}</b> (${r[1]})`,true);
+  const note=prefNote(e.q.q,a[0]);applyLook();
+  feedback(`${a[2]} <b class="fr">${esc(a[0])}</b> = ${esc(a[1])} · 👧 <b class="fr">${r[0]}</b> (${r[1]})${note?`<br>${note}`:''}`,true);
   G.met[a[0]]={fr:a[0],he:a[1],em:a[2]};
   G.ev=null;setQ(null);G.events++;G.zoneEv++;G.learnIn=5;
   if(G.zoneEv>=3&&!G.nextZone){G.zoneEv=0;const k=ORDER[(ORDER.indexOf(zoneAt(G.dist+ZF))+1)%4],st=G.dist+ZF+2;G.zones.push({k,start:st});G.nextZone={k,start:st}}
@@ -1079,7 +1113,7 @@ function hitMe(kind){
 function jumpH(){return G.jt>=0?APEX*Math.sin(Math.PI*G.jt):0}
 function gUpdate(dt){
   G.t+=dt;
-  G.v=Math.min(15,8+G.dist/400);
+  G.v=Math.min(15,8+G.dist/400)*PREF().speed;
   const dz=G.v*dt;G.dist+=dz;G.ft+=dt*(15+G.v*.45);
   G.lx+=(G.lane-G.lx)*Math.min(1,dt*14);
   if(G.jt>=0){G.jt+=dt/JUMP;if(G.jt>=1)G.jt=-1}
@@ -1116,7 +1150,8 @@ function gUpdate(dt){
   }
   G.objs=G.objs.filter(o=>o.z>.25&&!o.got);
   if(G.ev&&G.ev.kind==='me'&&!G.objs.some(o=>o.t==='ans')){G.ev=null;setQ(null);G.learnIn=3}
-  const amb=WL[G.zk].amb;
+  const amb=PREF().amb||WL[G.zk].amb;
+  if(WL[G.zk].amb==='dragon'&&amb!=='dragon'&&!G.dragon&&Math.random()<dt/7)G.dragon={x:G.W+150,y:G.HZ*(.2+Math.random()*.5),v:130+Math.random()*70};
   if(amb==='petals'&&G.parts.length<30)G.parts.push({x:Math.random()*G.W*1.2,y:-10,vx:-20-Math.random()*40,vy:40+Math.random()*50,r:Math.random()*5,a:Math.random()*7});
   if(amb==='snow'&&G.parts.length<90)G.parts.push({x:Math.random()*G.W,y:-10,vx:-15+Math.random()*30,vy:40+Math.random()*70,r:1.5+Math.random()*3});
   G.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.a=(p.a||0)+dt*3});G.parts=G.parts.filter(p=>p.y<G.H+10);
@@ -1166,7 +1201,7 @@ function drawGround(c){
 }
 function drawItem(c,o,x,y,s){
   const L=G.LS*s,bob=Math.abs(Math.sin(G.t*5+o.z))*L*.08,b=y-(o.y||0)*L-bob-L*.05;
-  if(o.t==='heart'){c.font=`${L*.45}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';c.fillText('❤️',x,b);return}
+  if(o.t==='heart'){c.font=`${L*.45}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(PREF().fruit,x,b);return}
   const k=WL[zoneAt(G.dist+o.z)].item,wPx=OW[k]*L*(.92+.08*Math.sin(G.t*6+o.z));
   c.save();c.shadowColor='rgba(255,240,170,.95)';c.shadowBlur=L*.18;drawSheet(c,k,0,x,b,wPx);c.restore();
 }
@@ -1220,7 +1255,7 @@ function drawRunner(c){
   c.save();c.translate(p.x,p.y-jh*L*.45+L*.02);c.rotate((G.lane-G.lx)*.18);c.drawImage(f.im,f.sx,0,f.w,f.h,-m.ax*sc,-m.ay*sc,w,h);c.restore();
 }
 function drawAmb(c){
-  const amb=WL[G.zk].amb;
+  const amb=PREF().amb||WL[G.zk].amb;
   if(amb==='petals'){c.fillStyle='rgba(247,168,203,.85)';G.parts.forEach(p=>{c.save();c.translate(p.x,p.y);c.rotate(p.a);c.beginPath();c.ellipse(0,0,4+p.r,2.4+p.r*.4,0,0,7);c.fill();c.restore()})}
   if(amb==='snow'){c.fillStyle='rgba(255,255,255,.9)';G.parts.forEach(p=>{c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()})}
   if(G.dragon){const d=G.dragon;c.save();c.translate(d.x,d.y);c.scale(-1,1);drawSheet(c,'o_dragon',Math.floor(G.t*10)%12,0,40,G.LS*.7);c.restore()}
@@ -1232,6 +1267,9 @@ function gDraw(){
   const far=G.objs.filter(o=>o.z>1).sort((a,b)=>b.z-a.z),near=G.objs.filter(o=>o.z<=1).sort((a,b)=>b.z-a.z);
   far.forEach(o=>drawObj(c,o));drawRunner(c);near.forEach(o=>drawObj(c,o));
   drawAmb(c);
+  const pf=PREF();
+  if(pf.night){c.fillStyle='rgba(15,20,70,.38)';c.fillRect(0,0,G.W,G.H);c.font=`${G.H*.07}px ${EMOF}`;c.textAlign='center';c.textBaseline='middle';c.fillText('🌙',G.W*.85,G.H*.12)}
+  if(pf.pet&&G.started){const rp=P(G.lx,1),lx=rp.x+G.LS*.45,by=rp.y-Math.abs(Math.sin(G.t*9))*G.H*.025;c.font=`${G.H*.075}px ${EMOF}`;c.textAlign='center';c.textBaseline='bottom';c.fillText(pf.pet,lx,by)}
   if(G.flash>0){c.fillStyle=`rgba(230,57,70,${G.flash})`;c.fillRect(0,0,G.W,G.H)}
   if(G.portal&&G.portal.t<.25){c.fillStyle=`rgba(255,255,255,${.6*(1-G.portal.t/.25)})`;c.fillRect(0,0,G.W,G.H)}
   if(G.started&&!G.over&&(G.count>0||G.goT>0)){
