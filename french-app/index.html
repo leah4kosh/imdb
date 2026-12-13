@@ -836,7 +836,7 @@ const WL={
 // width of each thing on the road, in lanes
 const OW={o_barrier:1.35,o_crate:1.1,o_cart:1.45,o_buoy:1.15,o_castle:1.5,o_spikes:1.35,o_knight:1.1,o_dragon:1.7,o_axes:3.6,o_rocks:1.35,o_snowman:1.2,
   i_croissant:.62,i_starfish:.56,i_gem:.46,i_flake:.56};
-const ZF=30,JUMP=.66,APEX=1.25,DUCK=.75,PER=.5;
+const ZF=30,JUMP=.66,APEX=1.25,DUCK=1.1,PER=.5;
 let G=null;
 function sheetFrame(k,i){const m=GM[k],im=gimg(k);if(!m||!ok(im))return null;return {im,sx:(i%m.n)*m.w,w:m.w,h:m.h}}
 function drawSheet(c,k,i,x,yBottom,wPx){
@@ -920,7 +920,7 @@ document.addEventListener('fullscreenchange',()=>setTimeout(sizeGame,60));
 function gReset(){
   const w0=ORDER[(+(location.hash.match(/w=(\d)/)||[0,0])[1])%4];
   Object.assign(G,{zones:[{k:w0,start:-99}],zk:w0,bg:w0,portal:null,objs:[],lane:0,lx:0,jt:-1,dk:-1,hearts:3,items:0,ok:0,events:0,inv:0,t:0,ft:0,dist:0,v:12,
-    nextRow:20,count:0,countN:4,goT:0,nextSide:4,learnIn:6,ev:null,evN:0,zoneEv:0,nextZone:null,shake:0,flash:0,parts:[],dragon:null,recent:[],met:{},over:false,started:false,paused:false,score:0});
+    nextRow:20,lastDuck:-9,duckHint:0,count:0,countN:4,goT:0,nextSide:4,learnIn:6,ev:null,evN:0,zoneEv:0,nextZone:null,shake:0,flash:0,parts:[],dragon:null,recent:[],met:{},over:false,started:false,paused:false,score:0});
   for(let z=4;z<ZF;z+=3.2)spawnSide(z);G.nextSide=ZF;
   gHud();setQ(null);
 }
@@ -955,7 +955,7 @@ function gKey(k){
   if(k==='left')G.lane=Math.max(-1,G.lane-1);
   if(k==='right')G.lane=Math.min(1,G.lane+1);
   if(k==='jump'&&G.jt<0){G.dk=-1;G.jt=0;sfx('jump')}
-  if(k==='duck'&&G.dk<0){G.jt=-1;G.dk=0;sfx('duck')}
+  if(k==='duck'){if(G.dk<0)sfx('duck');G.jt=-1;G.dk=0;G.lastDuck=G.t}
 }
 document.addEventListener('keydown',e=>{
   if(!G||!document.getElementById('gc'))return;
@@ -1071,8 +1071,9 @@ function endEvent(good){
 }
 
 // ---------- update ----------
-function hitMe(){
-  if(G.inv>0||/god/.test(location.hash))return;G.hearts--;G.inv=1.4;G.shake=.35;G.flash=.35;sfx('hit');gHud();
+function hitMe(kind){
+  if(/god/.test(location.hash)){(window.__gh=window.__gh||[]).push(kind);return}
+  if(G.inv>0)return;G.hearts--;G.inv=1.4;G.shake=.35;G.flash=.35;sfx('hit');gHud();
   if(G.hearts<=0)gOver();
 }
 function jumpH(){return G.jt>=0?APEX*Math.sin(Math.PI*G.jt):0}
@@ -1083,7 +1084,7 @@ function gUpdate(dt){
   G.lx+=(G.lane-G.lx)*Math.min(1,dt*14);
   if(G.jt>=0){G.jt+=dt/JUMP;if(G.jt>=1)G.jt=-1}
   if(G.dk>=0){G.dk+=dt/DUCK;if(G.dk>=1)G.dk=-1}
-  const jh=jumpH(),ducking=G.dk>=0&&G.dk<.92;
+  const jh=jumpH(),ducking=(G.dk>=0&&G.dk<.92)||(G.t-(G.lastDuck??-9)<1.8);
   if(G.inv>0)G.inv-=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
   if(G.portal){G.portal.t+=dt;if(G.portal.t>1.1)G.portal=null}
   if(G.nextZone&&G.dist>=G.nextZone.start){const k=G.nextZone.k;G.portal={from:G.bg,t:0};G.bg=k;G.zk=k;G.nextZone=null;sfx('world');say(WL[k].fr,'kid');bigTitle(WL[k].em+' '+WL[k].fr,WL[k].he);G.parts=[];gHud()}
@@ -1096,6 +1097,9 @@ function gUpdate(dt){
     ls.sort(()=>Math.random()-.5).forEach((c,i)=>G.objs.push({t:'letter',lane:i-1,z:ZF,c,good:c===need,row:e.rows}));
     if(e.rows>e.word.length*3){e.got=e.word.length;renderSpell();endEvent(false)}}}
   const my=Math.round(G.lx);
+  const dk=G.objs.find(o=>o.t==='ob'&&o.kind==='duck'&&!o.done&&o.z<13&&(o.all||o.lane===my));
+  if(dk&&!G.duckHint){G.duckHint=1;feedback('⬇️ <b>להתכופף עכשיו!</b> לוחצים על החץ למטה',true)}
+  if(!dk)G.duckHint=0;
   for(const o of G.objs){
     const pz=o.z;o.z-=dz;
     if(o.done||o.t==='dec'||pz<1||o.z>=1)continue;o.done=true;
@@ -1104,7 +1108,7 @@ function gUpdate(dt){
     else if(o.t==='heart'){o.got=1;if(G.hearts<3)G.hearts++;sfx('heart');gHud()}
     else if(o.t==='ob'){
       const hit=o.kind==='duck'?!ducking:o.kind==='low'?jh<.68:true;
-      if(hit){o.hit=1;hitMe();if(G.over)return}}
+      if(hit){o.hit=1;hitMe(o.kind+':'+o.k);if(G.over)return}}
     else if(o.t==='ans'){if(G.ev&&G.ev.kind==='me'){G.objs.forEach(s=>{if(s.t==='ans')s.done=true});o.got=1;answerMe(o.a)}}
     else if(o.t==='sign'){if(G.ev&&G.ev.it){G.objs.forEach(s=>{if(s.t==='sign'&&s.z<1.8)s.res=1});endEvent(o.good)}}
     else if(o.t==='letter'){const e=G.ev;if(!e||e.kind!=='spell')continue;G.objs.forEach(s=>{if(s.t==='letter'&&s.row===o.row)s.done=true});
@@ -1178,6 +1182,11 @@ function drawObj(c,o){
     if(o.k==='o_dragon')drawSheet(c,o.k,fr,p.x,p.y-L*.62,OW[o.k]*L);
     else drawSheet(c,o.k,fr,p.x,p.y+(o.all?L*.08:L*.03),OW[o.k]*L);
     if(o.hit){c.fillStyle='rgba(230,57,70,.3)';c.beginPath();c.arc(p.x,p.y-L*.4,L*.5,0,7);c.fill()}
+    else if(o.z>1.6){ // a small sign above it: jump, go around, or duck
+      const ic=o.kind==='low'?'⬆️':o.kind==='duck'?'⬇️':'↔️',col=o.kind==='low'?'#2a9d58':o.kind==='duck'?'#e63946':'#f4a261';
+      const top=o.k==='o_dragon'?p.y-L*1.75:o.all?p.y-L*2.1:p.y-OW[o.k]*L*.95-L*.35,r=Math.max(9,L*.2);
+      c.beginPath();c.arc(p.x,top,r,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=Math.max(2,r*.18);c.strokeStyle=col;c.stroke();
+      c.font=`${r*1.15}px ${EMOF}`;c.textAlign='center';c.textBaseline='middle';c.fillText(ic,p.x,top+r*.05)}
   }
   else if(o.t==='it'||o.t==='heart')drawItem(c,o,p.x,p.y,s);
   else if(o.t==='ans'){
