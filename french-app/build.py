@@ -41,6 +41,7 @@ for f in sorted((here / "game").glob("*.webp")):
     game[f.stem] = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
 html = html.replace("/*GAMEJS*/", (here / "game" / "game.js").read_text(encoding="utf-8"))
 html = html.replace("/*GAME*/{}", json.dumps(game))
+html = html.replace("/*GMETA*/{}", (here / "game" / "meta.json").read_text(encoding="utf-8"))
 print("dictionary words:", len(words))
 (here / "index.html").write_text(html, encoding="utf-8")
 print("built", len(html), "bytes")
