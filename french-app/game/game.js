@@ -42,11 +42,9 @@ function game(){
   stopPad();stopGame();
   app.innerHTML=`<div class="bar"><button class="back" data-home="1">→ חזרה</button><h2><span class="fr" style="color:#e63946">La course</span> · משחק ריצה</h2></div>
   <div class="gwrap">
-   <div class="ghud" id="ghud"></div>
-   <div class="gstage"><canvas id="gc" aria-label="משחק ריצה"></canvas><div class="gover" id="gover"></div></div>
+   <div class="gstage"><div class="ghud" id="ghud"></div><canvas id="gc" aria-label="משחק ריצה"></canvas><div class="gover" id="gover"></div></div>
    <div class="gctl" dir="ltr"><button data-gk="left" aria-label="שמאלה">⬅️</button><button data-gk="jump" aria-label="לקפוץ">⬆️ קפיצה</button><button data-gk="right" aria-label="ימינה">➡️</button></div>
-   <p class="note">⬅️ ➡️ זזים בין 3 המסלולים · ⬆️ או רווח קופצים מעל מכשולים · כשמופיעה מילה בצרפתית, רצים לשלט עם התרגום הנכון!</p>
-  </div>`;top();
+   </div>`;top();document.body.classList.add('gpage');
   WORLDS.forEach(w=>gimg(w.k));gimg('runner');
   const cv=document.getElementById('gc');
   G={cv,ctx:cv.getContext('2d'),pool:gamePool(),started:false,over:false};
@@ -55,7 +53,7 @@ function game(){
 }
 function stopGame(){if(G){cancelAnimationFrame(G.raf);G.over=true;G=null}}
 function sizeGame(){
-  if(!G)return;const cv=G.cv,css=Math.min(640,window.innerWidth-28,window.innerHeight-300);const d=window.devicePixelRatio||1;
+  if(!G)return;const cv=G.cv,css=Math.min(900,window.innerWidth-24,window.innerHeight-140);const d=window.devicePixelRatio||1;
   cv.style.width=cv.style.height=Math.max(280,css)+'px';cv.width=cv.height=Math.round(Math.max(280,css)*d);
 }
 function gReset(){
@@ -134,7 +132,7 @@ function gOver(){
 }
 
 function gUpdate(dt){
-  G.t+=dt;
+  G.t+=dt;G.ph=(G.ph||0)+dt*G.mul/1.15;
   if(G.fade>0){G.fade-=dt;if(G.fade<=.6&&G.pendingW!=null){G.wi=G.pendingW;G.w=WORLDS[G.wi%4];G.g=geo(G.w);G.objs=[];G.pendingW=null;G.mul=Math.min(1.7,1+G.wi*.12);G.msg={txt:G.w.em+' '+G.w.fr+' · '+G.w.he,c:'#1f4fd1',t:2.2};say(G.w.fr,'kid');gHud()}}
   if(G.nextWorld!=null){G.nextWorld-=dt;if(G.nextWorld<=0){G.nextWorld=null;G.pendingW=G.wi+1;G.fade=1.2}}
   const g=G.g,speed=(g.zTop-g.zP)/2.5*G.mul;
@@ -229,19 +227,28 @@ function drawRunner(c){
   if(G.inv>0&&Math.floor(G.t*12)%2)return;
   if(!im||!im.complete||!im.naturalWidth)return;
   const fw=im.naturalWidth/12,fh=im.naturalHeight,f=G.started&&!G.over&&!G.paused?Math.floor(G.t*15)%12:0;
-  const h=205,w=h*fw/fh;c.drawImage(im,f*fw,0,fw,fh,p.x-w/2,p.y-h-jh+8,w,h);
+  const h=232,w=h*fw/fh;c.drawImage(im,f*fw,0,fw,fh,p.x-w/2,p.y-h-jh+8,w,h);
 }
 function gDraw(){
   const c=G.ctx,k=G.cv.width/GW;c.setTransform(k,0,0,k,0,0);
-  const bg=gimg(G.w.k);if(bg&&bg.complete&&bg.naturalWidth)c.drawImage(bg,0,0,GW,GW);else{c.fillStyle='#cfe3ff';c.fillRect(0,0,GW,GW)}
+  const bg=gimg(G.w.k);
+  if(bg&&bg.complete&&bg.naturalWidth){
+    c.drawImage(bg,0,0,GW,GW);
+    // the street flows towards us: two zooming copies of the picture, fading in turn
+    const g=G.g,hy=g.ty-6,Z=1.55;
+    c.save();c.beginPath();c.rect(0,hy,GW,GW-hy);c.clip();
+    [G.ph%1,(G.ph+.5)%1].forEach(q=>{const sc=Math.pow(Z,q);c.globalAlpha=1-Math.abs(2*q-1);
+      c.setTransform(k*sc,0,0,k*sc,k*g.vx*(1-sc),k*g.vy*(1-sc));c.drawImage(bg,0,0,GW,GW)});
+    c.restore();c.globalAlpha=1;c.setTransform(k,0,0,k,0,0);
+  }else{c.fillStyle='#cfe3ff';c.fillRect(0,0,GW,GW)}
   drawRoad(c);
   const far=G.objs.filter(o=>o.z>G.g.zP).sort((a,b)=>b.z-a.z),near=G.objs.filter(o=>o.z<=G.g.zP).sort((a,b)=>b.z-a.z);
   far.forEach(o=>drawObj(c,o));drawRunner(c);near.forEach(o=>drawObj(c,o));
   // word banner
   if(G.gate&&!G.gate.done){const t=G.gate.it.fr;c.font='700 34px Fredoka,Rubik,sans-serif';const tw=Math.max(c.measureText(t).width,190)+50;
-    rr(c,GW/2-tw/2,14,tw,86,18);c.fillStyle='rgba(255,255,255,.94)';c.fill();c.lineWidth=4;c.strokeStyle='#e63946';c.stroke();
-    c.fillStyle='#1f4fd1';c.textAlign='center';c.textBaseline='middle';c.fillText(t+' 🔊',GW/2,46);c.font='600 19px Rubik,sans-serif';c.fillStyle='#1b2340';c.direction='rtl';c.fillText('לאיזה שלט רצים?',GW/2,80);c.direction='ltr'}
-  if(G.msg){c.font='700 26px Rubik,sans-serif';const tw=c.measureText(G.msg.txt).width+40;c.globalAlpha=Math.min(1,G.msg.t*2);rr(c,GW/2-tw/2,G.gate&&!G.gate.done?110:20,tw,50,14);c.fillStyle=G.msg.c;c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(G.msg.txt,GW/2,(G.gate&&!G.gate.done?110:20)+26);c.globalAlpha=1}
+    rr(c,GW/2-tw/2,50,tw,86,18);c.fillStyle='rgba(255,255,255,.94)';c.fill();c.lineWidth=4;c.strokeStyle='#e63946';c.stroke();
+    c.fillStyle='#1f4fd1';c.textAlign='center';c.textBaseline='middle';c.fillText(t+' 🔊',GW/2,82);c.font='600 19px Rubik,sans-serif';c.fillStyle='#1b2340';c.direction='rtl';c.fillText('לאיזה שלט רצים?',GW/2,116);c.direction='ltr'}
+  if(G.msg){c.font='700 26px Rubik,sans-serif';const tw=c.measureText(G.msg.txt).width+40;c.globalAlpha=Math.min(1,G.msg.t*2);rr(c,GW/2-tw/2,G.gate&&!G.gate.done?146:52,tw,50,14);c.fillStyle=G.msg.c;c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(G.msg.txt,GW/2,(G.gate&&!G.gate.done?146:52)+26);c.globalAlpha=1}
   if(G.paused){c.fillStyle='rgba(20,20,40,.45)';c.fillRect(0,0,GW,GW);c.fillStyle='#fff';c.font='700 40px Rubik,sans-serif';c.textAlign='center';c.direction='rtl';c.fillText('⏸️ הפסקה',GW/2,GW/2);c.font='500 20px Rubik,sans-serif';c.fillText('לוחצים Esc כדי להמשיך',GW/2,GW/2+40);c.direction='ltr'}
   if(G.fade>0){c.fillStyle=`rgba(255,255,255,${Math.max(0,1-Math.abs(G.fade-.6)/.6)})`;c.fillRect(0,0,GW,GW)}
 }
