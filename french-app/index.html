@@ -935,7 +935,7 @@ function gIntro(){
   <p>💬 Chloé שואלת אותך שאלות בצרפתית. רוצי לתשובה שלך, ואין תשובה לא נכונה!</p>
   ${(()=>{const n=Object.keys(S.me||{}).map(q=>prefNote(q,S.me[q])).filter(Boolean);return n.length?`<p>👧 Chloé זוכרת אותך:<br>${n.join(' · ')}</p>`:''})()}
   ${Object.keys(S.me||{}).length?`<p><button class="gctlb" data-greset="1">🔄 לאפס את התשובות ולענות מחדש</button></p>`:''}
-  ${S.run?`<p>🏆 השיא שלך: <b>${S.run}</b></p>`:''}<button class="big" data-gstart="1">Jouer ! ▶️</button></div>`;
+  ${S.run?`<p>🏆 השיא שלך: <b>${S.run}</b></p>`:''}<button class="big" data-gstart="1">Jouer ! ▶️</button></div>`;o.innerHTML=gx(o.innerHTML);
 }
 function gStart(){
   if(!G)return;if(G.over)gReset();
@@ -946,8 +946,8 @@ function gHud(){
   const h=document.getElementById('ghud');if(!h||!G)return;const w=WL[G.zk];
   h.innerHTML=`<span>${'❤️'.repeat(G.hearts)}${'🤍'.repeat(Math.max(0,3-G.hearts))}</span><span>${PREF().croissant?"🥐":w.itemEm} ${G.items}</span><span>⭐ ${G.ok}</span><span>📏 ${Math.floor(G.dist)} מ'</span><span>🏆 ${S.run||0}</span>`;
 }
-function setQ(html){const q=document.getElementById('gq');if(!q)return;if(!html){q.hidden=true;return}q.innerHTML=html;q.hidden=false}
-function feedback(html,good){const f=document.getElementById('gfb');if(!f)return;f.innerHTML=html;f.className='gfb '+(good?'good':'bad');f.hidden=false;clearTimeout(f._t);f._t=setTimeout(()=>{f.hidden=true},2800)}
+function setQ(html){const q=document.getElementById('gq');if(!q)return;if(!html){q.hidden=true;return}q.innerHTML=gx(html);q.hidden=false}
+function feedback(html,good){const f=document.getElementById('gfb');if(!f)return;f.innerHTML=gx(html);f.className='gfb '+(good?'good':'bad');f.hidden=false;clearTimeout(f._t);f._t=setTimeout(()=>{f.hidden=true},2800)}
 function bigTitle(a,b){const t=document.getElementById('gtitle');if(!t)return;t.innerHTML=`<b class="fr">${a}</b><span>${b}</span>`;t.hidden=false;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>{t.hidden=true},2400)}
 function gKey(k){
   if(!G)return;
@@ -1009,7 +1009,7 @@ function coinTrail(l,z,n){for(let i=0;i<n;i++)G.objs.push({t:'it',lane:l,z:z+i*1
 
 // ---------- questions about her (no wrong answers) ----------
 // ---------- what Chloé knows about you ----------
-const PQ={level:"Tu préfères facile ou difficile ?",jump:"Tu aimes sauter ?",dragon:"Tu aimes les dragons ?",treasure:"Tu aimes les trésors ?",surprise:"Tu aimes les surprises ?",croissant:"Tu aimes les croissants ?",snow:"Tu aimes la neige ?",flowers:"Tu aimes les fleurs ?",color:"Quelle est ta couleur préférée ?",place:"Tu préfères la plage ou la montagne ?",season:"Quelle saison tu préfères ?",fruit:"Quel est ton fruit préféré ?",tired:"Tu es fatiguée ?",time:"Tu préfères le jour ou la nuit ?",animal:"Quel est ton animal préféré ?"};
+const PQ={gender:"Tu es une fille ou un garçon ?",royal:"Tu préfères les princesses ou les princes ?",level:"Tu préfères facile ou difficile ?",jump:"Tu aimes sauter ?",dragon:"Tu aimes les dragons ?",treasure:"Tu aimes les trésors ?",surprise:"Tu aimes les surprises ?",croissant:"Tu aimes les croissants ?",snow:"Tu aimes la neige ?",flowers:"Tu aimes les fleurs ?",color:"Quelle est ta couleur préférée ?",place:"Tu préfères la plage ou la montagne ?",season:"Quelle saison tu préfères ?",fruit:"Quel est ton fruit préféré ?",tired:"Tu es fatiguée ?",time:"Tu préfères le jour ou la nuit ?",animal:"Quel est ton animal préféré ?"};
 function PREF(){
   const m=S.me||{},p={};
   p.color={"le rouge":'#e63946',"le bleu":'#1f4fd1',"le violet":'#7b2cbf'}[m[PQ.color]]||null;
@@ -1027,6 +1027,8 @@ function PREF(){
   p.croissant=m[PQ.croissant]==="Oui, miam !";
   if(!p.amb&&m[PQ.snow]==="Oui !")p.amb='snow';
   if(!p.amb&&(m[PQ.flowers]==="Oui !"||m[PQ.flowers]==="Beaucoup !"))p.amb='petals';
+  p.boy=m[PQ.gender]==="Je suis un garçon";
+  p.royal={"les princesses":'princesse',"les princes":'prince',"les chevaliers !":'chevalier'}[m[PQ.royal]]||null;
   p.pet={"le chien":'🐶',"l'écureuil":'🐿️',"le tigre":'🐯'}[m[PQ.animal]]||null;
   return p;
 }
@@ -1048,10 +1050,14 @@ function prefNote(q,a){
    [PQ.croissant]:{"Oui, miam !":'🥐 בכל העולמות אוספים קרואסונים!'},
    [PQ.snow]:{"Oui !":'❄️ יורד שלג בכל העולמות!'},
    [PQ.flowers]:{"Oui !":'🌸 עפים פרחים בכל העולמות!',"Beaucoup !":'🌸 עפים פרחים בכל העולמות!'}};
+  X[PQ.gender]={"Je suis une fille":'👧 Chloé תדבר אלייך בלשון נקבה',"Je suis un garçon":'👦 Chloé תדבר אליך בלשון זכר',"Je préfère ne pas dire":'🤐 בסדר גמור!'};
+  X[PQ.royal]={"les princesses":'👸 Chloé תקרא לך "princesse" בתחילת הריצה!',"les princes":'🤴 Chloé תקרא לך "prince" בתחילת הריצה!',"les chevaliers !":'🛡️ Chloé תקרא לך "chevalier" בתחילת הריצה!'};
   if(X[q])return X[q][a]||'';
   if(q===PQ.tired)return a==="Oui"?'😴 המשחק יהיה יותר לאט, כדי שתנוחי':a==="Un peu"?'🥱 המשחק יהיה קצת יותר לאט':'⚡ מהירות רגילה!';
   const keys=Object.values(PQ);return keys.includes(q)?(PNOTE[a]||''):'';
 }
+const GBOY=[["את הכי אוהבת","אתה הכי אוהב"],["את אוהבת","אתה אוהב"],["אוהבת","אוהב"],["את מעדיפה","אתה מעדיף"],["את רוצה","אתה רוצה"],["את עייפה","אתה עייף"],["את קמה","אתה קם"],["את שמחה","אתה שמח"],["את מדברת","אתה מדבר"],["את בת או בן","אתה בן או בת"],["בת כמה את","בן כמה אתה"],["אני בת 9","אני בן 9"],["אני בת 10","אני בן 10"],["אני בת 11","אני בן 11"],["עלייך","עליך"],["אלייך","אליך"],["רוצי","רוץ"],["אני מתה","אני מת"],["מפחדת","מפחד"],["ישנה!","ישן!"],["שתנוחי","שתנוח"],["fatiguée","fatigué"],["contente","content"],["קוֹנְטָאנְט","קוֹנְטָאן"]];
+function gx(t){if(!t||!PREF().boy)return t;for(const[a,b]of GBOY)t=t.split(a).join(b);return t}
 function applyLook(){
   const p=PREF(),q=document.getElementById('gq'),h=document.getElementById('ghud');
   if(q)q.style.borderColor=p.color||'';if(h)h.style.background=p.color?p.color+'d9':'';
@@ -1079,6 +1085,8 @@ const ME=[
  {q:"Tu préfères le jour ou la nuit ?",hp:"טוּ פְּרֶפֶר לֶה ז'וּר אוּ לָה נוּאִי?",he:"את מעדיפה יום או לילה?",a:[["le jour","יום","☀️"],["la nuit","לילה","🌙"],["les deux !","שניהם!","🌗"]]},
 ];
 ME.push(
+ {q:"Tu es une fille ou un garçon ?",hp:"טוּ אֶה אִין פִיי אוּ אָן גָרְסוֹן?",he:"את בת או בן?",a:[["Je suis une fille","אני בת","👧"],["Je suis un garçon","אני בן","👦"],["Je préfère ne pas dire","מעדיפ/ה לא להגיד","🤐"]]},
+ {q:"Tu préfères les princesses ou les princes ?",hp:"טוּ פְּרֶפֶר לֶה פְּרָנְסֶס אוּ לֶה פְּרָנְס?",he:"נסיכות או נסיכים?",a:[["les princesses","נסיכות","👸"],["les princes","נסיכים","🤴"],["les chevaliers !","אבירים!","🛡️"]]},
  {q:"Tu préfères facile ou difficile ?",hp:"טוּ פְּרֶפֶר פָסִיל אוּ דִיפִיסִיל?",he:"קל או קשה?",a:[["facile","קל","🐢"],["moyen","בינוני","🙂"],["difficile","קשה","🔥"]]},
  {q:"Tu aimes sauter ?",hp:"טוּ אֶם סוֹטֶה?",he:"את אוהבת לקפוץ?",a:[["Oui, beaucoup !","כן, מאוד!","🦘"],["Un peu","קצת","🤏"],["Non","לא","🙅‍♀️"]]},
  {q:"Tu aimes les dragons ?",hp:"טוּ אֶם לֶה דְרָאגוֹן?",he:"את אוהבת דרקונים?",a:[["Oui !","כן!","🐉"],["Un peu","קצת","🤏"],["Non, j'ai peur !","לא, אני מפחדת!","😱"]]},
@@ -1142,15 +1150,15 @@ function answerLearn(a){
 }
 const REPLY=[["Moi aussi !","גם אני!"],["Super !","סופר!"],["C'est génial !","זה מעולה!"],["Ah, d'accord !","אה, בסדר!"],["Moi aussi, j'adore !","גם אני מתה על זה!"]];
 function startEvent(){
-  G.evN=(G.evN||0)+1;const cyc=['me','pic','num','me','col','pic','me','num','col'];const kd=cyc[G.evN%cyc.length];if(kd!=='me'){G.objs=G.objs.filter(o=>!(o.t==='ob'&&o.z>4));return startLearn(kd)}
-  const me=S.me||{},fresh=ME.filter(x=>!(x.q in me)&&!G.recent.includes(x.q)),pool=fresh.length?fresh:ME;
+  G.evN=(G.evN||0)+1;const cyc=['me','pic','num','me','col','pic','me','num','col'];const kd=(PQ.gender in (S.me||{}))?cyc[G.evN%cyc.length]:'me';if(kd!=='me'){G.objs=G.objs.filter(o=>!(o.t==='ob'&&o.z>4));return startLearn(kd)}
+  const me=S.me||{},fresh=ME.filter(x=>!(x.q in me)&&!G.recent.includes(x.q)),pool=!(PQ.gender in me)?ME.filter(x=>x.q===PQ.gender):fresh.length?fresh:ME;
   let q,g=0;do{q=pool[Math.floor(Math.random()*pool.length)]}while(G.recent.includes(q.q)&&g++<40);
   G.objs=G.objs.filter(o=>!(o.t==='ob'&&o.z>4));
   G.recent=[q.q,...G.recent].slice(0,8);
   G.ev={kind:'me',q};
   [...q.a].sort(()=>Math.random()-.5).forEach((a,i)=>G.objs.push({t:'ans',lane:i-1,z:ZF,a}));
   setQ(`<button class="gsay" data-say="${esc(q.q)}" aria-label="להשמיע">🔊</button><span style="display:flex;flex-direction:column;align-items:center;line-height:1.25"><b class="fr">${esc(q.q)}</b><small>${q.hp} · ${q.he}</small></span><span>רוצי לתשובה שלך!</span><span class="gans">${G.objs.filter(o=>o.t==='ans').sort((x,y)=>x.lane-y.lane).map(o=>`<i style="border-color:${['#e63946','#1f4fd1','#2a9d58'][o.lane+1]}">${['⬅️','⬆️','➡️'][o.lane+1]} ${o.a[2]} <b class="fr">${esc(o.a[0])}</b> ${esc(o.a[1])}</i>`).join('')}</span>`);
-  say(q.q,'kid');
+  say(gx(q.q),'kid');
 }
 function answerMe(a){
   const e=G.ev;if(!e)return;const r=REPLY[Math.floor(Math.random()*REPLY.length)];
@@ -1256,7 +1264,7 @@ function gOver(){
   o.innerHTML=`<div class="gcard"><h3>${rec?'🏆 שיא חדש!':'💪 נגמרו הלבבות!'}</h3>
   <p>📏 רצת <b>${Math.floor(G.dist)}</b> מטר · ${WL[G.zk].itemEm} אספת <b>${G.items}</b> · ⭐ נכון <b>${G.ok}</b></p><p style="font-size:20px">ניקוד: <b>${score}</b> · 🏆 השיא: <b>${S.run}</b></p>
   ${met.length?`<div class="gmet"><b>המילים מהריצה (לוחצים כדי לשמוע):</b><div>${met.map(i=>`<button data-say="${esc(i.fr)}">${i.em} <b class="fr">${esc(i.fr)}</b> ${esc(i.he)}</button>`).join('')}</div></div>`:''}
-  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="big" data-gstart="1">🔁 עוד פעם</button><button class="big" style="background:#1f4fd1;box-shadow:0 5px 0 #13308a" data-home="1">🏠 הביתה</button></div></div>`;
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="big" data-gstart="1">🔁 עוד פעם</button><button class="big" style="background:#1f4fd1;box-shadow:0 5px 0 #13308a" data-home="1">🏠 הביתה</button></div></div>`;o.innerHTML=gx(o.innerHTML);
   gHud();
 }
 
@@ -1381,7 +1389,7 @@ function gLoop(now){
   const dt=Math.min(.05,(now-G.last)/1000);G.last=now;
   if(G.started&&!G.over&&!G.paused){
     if(G.count>0){G.count-=dt;const n=Math.ceil(G.count);if(n!==G.countN){G.countN=n;
-      if(n>0){sfx('letter');say(['','Un','Deux','Trois'][n],'kid')}else{sfx('world');say('Partez !','kid');setTimeout(()=>{if(G)bigTitle(WL[G.zk].em+' '+WL[G.zk].fr,WL[G.zk].he)},900)}}
+      if(n>0){sfx('letter');say(['','Un','Deux','Trois'][n],'kid')}else{sfx('world');{const pf=PREF();say(pf.royal?`Partez, ${pf.royal==='princesse'&&pf.boy?'prince':pf.royal} !`:'Partez !','kid')}setTimeout(()=>{if(G)bigTitle(WL[G.zk].em+' '+WL[G.zk].fr,WL[G.zk].he)},900)}}
       if(G.count<=0)G.goT=.9}
     else{gUpdate(dt);if(G.goT>0)G.goT-=dt}
   }
