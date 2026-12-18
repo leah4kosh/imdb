@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קרב מבטאים</title>
+<meta name="claude:search" content="משחק מסיבה לשני שחקנים או יותר: כל שחקן מקריא משפט באנגלית, האתר מקשיב ומחליט למי מבטא אמריקאי יותר טוב, ומי נפסל בסיבוב. עם הנקודות קונים משפטים מצחיקים שצוחקים על השחקן השני. עיצוב של במה עם מיקרופון בצבעי כחול, אדום ולבן. American accent battle, pronunciation game, karaoke-style speaking contest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1d2f7a,#0d1640);--card:light-dark(#ffffff,#18224f);--ink:light-dark(#0f1430,#f3f5ff);--soft:light-dark(#5a628a,#aab2e0);--red:#e63946;--blue:#2747c9;--gold:#ffc83d;--line:light-dark(#e3e6f3,#2b3670)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--red);color:#fff}
+.sec{background:light-dark(#eef0fa,#26306a);color:var(--ink)}
+.gold{background:var(--gold);color:#2a1d00}
+header{color:#fff;padding:20px max(4vw,16px) 0;max-width:1100px;margin:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:0;opacity:.85;flex-basis:100%}
+.stage{position:relative;max-width:1100px;margin:auto;padding:0 max(4vw,16px)}
+.stage svg.art{display:block;width:100%;height:auto;max-height:230px}
+main{max-width:1100px;margin:auto;padding:0 max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 10px 30px rgba(0,0,20,.25)}
+h2{margin:0 0 12px;font-size:24px;line-height:1.1;font-weight:800}
+h3{margin:18px 0 8px;font-size:18px}
+.muted{color:var(--soft);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+input,select{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#0f1840);color:var(--ink);padding:8px 12px}
+.x{background:transparent;color:var(--soft);padding:0;font-size:22px}
+.sentence{direction:ltr;text-align:left;font-size:clamp(22px,3.4vw,30px);font-weight:800;line-height:1.25;margin:6px 0 14px;padding:16px 18px;border-radius:16px;background:light-dark(#f2f4ff,#0f1840);border-inline-start:0}
+.turn{font-size:20px;font-weight:800;margin:4px 0 12px}
+.turn b{color:var(--red)}
+.mic{width:120px;height:120px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin:8px auto;box-shadow:0 0 0 8px rgba(230,57,70,.18)}
+.mic svg{width:48px;height:48px}
+.mic.on{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(230,57,70,.05)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.heard{direction:ltr;text-align:left;min-height:28px;color:var(--soft);font-style:italic;margin:6px 0}
+.res{display:grid;gap:10px;margin:10px 0 16px}
+.ri{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) 54px;gap:10px;align-items:center}
+.bar{height:20px;border-radius:10px;background:light-dark(#eef0fa,#26306a);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:10px}
+.ri.win .bar i{background:var(--gold)}
+.ri.out .bar i{background:var(--red)}
+.tag{font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px;margin-inline-start:6px}
+.tag.w{background:var(--gold);color:#2a1d00}.tag.o{background:var(--red);color:#fff}
+.score{text-align:left;font-weight:800;font-size:18px}
+ul.pl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.pl li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:light-dark(#f4f5fb,#0f1840)}
+.coins{font-weight:800;color:light-dark(#a06d00,var(--gold));white-space:nowrap}
+.shop{display:grid;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-radius:14px;border:2px solid var(--line)}
+.item b{display:block}
+.overlay{position:fixed;inset:0;background:rgba(5,8,30,.8);display:grid;place-items:center;padding:16px;z-index:9}
+.overlay[hidden]{display:none}
+.roast{background:var(--gold);color:#2a1d00;border-radius:26px;padding:clamp(22px,5vw,40px);max-width:560px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.roast .to{font-size:16px;font-weight:700;opacity:.8}
+.roast .txt{font-size:clamp(24px,4.4vw,34px);font-weight:900;line-height:1.2;margin:12px 0 22px}
+.warn{background:light-dark(#fff3d6,#3a2c05);color:light-dark(#6b4a00,#ffd977);border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.warn[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>קרב מבטאים</h1>
+  <p>מי נשמע הכי אמריקאי? כל אחד מקריא את אותו משפט, האתר מקשיב ומחליט.</p>
+</header>
+<div class="stage" aria-hidden="true">
+<svg class="art" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax meet">
+  <defs>
+    <linearGradient id="spot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e63946"/><stop offset="1" stop-color="#a51f2c"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3c7"/><stop offset=".5" stop-color="#f2f4ff"/><stop offset="1" stop-color="#6f78a3"/></linearGradient>
+  </defs>
+  <g fill="#fff" opacity=".5"><circle cx="80" cy="30" r="3"/><circle cx="190" cy="70" r="2"/><circle cx="880" cy="40" r="3"/><circle cx="760" cy="20" r="2"/><circle cx="940" cy="110" r="2"/><circle cx="40" cy="120" r="2"/></g>
+  <path d="M330 0 L250 230 L450 230 Z" fill="url(#spot)"/>
+  <path d="M670 0 L550 230 L750 230 Z" fill="url(#spot)"/>
+  <ellipse cx="500" cy="232" rx="470" ry="46" fill="url(#floor)"/>
+  <ellipse cx="500" cy="218" rx="420" ry="20" fill="#fff" opacity=".12"/>
+  <!-- player 1 -->
+  <g transform="translate(350 120)">
+    <ellipse cx="0" cy="100" rx="50" ry="9" fill="#000" opacity=".25"/>
+    <path d="M-38 100 C-38 50 38 50 38 100 Z" fill="#2747c9"/>
+    <path d="M0 52 C25 55 38 75 38 100 L8 100 Z" fill="#1a33a0"/>
+    <circle cx="0" cy="28" r="28" fill="#f6c9a3"/>
+    <path d="M0 0 A28 28 0 0 1 28 28 A28 28 0 0 0 0 56 Z" fill="#e3ad83"/>
+    <path d="M-30 20 C-28 -8 28 -8 30 20 C18 8 -16 6 -30 20Z" fill="#3a2418"/>
+    <circle cx="-9" cy="28" r="3" fill="#0f1430"/><circle cx="9" cy="28" r="3" fill="#0f1430"/>
+    <ellipse cx="0" cy="42" rx="8" ry="6" fill="#0f1430"/>
+  </g>
+  <!-- player 2 -->
+  <g transform="translate(650 120)">
+    <ellipse cx="0" cy="100" rx="50" ry="9" fill="#000" opacity=".25"/>
+    <path d="M-38 100 C-38 50 38 50 38 100 Z" fill="#ffc83d"/>
+    <path d="M0 52 C25 55 38 75 38 100 L8 100 Z" fill="#e0a71d"/>
+    <circle cx="0" cy="28" r="28" fill="#c98e62"/>
+    <path d="M0 0 A28 28 0 0 1 28 28 A28 28 0 0 0 0 56 Z" fill="#b07648"/>
+    <path d="M-30 24 C-34 -10 34 -10 30 24 L24 10 C10 2 -10 2 -24 10Z" fill="#14100c"/>
+    <circle cx="-9" cy="28" r="3" fill="#0f1430"/><circle cx="9" cy="28" r="3" fill="#0f1430"/>
+    <path d="M-8 40 Q0 46 8 40" stroke="#0f1430" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- mic -->
+  <g transform="translate(500 70)">
+    <ellipse cx="0" cy="152" rx="34" ry="7" fill="#000" opacity=".3"/>
+    <rect x="-3" y="40" width="6" height="110" fill="url(#metal)"/>
+    <ellipse cx="0" cy="150" rx="26" ry="6" fill="#6f78a3"/>
+    <rect x="-12" y="22" width="24" height="26" rx="6" fill="#2b3157"/>
+    <circle cx="0" cy="12" r="20" fill="url(#metal)"/>
+    <path d="M-14 4 h28 M-17 12 h34 M-14 20 h28" stroke="#6f78a3" stroke-width="2"/>
+  </g>
+  <text x="500" y="44" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="30" fill="#fff" opacity=".9">VS</text>
+</svg>
+</div>
+
+<main>
+  <section class="card" id="game"></section>
+  <aside class="card" id="side"></aside>
+</main>
+
+<div class="overlay" id="ov" hidden>
+  <div class="roast" role="dialog" aria-modal="true" aria-labelledby="rtxt">
+    <div class="to" id="rto"></div>
+    <div class="txt" id="rtxt"></div>
+    <button class="pri" id="rclose">סגור</button>
+  </div>
+</div>
+
+<script>
+{
+const LANGS=['עברית','ערבית','רוסית','צרפתית','ספרדית','אמהרית','אחר'];
+const SENTENCES=[
+ "Can I get a glass of water, please?",
+ "I'm gonna grab a coffee real quick.",
+ "Better butter makes the batter better.",
+ "Are you ready for the party tonight?",
+ "That's totally awesome, dude.",
+ "Let's go to the mall after school.",
+ "My car is parked right around the corner.",
+ "What are you doing this weekend?",
+ "I literally can't believe it.",
+ "Turn right at the third traffic light.",
+ "Thirty three thirsty birds.",
+ "We're gonna need a bigger boat.",
+ "Hey, how's it going?",
+ "I'd rather order a burger and fries.",
+ "The world is a very weird place."
+];
+const SHOP=[
+ {cost:10,name:'עקיצה קטנה',lines:[
+  'המבטא שלך כל כך ישראלי, שגוגל טרנסלייט ביקש הפסקה.',
+  '{n}, אמרת "water" ונשמע כמו "ווטר" מהמכולת בשכונה.',
+  'אפילו הסירי לא הבין אותך, והוא מבין הכול.',
+  '{n}, המורה לאנגלית שלך עדיין בטיפול.',
+  'זה היה אמריקאי בערך כמו פלאפל בניו יורק.']},
+ {cost:20,name:'צריבה רצינית',lines:[
+  '{n}, כשאתה מדבר אנגלית, פסל החירות מכסה את האוזניים.',
+  'אם המבטא שלך היה סרט הוליוודי, הוא היה יוצא ישר ל־DVD.',
+  '{n}, ה־R שלך מתגלגל יותר מכדור באולינג.',
+  'אמריקה שמעה אותך וביקשה לסגור את הגבולות.',
+  '{n}, אפילו הקולה בכוס שלך התחילה להתבייש.']},
+ {cost:40,name:'השפלה אגדית',lines:[
+  '{n}, הקונסוליה האמריקאית שמעה את ההקלטה הזאת וביטלה לך את הוויזה מראש.',
+  'נשיא ארצות הברית הוציא הודעה רשמית: "{n}, בבקשה תפסיק".',
+  '{n}, הנשר האמריקאי שמע אותך ועף לגור בקנדה.',
+  'הוליווד קוראת לך: הם צריכים מישהו לתפקיד "התייר שהלך לאיבוד".']}
+];
+const MIC='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0z"/><rect x="11" y="18" width="2" height="4"/></svg>';
+
+let S={phase:'setup',lang:'עברית',players:[{name:'שחקן 1',coins:0},{name:'שחקן 2',coins:0}],round:0,sent:'',order:[],idx:0,results:[],used:[]};
+let dict=null,tts=null,rec=null,listening=false,heard='',partial='',conf=null,buyer=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function save(){}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({...S,phase:S.phase==='listen'?'turn':S.phase}));
+
+/* scoring: how many of the sentence's words were understood, in order */
+const words=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+function lcs(a,b){const d=Array(b.length+1).fill(0);for(const x of a){let p=0;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=x===b[j-1]?p+1:Math.max(d[j],d[j-1]);p=t}}return d[b.length]}
+function scoreOf(said,target){const a=words(said),b=words(target);if(!a.length)return 0;const m=lcs(a,b);const extra=Math.max(0,a.length-b.length);let s=(m/b.length)*100-extra*5;if(conf!=null)s=s*.75+conf*25;return Math.max(0,Math.min(100,Math.round(s)))}
+
+function newRound(){
+  const pool=SENTENCES.filter(s=>!S.used.includes(s));const list=pool.length?pool:SENTENCES;
+  S.sent=list[Math.floor(Math.random()*list.length)];S.used.push(S.sent);if(S.used.length>=SENTENCES.length)S.used=[S.sent];
+  S.round++;S.order=S.players.map((_,i)=>i);S.idx=0;S.results=[];S.phase='turn';render();
+}
+
+function render(){renderGame();renderSide()}
+
+function renderGame(){
+  const g=$('game');
+  if(S.phase==='setup'){
+    g.innerHTML=`<h2>מי משחק?</h2><label class="muted" for="lang">איזו שפה כולם מדברים?</label><select id="lang" style="margin:4px 0 16px">${LANGS.map(l=>`<option${l===S.lang?' selected':''}>${l}</option>`).join('')}</select>
+    <p class="muted">כתבו את השמות. אפשר 2 שחקנים או יותר.</p>
+    ${S.players.map((p,i)=>`<div class="prow"><input id="pn${i}" value="${esc(p.name)}" aria-label="שם שחקן ${i+1}" maxlength="20"><button class="x" data-rm="${i}" aria-label="הסר" ${S.players.length<3?'disabled':''}>×</button></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="sec" id="add" ${S.players.length>=8?'disabled':''}>+ הוסף שחקן</button><button class="pri" id="go">יאללה, מתחילים</button></div>`;
+    $('lang').onchange=e=>{S.lang=e.target.value;renderSide()};
+    S.players.forEach((p,i)=>{$('pn'+i).oninput=e=>{p.name=e.target.value;renderSide()}});
+    g.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.players.splice(+b.dataset.rm,1);render()});
+    $('add').onclick=()=>{S.players.push({name:'שחקן '+(S.players.length+1),coins:0});render()};
+    $('go').onclick=()=>{S.players.forEach((p,i)=>{p.name=p.name.trim()||('שחקן '+(i+1))});newRound()};
+    return;
+  }
+  if(S.phase==='turn'||S.phase==='listen'){
+    const p=S.players[S.order[S.idx]];
+    g.innerHTML=`<div class="muted">סיבוב ${S.round} · שחקן ${S.idx+1} מתוך ${S.order.length}</div>
+    <div class="turn">התור של <b>${esc(p.name)}</b></div>
+    <div class="warn" id="nomic" ${micOK()?'hidden':''}>המיקרופון לא זמין כאן. פתחו את הדף בכרום במחשב, או באפליקציית Claude למחשב.</div>
+    <div class="muted">תקריא בקול, במבטא הכי אמריקאי שלך:</div>
+    <div class="sentence" lang="en">${esc(S.sent)}</div>
+    <div class="row"><button class="sec" id="hear">🔊 איך זה נשמע באמריקאית</button></div>
+    <button class="mic${S.phase==='listen'?' on':''}" id="mic" aria-label="${S.phase==='listen'?'עצור':'התחל להקליט'}" ${micOK()?'':'disabled'}>${MIC}</button>
+    <p class="muted" style="text-align:center;margin:0" id="mhint">${S.phase==='listen'?'מקשיב… לחצו שוב כשסיימתם':'לחצו על המיקרופון ודברו'}</p>
+    <div class="heard" id="heard" lang="en">${esc((heard+' '+partial).trim())}</div>`;
+    $('mic').onclick=toggleMic;$('hear').onclick=sayEnglish;
+    $('hear').textContent='איך זה נשמע באמריקאית';
+    return;
+  }
+  if(S.phase==='results'){
+    const r=[...S.results].sort((a,b)=>b.score-a.score);
+    g.innerHTML=`<h2>תוצאות סיבוב ${S.round}</h2>
+    <div class="sentence" lang="en" style="font-size:20px">${esc(S.sent)}</div>
+    <div class="res">${r.map(x=>{const p=S.players[x.i];const cls=x.win?'win':x.out?'out':'';return `<div class="ri ${cls}"><div><b>${esc(p.name)}</b>${x.win?'<span class="tag w">הכי אמריקאי</span>':''}${x.out?'<span class="tag o">נפסל</span>':''}</div><div class="bar"><i style="width:${x.score}%"></i></div><div class="score">${x.score}</div></div><div class="muted" lang="en" dir="ltr" style="margin-top:-6px">"${esc(x.said||'…')}" · +${x.gain} נקודות</div>`}).join('')}</div>
+    <div class="row"><button class="pri" id="next">סיבוב הבא</button><button class="sec" id="reset">משחק חדש</button></div>`;
+    $('next').onclick=newRound;
+    $('reset').onclick=()=>{S.players.forEach(p=>p.coins=0);S.round=0;S.phase='setup';render()};
+  }
+}
+
+function renderSide(){
+  const sd=$('side');
+  const sorted=S.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.coins-a.p.coins);
+  let h=`<h2>נקודות</h2><p class="muted" style="margin-top:-6px">כולם מדברים ${esc(S.lang)}</p><ul class="pl">${sorted.map(({p})=>`<li><span><b>${esc(p.name)}</b></span><span class="coins">${p.coins} ★</span></li>`).join('')}</ul>`;
+  if(S.phase!=='setup'){
+    if(buyer>=S.players.length)buyer=0;
+    const b=S.players[buyer];
+    h+=`<h3>חנות עקיצות</h3><p class="muted" style="margin-top:0">קונים משפט שצוחק על שחקן אחר. הוא יוצג וייאמר בקול.</p>
+    <label class="muted" for="buyer">מי קונה?</label><select id="buyer">${S.players.map((p,i)=>`<option value="${i}"${i===buyer?' selected':''}>${esc(p.name)} (${p.coins} ★)</option>`).join('')}</select>
+    <label class="muted" for="target" style="display:block;margin-top:8px">על מי צוחקים?</label><select id="target">${S.players.map((p,i)=>i===buyer?'':`<option value="${i}">${esc(p.name)}</option>`).join('')}</select>
+    <div class="shop" style="margin-top:12px">${SHOP.map((it,k)=>`<div class="item"><span><b>${it.name}</b><span class="muted">${it.cost} ★</span></span><button class="gold" data-buy="${k}" ${b.coins<it.cost?'disabled':''}>קנה</button></div>`).join('')}</div>`;
+  }
+  sd.innerHTML=h;
+  if(S.phase!=='setup'){
+    $('buyer').onchange=e=>{buyer=+e.target.value;renderSide()};
+    sd.querySelectorAll('[data-buy]').forEach(bt=>bt.onclick=()=>buy(+bt.dataset.buy));
+  }
+}
+
+function buy(k){
+  const it=SHOP[k],b=S.players[buyer],t=S.players[+$('target').value];
+  if(!t||b.coins<it.cost)return;
+  b.coins-=it.cost;
+  const line=it.lines[Math.floor(Math.random()*it.lines.length)].replaceAll('{n}',t.name);
+  $('rto').textContent=`${b.name} קנה עקיצה על ${t.name}:`;
+  $('rtxt').textContent=line;
+  $('ov').hidden=false;$('rclose').focus();
+  speak(line,'he');
+  renderSide();
+}
+$('rclose').onclick=()=>{$('ov').hidden=true;stopSpeak()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden){$('ov').hidden=true;stopSpeak()}});
+
+/* speech out */
+function speak(text,lang){
+  if(tts){tts.speak(text,{language:lang==='en'?'en-US':'he'}).catch(()=>{});return}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'he-IL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function stopSpeak(){try{tts?tts.stop():speechSynthesis.cancel()}catch(e){}}
+function sayEnglish(){speak(S.sent,'en')}
+
+/* speech in */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function micOK(){return !!(dict||SR)}
+
+function toggleMic(){
+  if(listening){stopMic();return}
+  heard='';partial='';conf=null;
+  if(dict){
+    dict.start({language:'en-US'}).catch(err=>{
+      if(err?.code==='unavailable'){dict.start().catch(()=>failMic())}else failMic(err?.code);
+    });
+    setListening(true);return;
+  }
+  if(SR){
+    try{
+      rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;
+      const cs=[];
+      rec.onresult=e=>{let f='',p='';for(const r of e.results){if(r.isFinal){f+=r[0].transcript+' ';cs.push(r[0].confidence)}else p+=r[0].transcript}heard=f.trim();partial=p;conf=cs.length?cs.reduce((a,b)=>a+b,0)/cs.length:null;showHeard()};
+      rec.onend=()=>{if(listening)finishTurn()};
+      rec.onerror=e=>{if(e.error==='not-allowed')failMic('not_granted')};
+      rec.start();setListening(true);
+    }catch(e){failMic()}
+  }
+}
+function setListening(v){listening=v;S.phase=v?'listen':'turn';renderGame()}
+function showHeard(){const h=$('heard');if(h)h.textContent=(heard+' '+partial).trim()}
+async function stopMic(){
+  const m=$('mhint');if(m)m.textContent='בודק…';
+  if(dict){try{await dict.stop()}catch(e){}finishTurn();return}
+  if(rec){try{rec.stop()}catch(e){finishTurn()}}
+}
+function failMic(code){
+  listening=false;S.phase='turn';renderGame();
+  const w=$('nomic');if(w){w.hidden=false;w.textContent=code==='not_granted'?'לא נתתם רשות למיקרופון. אפשר לאשר אותו בהגדרות ולנסות שוב.':'לא הצלחנו להקשיב הפעם. נסו שוב.'}
+}
+function finishTurn(){
+  if(!listening)return;
+  listening=false;
+  const said=(heard+' '+partial).trim();
+  S.results.push({i:S.order[S.idx],said,score:scoreOf(said,S.sent)});
+  heard='';partial='';
+  S.idx++;
+  if(S.idx>=S.order.length)endRound();else{S.phase='turn';render()}
+}
+function endRound(){
+  const r=S.results,max=Math.max(...r.map(x=>x.score)),min=Math.min(...r.map(x=>x.score));
+  r.forEach(x=>{x.win=x.score===max;x.out=x.score===min&&max!==min;x.gain=x.out?0:Math.round(x.score/10)+(x.win?10:0);S.players[x.i].coins+=x.gain});
+  S.phase='results';render();
+}
+
+function start(d){
+  if(d&&d.players){S={...S,...d};if(S.phase==='listen')S.phase='turn'}
+  render();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+window.claude?.use?.('dictation').then(d=>{
+  if(!d)return;dict=d;
+  d.onPartial(({text})=>{partial=text;showHeard()});
+  d.onFinal(({text})=>{heard=(heard+text).trim();partial='';showHeard()});
+  d.onState(({state,reason})=>{if(state==='idle'&&listening){if(['not_granted','unavailable','upstream_error','rate_limited','dismissed'].includes(reason)&&!heard)failMic(reason);else finishTurn()}});
+  if(S.phase==='turn')renderGame();
+}).catch(()=>{});
+window.claude?.use?.('tts').then(t=>{if(t)tts=t}).catch(()=>{});
+}
+</script>
+</body>
+</html>
