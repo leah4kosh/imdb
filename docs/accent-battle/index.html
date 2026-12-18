@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קרב מבטאים</title>
+<meta name="description" content="מקריאים משפט באנגלית, והאתר נותן ציון למבטא האמריקאי שלך.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1d2f7a,#0d1640);--card:light-dark(#fff,#18224f);--ink:light-dark(#0f1430,#f3f5ff);--soft:light-dark(#5a628a,#aab2e0);--red:#e63946;--blue:#2747c9;--gold:#ffc83d;--green:#1f9d55;--line:light-dark(#e3e6f3,#2b3670);--tint:light-dark(#f2f4ff,#0f1840)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;font-size:16px;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:600}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.sec{background:light-dark(#eef0fa,#26306a);color:var(--ink)}
+.pri{background:var(--red);color:#fff}
+header{color:#fff;padding:22px 16px 8px;max-width:640px;margin:auto}
+h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:6px 0 0;opacity:.85}
+main{max-width:640px;margin:auto;padding:8px 16px 40px}
+.card{background:var(--card);border-radius:24px;padding:clamp(18px,5vw,28px);box-shadow:0 10px 30px rgba(0,0,20,.25)}
+.muted{color:var(--soft);font-size:15px}
+.sentence{direction:ltr;text-align:left;font-size:clamp(22px,6vw,30px);font-weight:800;line-height:1.25;margin:6px 0 12px;padding:16px 18px;border-radius:16px;background:var(--tint)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mic{width:124px;height:124px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin:14px auto 6px;box-shadow:0 0 0 8px rgba(230,57,70,.18)}
+.mic svg{width:50px;height:50px}
+.mic.on{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(230,57,70,.05)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+#hint{text-align:center;margin:0}
+.heard{direction:ltr;text-align:left;min-height:30px;font-size:18px;margin:12px 0 0}
+.heard .ok{color:var(--green);font-weight:700}
+.heard .miss{color:var(--red);text-decoration:line-through;opacity:.8}
+.result{margin-top:18px;padding-top:18px;border-top:2px solid var(--line);text-align:center}
+.result[hidden],.warn[hidden]{display:none}
+.big{font-size:64px;font-weight:900;line-height:1}
+.verdict{font-size:20px;font-weight:800;margin:6px 0 14px}
+.bar{height:18px;border-radius:9px;background:var(--tint);overflow:hidden;margin:10px 0 16px}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--gold);transition:width .6s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.how{margin-top:16px}
+.how summary{font-size:20px;font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.how ol{padding-inline-start:22px;margin:8px 0}
+.how li{margin-bottom:6px}
+.warn{background:light-dark(#fff3d6,#3a2c05);color:light-dark(#6b4a00,#ffd977);border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>קרב מבטאים</h1>
+  <p>תקריא את המשפט, והאתר יגיד לך כמה אמריקאי אתה נשמע.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="warn" id="warn" hidden></div>
+    <div class="muted">תקריא בקול, במבטא הכי אמריקאי שלך:</div>
+    <div class="sentence" id="sent" lang="en"></div>
+    <div class="row">
+      <button class="sec" id="hear">איך זה נשמע באמריקאית</button>
+      <button class="sec" id="skip">משפט אחר</button>
+    </div>
+    <button class="mic" id="mic" aria-label="התחל להקליט">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0z"/><rect x="11" y="18" width="2" height="4"/></svg>
+    </button>
+    <p class="muted" id="hint">לחצו על המיקרופון ודברו</p>
+    <div class="heard" id="heard" lang="en"></div>
+    <div class="result" id="result" hidden>
+      <div class="big" id="score">0</div>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="verdict" id="verdict"></div>
+      <button class="pri" id="next">משפט הבא</button>
+    </div>
+  </section>
+  <details class="card how" open>
+    <summary>איך משחקים?</summary>
+    <ol>
+      <li>מופיע משפט באנגלית.</li>
+      <li>רוצים לשמוע איך אמריקאי אומר אותו? לוחצים על "איך זה נשמע באמריקאית".</li>
+      <li>לוחצים על המיקרופון האדום. בפעם הראשונה הדפדפן ישאל אם מותר להשתמש במיקרופון. לוחצים "אפשר".</li>
+      <li>מקריאים את המשפט בקול, במבטא הכי אמריקאי שאפשר.</li>
+      <li>לוחצים שוב על המיקרופון כשמסיימים.</li>
+      <li>מקבלים ציון מ־0 עד 100. מילה ירוקה = הטלפון הבין אותה. מילה אדומה = הוא לא הבין.</li>
+      <li>לוחצים "משפט הבא" וממשיכים.</li>
+    </ol>
+    <p class="muted">עובד בכרום (מחשב ואנדרואיד), באדג׳ ובספארי באייפון. צריך אינטרנט.</p>
+  </details>
+</main>
+
+<script>
+{
+const SENTENCES=[
+ "Can I get a glass of water, please?",
+ "I'm gonna grab a coffee real quick.",
+ "Better butter makes the batter better.",
+ "Are you ready for the party tonight?",
+ "That's totally awesome, dude.",
+ "Let's go to the mall after school.",
+ "My car is parked right around the corner.",
+ "What are you doing this weekend?",
+ "I literally can't believe it.",
+ "Turn right at the third traffic light.",
+ "Thirty three thirsty birds.",
+ "We're gonna need a bigger boat.",
+ "Hey, how's it going?",
+ "I'd rather order a burger and fries.",
+ "The world is a very weird place."
+];
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let sent='',rec=null,on=false,finalText='',interim='',confs=[];
+
+function pick(){
+  let s;do{s=SENTENCES[Math.floor(Math.random()*SENTENCES.length)]}while(s===sent&&SENTENCES.length>1);
+  sent=s;$('sent').textContent=s;$('heard').textContent='';$('result').hidden=true;$('hint').textContent='לחצו על המיקרופון ודברו';
+}
+
+/* scoring */
+const words=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+function match(said,target){
+  // longest common subsequence of words, and which target words were matched
+  const a=words(said),b=words(target),n=a.length,m=b.length;
+  const d=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
+  const hit=Array(m).fill(false);let i=n,j=m;
+  while(i&&j){if(a[i-1]===b[j-1]){hit[j-1]=true;i--;j--}else if(d[i-1][j]>=d[i][j-1])i--;else j--}
+  return {a,b,hit,common:d[n][m]};
+}
+function score(said){
+  const {a,b,common}=match(said,sent);
+  if(!a.length)return 0;
+  let s=common/b.length*100-Math.max(0,a.length-b.length)*5;
+  const c=confs.filter(x=>x>0);
+  if(c.length)s=s*.75+(c.reduce((x,y)=>x+y,0)/c.length)*25;
+  return Math.max(0,Math.min(100,Math.round(s)));
+}
+function verdict(s){
+  if(s>=90)return 'וואו! נשמעת כמו מישהו מניו יורק 🗽';
+  if(s>=75)return 'ממש אמריקאי! עוד קצת ואת/ה בהוליווד';
+  if(s>=55)return 'לא רע! אבל עדיין שומעים מאיפה את/ה';
+  if(s>=30)return 'אממ... האמריקאים קצת התבלבלו';
+  return 'אפילו הטלפון לא הבין 😅 נסו שוב';
+}
+
+function showHeard(){$('heard').textContent=(finalText+' '+interim).trim()}
+function showResult(){
+  const said=(finalText+' '+interim).trim();
+  const s=score(said);
+  const {b,hit}=match(said,sent);
+  const h=$('heard');h.textContent='';
+  if(said){
+    const orig=sent.split(/\s+/);
+    orig.forEach((w,k)=>{const sp=document.createElement('span');sp.textContent=w;sp.className=hit[k]?'ok':'miss';h.append(sp,' ')});
+    const p=document.createElement('div');p.className='muted';p.style.marginTop='6px';p.textContent='הטלפון שמע: "'+said+'"';h.append(p);
+  }
+  $('score').textContent=s;$('verdict').textContent=verdict(s);
+  $('fill').style.width='0';$('result').hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('fill').style.width=s+'%'}));
+  $('hint').textContent='רוצים לנסות שוב? לחצו על המיקרופון';
+}
+
+function setOn(v){on=v;$('mic').classList.toggle('on',v);$('mic').setAttribute('aria-label',v?'עצור':'התחל להקליט');$('hint').textContent=v?'מקשיב... לחצו שוב כשסיימתם':'בודק...'}
+function warn(t){$('warn').textContent=t;$('warn').hidden=false}
+
+function startRec(){
+  finalText='';interim='';confs=[];$('heard').textContent='';$('result').hidden=true;
+  try{speechSynthesis.cancel()}catch(e){}
+  rec=new SR();
+  rec.lang='en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{
+    let f='',p='';confs=[];
+    for(const r of e.results){if(r.isFinal){f+=r[0].transcript+' ';confs.push(r[0].confidence)}else p+=r[0].transcript}
+    finalText=f.trim();interim=p;showHeard();
+  };
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')warn('צריך לתת לאתר רשות להשתמש במיקרופון. לחצו על המנעול ליד הכתובת ואשרו את המיקרופון.');
+    else if(e.error==='no-speech')warn('לא שמענו כלום. נסו לדבר קרוב יותר לטלפון.');
+    else if(e.error==='network')warn('אין חיבור לאינטרנט. ההקשבה צריכה אינטרנט.');
+  };
+  rec.onend=()=>{if(!on)return;setOn(false);if((finalText+interim).trim())showResult();else $('hint').textContent='לחצו על המיקרופון ודברו'};
+  try{rec.start();setOn(true);$('warn').hidden=true}catch(e){warn('לא הצלחנו להתחיל להקליט. נסו שוב.')}
+}
+$('mic').onclick=()=>{
+  if(!SR)return;
+  if(on){try{rec.stop()}catch(e){}$('hint').textContent='בודק...'}else startRec();
+};
+$('hear').onclick=()=>{
+  try{const u=new SpeechSynthesisUtterance(sent);u.lang='en-US';u.rate=.95;
+    const v=speechSynthesis.getVoices().find(x=>x.lang==='en-US');if(v)u.voice=v;
+    speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+};
+$('skip').onclick=pick;$('next').onclick=pick;
+
+if(!SR){$('mic').disabled=true;warn('הדפדפן הזה לא יודע להקשיב. פתחו את האתר בכרום (אנדרואיד או מחשב), באדג׳, או בספארי באייפון.')}
+pick();
+}
+</script>
+</body>
+</html>
