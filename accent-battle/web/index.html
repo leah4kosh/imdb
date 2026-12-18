@@ -110,17 +110,25 @@ const SENTENCES=[
 ];
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let sent='',rec=null,on=false,finalText='',interim='',confs=[];
+const MAX_MS=20000;            // stop listening by itself after 20 seconds
+const TAIL_MS=900;             // keep listening a little after "stop" so the last word isn't cut
+let sent='',rec=null,phase='idle',done=[],cur=[],interim='',doneC=[],curC=[],timers=[],t0=0;
 
 function pick(){
   let s;do{s=SENTENCES[Math.floor(Math.random()*SENTENCES.length)]}while(s===sent&&SENTENCES.length>1);
   sent=s;$('sent').textContent=s;$('heard').textContent='';$('result').hidden=true;$('hint').textContent='לחצו על המיקרופון ודברו';
 }
 
-/* scoring */
-const words=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+/* words: forgive short forms and numbers, so "gonna" = "going to" and "33" = "thirty three" */
+const SAME={im:'i am',cant:'can not',cannot:'can not',dont:'do not',doesnt:'does not',isnt:'is not',thats:'that is',lets:'let us',hows:'how is',whats:'what is',its:'it is',id:'i would',ill:'i will',youre:'you are',theyre:'they are',gonna:'going to',wanna:'want to',gotta:'got to',ok:'okay',alright:'all right'};
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const num=n=>n<20?ONES[n]:n<100?TENS[Math.floor(n/10)]+(n%10?' '+ONES[n%10]:''):String(n);
+const words=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean)
+  .map(w=>/^\d+$/.test(w)?num(+w):SAME[w]||w).join(' ').split(' ');
+
 function match(said,target){
-  // longest common subsequence of words, and which target words were matched
+  // longest common run of words in order, and which words of the sentence were heard
   const a=words(said),b=words(target),n=a.length,m=b.length;
   const d=Array.from({length:n+1},()=>Array(m+1).fill(0));
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
@@ -130,10 +138,10 @@ function match(said,target){
 }
 function score(said){
   const {a,b,common}=match(said,sent);
-  if(!a.length)return 0;
-  let s=common/b.length*100-Math.max(0,a.length-b.length)*5;
-  const c=confs.filter(x=>x>0);
-  if(c.length)s=s*.75+(c.reduce((x,y)=>x+y,0)/c.length)*25;
+  if(!a.length||!said.trim())return 0;
+  let s=common/b.length*100-Math.max(0,a.length-b.length)*4;
+  const c=[...doneC,...curC].filter(x=>x>0);
+  if(c.length)s=s*.8+(c.reduce((x,y)=>x+y,0)/c.length)*20;
   return Math.max(0,Math.min(100,Math.round(s)));
 }
 function verdict(s){
@@ -144,54 +152,98 @@ function verdict(s){
   return 'אפילו הטלפון לא הבין 😅 נסו שוב';
 }
 
-function showHeard(){$('heard').textContent=(finalText+' '+interim).trim()}
+/* of the phone's guesses for a phrase, keep the one closest to the sentence */
+const hits=t=>match(t,sent).common;
+function best(alts){let b=alts[0];for(const x of alts)if(hits(x.transcript)>hits(b.transcript))b=x;return b}
+const heardText=()=>[...done,...cur,interim].join(' ').replace(/\s+/g,' ').trim();
+
+function showHeard(){$('heard').textContent=heardText()}
 function showResult(){
-  const said=(finalText+' '+interim).trim();
-  const s=score(said);
-  const {b,hit}=match(said,sent);
+  const said=heardText(),s=score(said),{hit}=match(said,sent);
   const h=$('heard');h.textContent='';
   if(said){
     const orig=sent.split(/\s+/);
-    orig.forEach((w,k)=>{const sp=document.createElement('span');sp.textContent=w;sp.className=hit[k]?'ok':'miss';h.append(sp,' ')});
+    // colour each written word by whether its (expanded) words were heard
+    let k=0;
+    orig.forEach(w=>{const n=words(w).length;const ok=hit.slice(k,k+n).every(Boolean);k+=n;
+      const sp=document.createElement('span');sp.textContent=w;sp.className=ok?'ok':'miss';h.append(sp,' ')});
     const p=document.createElement('div');p.className='muted';p.style.marginTop='6px';p.textContent='הטלפון שמע: "'+said+'"';h.append(p);
   }
   $('score').textContent=s;$('verdict').textContent=verdict(s);
   $('fill').style.width='0';$('result').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$('fill').style.width=s+'%'}));
-  $('hint').textContent='רוצים לנסות שוב? לחצו על המיקרופון';
 }
 
-function setOn(v){on=v;$('mic').classList.toggle('on',v);$('mic').setAttribute('aria-label',v?'עצור':'התחל להקליט');$('hint').textContent=v?'מקשיב... לחצו שוב כשסיימתם':'בודק...'}
+function hint(t){$('hint').textContent=t}
 function warn(t){$('warn').textContent=t;$('warn').hidden=false}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function setPhase(p){
+  phase=p;const m=$('mic');
+  m.classList.toggle('on',p==='listen'||p==='count');
+  m.setAttribute('aria-label',p==='idle'?'התחל להקליט':'סיים');
+}
 
-function startRec(){
-  finalText='';interim='';confs=[];$('heard').textContent='';$('result').hidden=true;
-  try{speechSynthesis.cancel()}catch(e){}
+function session(){
+  // one listening session; the browser may end it by itself, then we start another
+  cur=[];curC=[];interim='';
   rec=new SR();
-  rec.lang='en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  rec.lang='en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=5;
+  let ready=false;
+  const go=()=>{if(ready)return;ready=true;if(phase==='warm')countdown()};
+  rec.onaudiostart=go;rec.onstart=()=>later(go,700);
   rec.onresult=e=>{
-    let f='',p='';confs=[];
-    for(const r of e.results){if(r.isFinal){f+=r[0].transcript+' ';confs.push(r[0].confidence)}else p+=r[0].transcript}
-    finalText=f.trim();interim=p;showHeard();
+    const f=[],c=[];let p='';
+    for(const r of e.results){if(r.isFinal){const x=best([...r]);f.push(x.transcript);c.push(x.confidence)}else p+=r[0].transcript}
+    cur=f;curC=c;interim=p;showHeard();
   };
   rec.onerror=e=>{
-    if(e.error==='not-allowed'||e.error==='service-not-allowed')warn('צריך לתת לאתר רשות להשתמש במיקרופון. לחצו על המנעול ליד הכתובת ואשרו את המיקרופון.');
-    else if(e.error==='no-speech')warn('לא שמענו כלום. נסו לדבר קרוב יותר לטלפון.');
-    else if(e.error==='network')warn('אין חיבור לאינטרנט. ההקשבה צריכה אינטרנט.');
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){warn('צריך לתת לאתר רשות להשתמש במיקרופון. לחצו על המנעול ליד הכתובת ואשרו את המיקרופון.');stopAll(false)}
+    else if(e.error==='network'){warn('אין חיבור לאינטרנט. ההקשבה צריכה אינטרנט.');stopAll(false)}
   };
-  rec.onend=()=>{if(!on)return;setOn(false);if((finalText+interim).trim())showResult();else $('hint').textContent='לחצו על המיקרופון ודברו'};
-  try{rec.start();setOn(true);$('warn').hidden=true}catch(e){warn('לא הצלחנו להתחיל להקליט. נסו שוב.')}
+  rec.onend=()=>{
+    done.push(...cur);doneC.push(...curC);if(interim)done.push(interim);cur=[];curC=[];interim='';
+    if(phase==='listen'||phase==='count'||phase==='warm'){
+      if(Date.now()-t0<MAX_MS){try{session()}catch(e){finish()}}else finish();
+    }else if(phase==='tail')finish();
+  };
+  rec.start();
 }
-$('mic').onclick=()=>{
-  if(!SR)return;
-  if(on){try{rec.stop()}catch(e){}$('hint').textContent='בודק...'}else startRec();
-};
+function countdown(){
+  setPhase('count');
+  ['3','2','1'].forEach((n,i)=>later(()=>{if(phase==='count')hint(n+'...')},i*550));
+  later(()=>{if(phase==='count'){setPhase('listen');hint('דברו עכשיו! לחצו שוב כשסיימתם')}},1650);
+}
+function startRec(){
+  done=[];cur=[];interim='';doneC=[];curC=[];clearTimers();
+  $('heard').textContent='';$('result').hidden=true;$('warn').hidden=true;
+  try{speechSynthesis.cancel()}catch(e){}
+  setPhase('warm');hint('מדליק את המיקרופון...');t0=Date.now();
+  later(()=>{if(phase==='warm')countdown()},2000);     // in case the browser never says it's ready
+  later(()=>{if(phase!=='idle')stopRec()},MAX_MS);
+  try{session()}catch(e){setPhase('idle');warn('לא הצלחנו להתחיל להקליט. נסו שוב.')}
+}
+function stopRec(){
+  if(phase==='idle'||phase==='tail')return;
+  setPhase('tail');hint('רגע, שומע את המילה האחרונה...');
+  later(()=>{try{rec.stop()}catch(e){finish()}},TAIL_MS);
+  later(finish,TAIL_MS+2500);                         // in case the browser never ends
+}
+function stopAll(){phase='idle';clearTimers();setPhase('idle');try{rec&&rec.abort()}catch(e){}hint('לחצו על המיקרופון ודברו')}
+function finish(){
+  if(phase==='idle')return;
+  clearTimers();setPhase('idle');
+  if(heardText()){showResult();hint('רוצים לנסות שוב? לחצו על המיקרופון')}
+  else{hint('לחצו על המיקרופון ודברו');warn('לא שמענו כלום. נסו לדבר קרוב יותר ובקול.')}
+}
+
+$('mic').onclick=()=>{if(!SR)return;if(phase==='idle')startRec();else stopRec()};
 $('hear').onclick=()=>{
   try{const u=new SpeechSynthesisUtterance(sent);u.lang='en-US';u.rate=.95;
     const v=speechSynthesis.getVoices().find(x=>x.lang==='en-US');if(v)u.voice=v;
     speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 };
-$('skip').onclick=pick;$('next').onclick=pick;
+$('skip').onclick=()=>{stopAll();pick()};$('next').onclick=pick;
 
 if(!SR){$('mic').disabled=true;warn('הדפדפן הזה לא יודע להקשיב. פתחו את האתר בכרום (אנדרואיד או מחשב), באדג׳, או בספארי באייפון.')}
 pick();
