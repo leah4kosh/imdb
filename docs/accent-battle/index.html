@@ -91,7 +91,26 @@ dialog h2{margin:0 0 12px;font-size:24px}
 .avs button[aria-pressed=true]{outline:4px solid #ffd11a;outline-offset:2px}
 .avs img{width:100%;height:100%;border-radius:50%;display:block}
 .back{background:rgba(255,255,255,.14);color:#fff;margin-bottom:10px}
-#solo[hidden],#home[hidden],#room[hidden]{display:none}
+#solo[hidden],#home[hidden],#room[hidden],#top[hidden]{display:none}
+body.daily #skip,body.daily #next{display:none}
+.coins{gap:6px;font-size:18px}.coins .star{color:#ffd11a;font-size:20px}
+#top{max-width:720px;margin:auto;padding:14px 16px 40px;color:#fff}
+#top h1{font-size:clamp(34px,8vw,48px);margin:6px 0 14px}
+.recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rec{background:rgba(18,8,64,.8);border:2px solid #6f4fe0;border-radius:20px;padding:16px}
+.rec b{display:block;font-size:clamp(34px,8vw,46px);line-height:1.05;color:#ffd11a}
+.rec span{font-size:15px;opacity:.85}
+.shopi{display:grid;gap:10px;margin:10px 0}
+.shopi button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;background:#2c1880;color:#fff;border:2px solid #6f4fe0;padding:12px 14px}
+.shopi button b{display:block;font-size:18px}.shopi button small{opacity:.8;font-weight:400}
+.shopi .price{background:#ffd11a;color:#2a1600;border-radius:10px;padding:4px 10px;font-weight:900;white-space:nowrap}
+#shopTo{width:100%;min-height:48px;border-radius:12px;border:2px solid #8b63ff;background:#0f0838;color:#fff;font:inherit;font-size:16px;padding:6px 10px}
+.roastOv{position:fixed;inset:0;background:rgba(5,2,25,.82);display:grid;place-items:center;padding:16px;z-index:30}
+.roastOv[hidden]{display:none}
+.roastBox{background:#ffd11a;color:#2a1600;border-radius:26px;padding:clamp(22px,5vw,40px);max-width:560px;text-align:center;box-shadow:0 0 60px rgba(255,209,26,.5)}
+.roastBox .who{font-weight:800;opacity:.8}
+.roastBox .txt{font-size:clamp(24px,5vw,34px);font-weight:900;line-height:1.2;margin:12px 0 22px}
+.msg.roast{background:#ffd11a;color:#2a1600;align-self:center;font-weight:700}
 body.inroom #skip,body.inroom #next,body.inroom #result .verdict+button{display:none}
 #room{max-width:1000px;margin:auto;padding:14px 16px 40px;color:#fff}
 .rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -133,6 +152,7 @@ body.inroom #skip,body.inroom #next,body.inroom #result .verdict+button{display:
   <div class="top">
     <button class="pill prof" id="profBtn"><span class="ph" id="profPic">?</span><span class="lbl">הפרופיל שלי</span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.95l-3.75-3.75zM20.7 7.05a1 1 0 0 0 0-1.4l-2.35-2.35a1 1 0 0 0-1.4 0l-1.85 1.85 3.75 3.75z"/></svg></button>
     <div class="leftbar">
+      <span class="pill coins" title="הנקודות שלך"><span class="star">★</span><span class="cn">0</span></span>
       <button class="pill snd" id="snd" aria-label="צליל דלוק" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 5V4L8 9z"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
       <label class="pill langs"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
         <select id="lang" aria-label="השפה שלך"><option>עברית</option><option>English</option><option>العربية</option><option>Русский</option><option>Français</option><option>Español</option></select></label>
@@ -156,7 +176,7 @@ body.inroom #skip,body.inroom #next,body.inroom #result .verdict+button{display:
       <li>לוחצים על המיקרופון, מקריאים במבטא הכי אמריקאי שאפשר, ולוחצים שוב בסוף.</li>
       <li>מקבלים ציון מ־0 עד 100.</li>
     </ol>
-    <p class="muted">חדרים, אתגר יומי, טבלת שיאים וחנות עקיצות יגיעו בקרוב.</p>
+    <p class="muted">אוספים נקודות ★ בכל משחק. בחנות העקיצות קונים בהן משפטים שצוחקים על מישהו בחדר.</p>
   </section>
 </div>
 
@@ -175,10 +195,27 @@ body.inroom #skip,body.inroom #next,body.inroom #result .verdict+button{display:
   <div class="row"><button class="gold" id="joinGo">הצטרף</button><button class="sec" id="joinCancel">ביטול</button></div>
 </dialog>
 
+<dialog id="shopDlg" aria-labelledby="shopT">
+  <h2 id="shopT">חנות עקיצות</h2>
+  <p>יש לך <b class="cn">0</b> ★. קונים משפט שצוחק על מישהו בחדר, והוא קופץ לו על המסך.</p>
+  <div id="shopWho"><label for="shopTo">על מי צוחקים?</label><select id="shopTo"></select></div>
+  <p id="shopNoRoom" class="muted" hidden style="color:#d8ccff">כדי לשלוח עקיצה צריך להיות בחדר עם עוד מישהו. אוספים נקודות בתרגול, באתגר היומי ובחדרים.</p>
+  <div class="shopi" id="shopItems"></div>
+  <div class="row"><button class="sec" id="shopClose">סגור</button></div>
+</dialog>
+<div class="roastOv" id="roastOv" hidden><div class="roastBox" role="alertdialog" aria-labelledby="roastTxt"><div class="who" id="roastWho"></div><div class="txt" id="roastTxt"></div><button class="sec" id="roastClose">סגור</button></div></div>
+
+<div id="top" hidden>
+  <button class="back" id="topBack">→ חזרה לדף הבית</button>
+  <h1>טבלת שיאים</h1>
+  <div class="recs" id="recs"></div>
+  <p class="muted" style="color:#d8ccff;margin-top:14px">השיאים נשמרים במכשיר הזה.</p>
+</div>
+
 <div id="room" hidden>
   <div class="rtop">
     <div class="code">קוד החדר<b id="codeTxt">----</b></div>
-    <div class="row"><button class="pill" id="shareBtn">שלח קישור</button><button class="pill" id="leaveBtn">יציאה מהחדר</button></div>
+    <div class="row"><span class="pill coins"><span class="star">★</span><span class="cn">0</span></span><button class="pill" id="shopBtn">חנות עקיצות</button><button class="pill" id="shareBtn">שלח קישור</button><button class="pill" id="leaveBtn">יציאה מהחדר</button></div>
   </div>
   <div class="rgrid">
     <div>
@@ -195,8 +232,8 @@ body.inroom #skip,body.inroom #next,body.inroom #result .verdict+button{display:
 <div id="solo" hidden>
 <header>
   <button class="back" id="backBtn">→ חזרה לדף הבית</button>
-  <h1>קרב מבטאים</h1>
-  <p>תקריא את המשפט, והאתר יגיד לך כמה אמריקאי אתה נשמע.</p>
+  <h1 id="solT">קרב מבטאים</h1>
+  <p id="solS">תקריא את המשפט, והאתר יגיד לך כמה אמריקאי אתה נשמע.</p>
 </header>
 <main id="soloMain">
   <section class="card" id="playCard">
@@ -310,7 +347,7 @@ function showResult(){
   $('score').textContent=s;$('verdict').textContent=verdict(s);
   $('fill').style.width='0';$('result').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$('fill').style.width=s+'%'}));
-  if(window.abSolo.room&&window.abSolo.onScore)window.abSolo.onScore(s,said);
+  if(window.abSolo.onScore)window.abSolo.onScore(s,said);
 }
 
 function hint(t){$('hint').textContent=t}
@@ -425,20 +462,49 @@ $('avClose').onclick=()=>$('avDlg').close();
 /* screens */
 let tt,inRoom=false;
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)}
+/* coins and records, kept on this device */
+const rec=Object.assign({soloBest:0,dailyBest:0,wins:0,rounds:0,earned:0,roasts:0},store.get('rec',{}));
+let coins=store.get('coins',0);
+function drawCoins(){document.querySelectorAll('.cn').forEach(e=>e.textContent=coins)}
+function addCoins(n,why){if(n<=0)return;coins+=n;rec.earned+=n;store.set('coins',coins);store.set('rec',rec);drawCoins();toast('+'+n+' ★ '+(why||''))}
+drawCoins();
+
+/* daily challenge: the same sentence for everyone today, 3 tries */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function dailySentence(){const t=today();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return window.AB_SENTS[h%window.AB_SENTS.length]}
+function dailyState(){const d=store.get('daily',{});return d.date===today()?d:{date:today(),tries:0,best:0}}
+function dailyHint(){const d=dailyState();return d.tries>=3?'נגמרו הניסיונות להיום. השיא שלך היום: '+d.best+'. מחר יש משפט חדש!':'נשארו לך '+(3-d.tries)+' ניסיונות היום'+(d.tries?' · השיא שלך היום: '+d.best:'')}
+
+let mode='home';
 function show(){
-  const scr=inRoom?'room':location.hash==='#solo'?'solo':'home';
-  $('home').hidden=scr!=='home';$('solo').hidden=scr!=='solo';$('room').hidden=scr!=='room';
-  document.body.classList.toggle('inroom',scr==='room');window.abSolo.room=scr==='room';
-  if(scr==='solo'){const c=$('playCard');if(c.parentElement.id!=='soloMain')$('soloMain').prepend(c)}
+  const h=location.hash;
+  mode=inRoom?'room':h==='#solo'?'solo':h==='#daily'?'daily':h==='#top'?'top':'home';
+  const pl=mode==='solo'||mode==='daily';
+  $('home').hidden=mode!=='home';$('solo').hidden=!pl;$('room').hidden=mode!=='room';$('top').hidden=mode!=='top';
+  document.body.classList.toggle('inroom',mode==='room');document.body.classList.toggle('daily',mode==='daily');window.abSolo.room=mode==='room';
+  if(pl){const c=$('playCard');if(c.parentElement.id!=='soloMain')$('soloMain').prepend(c)}
+  if(mode==='daily'){
+    $('solT').textContent='אתגר יומי';$('solS').textContent='משפט אחד לכולם היום. יש לך 3 ניסיונות, והשיא הכי טוב נשמר.';
+    window.abSolo.setSentence(dailySentence());const d=dailyState();if(d.tries>=3)window.abSolo.lock(dailyHint());else $('hint').textContent=dailyHint();
+  }else if(mode==='solo'){$('solT').textContent='תרגול לבד';$('solS').textContent='תקריא את המשפט, והאתר יגיד לך כמה אמריקאי אתה נשמע.';$('mic').disabled=false}
+  if(mode==='top')drawTop();
   scrollTo(0,0);
 }
+function drawTop(){
+  const items=[[rec.soloBest,'השיא בתרגול לבד'],[rec.dailyBest,'השיא באתגר היומי'],[rec.wins,'ניצחונות בחדרים'],[rec.rounds,'סיבובים בחדרים'],[coins,'נקודות עכשיו ★'],[rec.roasts,'עקיצות ששלחת']];
+  const g=$('recs');g.textContent='';
+  items.forEach(([v,t])=>{const d=document.createElement('div');d.className='rec';const b=document.createElement('b');b.textContent=v;const sp=document.createElement('span');sp.textContent=t;d.append(b,sp);g.append(d)});
+}
+$('topBack').onclick=()=>{location.hash=''};
 function needName(){if(prof.name)return true;toast('קודם כתבו את השם שלכם');$('name').focus();return false}
 document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
   const g=b.dataset.go;
   if(g==='solo')location.hash='solo';
+  else if(g==='daily')location.hash='daily';
+  else if(g==='top')location.hash='top';
+  else if(g==='shop')openShop();
   else if(g==='open'){if(needName())openRoom()}
   else if(g==='join'){if(needName()){$('joinCode').value='';$('joinDlg').showModal()}}
-  else toast('"'+b.querySelector('img').alt+'" יגיע בקרוב!');
 });
 
 /* ---------- rooms: one phone opens a room, the others join with its 4-digit code ---------- */
@@ -453,7 +519,7 @@ const clean=(t,n)=>String(t??'').slice(0,n);
 function enter(){inRoom=true;window.abSolo.stop();show()}
 function leave(msg){
   inRoom=false;try{conns.forEach(c=>c.close());toHost&&toHost.close();peer&&peer.destroy()}catch(e){}
-  peer=null;conns=[];toHost=null;S=null;host=false;show();if(msg)toast(msg);
+  peer=null;conns=[];toHost=null;S=null;host=false;lastChatN=0;shownRound=-1;paidRound=-1;show();if(msg)toast(msg);
 }
 
 async function openRoom(){
@@ -488,7 +554,8 @@ async function joinRoom(code){
 
 /* host side: the room's state lives on the phone that opened it */
 function push(){const msg={t:'state',s:S};conns.forEach(c=>{try{c.send(msg)}catch(e){}});render()}
-function sys(text){S.chat.push({sys:1,text});S.chat=S.chat.slice(-60)}
+function say(m){S.cid=(S.cid||0)+1;m.id=S.cid;S.chat.push(m);S.chat=S.chat.slice(-60)}
+function sys(text){say({sys:1,text})}
 function onGuest(c,d){
   if(!d||typeof d!=='object')return;
   if(d.t==='hello'){
@@ -500,7 +567,8 @@ function onGuest(c,d){
 }
 function act(id,d){
   const p=S.players.find(x=>x.id===id);if(!p)return;
-  if(d.t==='chat'){const text=clean(d.text,200).trim();if(text){S.chat.push({from:id,name:p.name,text});S.chat=S.chat.slice(-60);push()}}
+  if(d.t==='chat'){const text=clean(d.text,200).trim();if(text){say({from:id,name:p.name,text});push()}}
+  else if(d.t==='roast'){const to=S.players.find(x=>x.id===d.to),tier=ROASTS[d.tier],line=tier&&tier.lines[d.line];if(to&&line&&to.id!==id){say({roast:1,from:id,to:to.id,name:p.name,text:line.split('{n}').join(to.name)});push()}}
   else if(d.t==='score'&&S.phase==='play'&&p.score==null){p.score=Math.max(0,Math.min(100,Math.round(+d.score||0)));p.said=clean(d.said,120);checkDone();push()}
   else if(d.t==='start'&&id==='host'&&S.phase!=='play'&&S.players.length>1){
     const x=window.abNext();
@@ -522,7 +590,7 @@ function face(p,cls){
   const d=document.createElement('span');d.className='ph';d.textContent=(p.name||'?')[0];return d;
 }
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-let shownSent='',shownRound=-1;
+let shownSent='',shownRound=-1,paidRound=-1;
 function render(){
   if(!S)return;
   $('codeTxt').textContent=S.code;
@@ -561,12 +629,54 @@ function render(){
   }
   // chat
   const log=$('chatLog');
-  if(S.chat.length!==lastChatN||!log.childElementCount){
-    log.textContent='';S.chat.forEach(m=>{const d=el('div','msg'+(m.sys?' sys':'')+(m.from===myId?' me':''));if(!m.sys&&m.from!==myId)d.append(el('b','',m.name));d.append(document.createTextNode(m.text));log.append(d)});
-    lastChatN=S.chat.length;log.scrollTop=log.scrollHeight;
+  const top=S.cid||0;
+  if(top!==lastChatN||!log.childElementCount){
+    S.chat.forEach(m=>{if(m.roast&&m.to===myId&&m.id>lastChatN&&lastChatN>0)showRoast(m.name+' קנה/תה עקיצה עליך:',m.text)});
+    log.textContent='';S.chat.forEach(m=>{const d=el('div','msg'+(m.sys?' sys':'')+(m.roast?' roast':'')+(m.from===myId&&!m.roast?' me':''));if(m.roast)d.append(el('b','',m.name+' ➜ עקיצה:'));else if(!m.sys&&m.from!==myId)d.append(el('b','',m.name));d.append(document.createTextNode(m.text));log.append(d)});
+    lastChatN=top||-1;log.scrollTop=log.scrollHeight;
+  }
+  // coins for the round, once
+  if(S.phase==='results'&&mine&&paidRound!==S.round&&mine.score!=null){
+    paidRound=S.round;const max=Math.max(...S.players.map(p=>p.score));const win=mine.score===max;
+    rec.rounds++;if(win)rec.wins++;store.set('rec',rec);
+    addCoins(Math.round(mine.score/10)+(win?10:0),win?'ניצחת בסיבוב!':'על הסיבוב');
   }
 }
-window.abSolo.onScore=(score,said)=>{if(inRoom&&S&&S.phase==='play')send({t:'score',score,said})};
+window.abSolo.onScore=(score,said)=>{
+  if(inRoom){if(S&&S.phase==='play')send({t:'score',score,said});return}
+  if(mode==='solo'){if(score>rec.soloBest){rec.soloBest=score;store.set('rec',rec);toast('שיא חדש! '+score)}addCoins(Math.round(score/10),'')}
+  else if(mode==='daily'){
+    const d=dailyState();if(d.tries>=3)return;d.tries++;const first=d.tries===1;if(score>d.best)d.best=score;store.set('daily',d);
+    if(d.best>rec.dailyBest){rec.dailyBest=d.best;store.set('rec',rec)}
+    addCoins(Math.round(score/10)+(first?15:0),first?'בונוס יומי!':'');
+    setTimeout(()=>{if(d.tries>=3)window.abSolo.lock(dailyHint());else $('hint').textContent=dailyHint()},50);
+  }
+};
+
+/* teasing shop: only sentences that tease someone in the room */
+const ROASTS=[
+ {cost:10,name:'עקיצה קטנה',lines:['{n}, אמרת "water" ונשמע כמו "ווטר" מהמכולת בשכונה.','המבטא של {n} כל כך חזק, שגוגל טרנסלייט ביקש הפסקה.','אפילו סירי לא הבינה את {n}, והיא מבינה הכול.','{n}, המורה שלך לאנגלית עדיין בטיפול.','זה היה אמריקאי בערך כמו פלאפל בניו יורק, {n}.']},
+ {cost:20,name:'צריבה רצינית',lines:['{n}, כשאת/ה מדבר/ת אנגלית, פסל החירות מכסה את האוזניים.','אם המבטא של {n} היה סרט הוליוודי, הוא היה יוצא ישר ל־DVD.','{n}, ה־R שלך מתגלגל יותר מכדור באולינג.','אמריקה שמעה את {n} וביקשה לסגור את הגבולות.','{n}, אפילו הקולה בכוס שלך התחילה להתבייש.']},
+ {cost:40,name:'השפלה אגדית',lines:['{n}, השגרירות האמריקאית שמעה את ההקלטה וביטלה לך את הוויזה מראש.','נשיא ארצות הברית הוציא הודעה רשמית: "{n}, בבקשה תפסיק/י".','{n}, הנשר האמריקאי שמע אותך ועף לגור בקנדה.','הוליווד מחפשת את {n} לתפקיד "התייר שהלך לאיבוד".']}
+];
+function openShop(){
+  const others=inRoom&&S?S.players.filter(p=>p.id!==myId):[];
+  $('shopWho').hidden=!others.length;$('shopNoRoom').hidden=!!others.length;
+  const sel=$('shopTo');sel.textContent='';others.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;sel.append(o)});
+  const box=$('shopItems');box.textContent='';
+  ROASTS.forEach((r,i)=>{const b=document.createElement('button');const t=document.createElement('span');const n=document.createElement('b');n.textContent=r.name;const sm=document.createElement('small');sm.textContent=r.lines.length+' משפטים שונים, אחד בהגרלה';t.append(n,sm);
+    const pr=document.createElement('span');pr.className='price';pr.textContent=r.cost+' ★';b.append(t,pr);b.disabled=!others.length||coins<r.cost;
+    b.onclick=()=>{if(coins<r.cost||!sel.value)return;coins-=r.cost;store.set('coins',coins);rec.roasts++;store.set('rec',rec);drawCoins();
+      send({t:'roast',to:sel.value,tier:i,line:Math.floor(Math.random()*r.lines.length)});$('shopDlg').close();toast('העקיצה נשלחה! 😈')};
+    box.append(b)});
+  drawCoins();$('shopDlg').showModal();
+}
+function showRoast(who,text){
+  $('roastWho').textContent=who;$('roastTxt').textContent=text;$('roastOv').hidden=false;$('roastClose').focus();
+  if(!window.muted)try{const u=new SpeechSynthesisUtterance(text);u.lang='he-IL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+$('roastClose').onclick=()=>{$('roastOv').hidden=true;try{speechSynthesis.cancel()}catch(e){}};
+$('shopBtn').onclick=openShop;$('shopClose').onclick=()=>$('shopDlg').close();
 $('chatForm').onsubmit=e=>{e.preventDefault();const t=$('chatIn').value.trim();if(!t)return;send({t:'chat',text:t});$('chatIn').value=''};
 $('leaveBtn').onclick=()=>leave(host?'סגרת את החדר':'יצאת מהחדר');
 $('shareBtn').onclick=async()=>{
