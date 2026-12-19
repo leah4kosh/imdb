@@ -219,6 +219,16 @@ body.night .bg-lav{background:#1d1433}body.night .bg-mint{background:#0e231d}bod
 .bg-stripes{background:repeating-linear-gradient(135deg,var(--chat) 0 16px,color-mix(in srgb,var(--brand) 9%,var(--chat)) 16px 32px)}
 @media(prefers-reduced-motion:reduce){[class*=a-],.rdot{animation:none}}
 
+.star{display:inline-flex;vertical-align:-2px;margin-inline-start:6px;color:#f5b400}
+.star svg{width:16px;height:16px;fill:currentColor;stroke:currentColor}
+.mi svg[class=i]{flex:none}
+.sbar{display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.sbar input{flex:1;min-height:40px;border:0;border-radius:12px;background:var(--soft);padding:0 12px;color:var(--ink);outline:none}
+.sbar span{font-size:13px;color:var(--muted);white-space:nowrap;padding:0 4px}
+.sbar .ib{width:38px;height:38px;min-height:0}
+mark{background:#ffe27a;color:#17121f;border-radius:3px;padding:0 1px}
+mark.cur{background:#ff9f1c}
+.bar .ib{width:40px}
 .toast{position:absolute;bottom:110px;left:50%;transform:translate(-50%,12px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;transition:transform .3s,opacity .3s,visibility .3s;max-width:90%;width:max-content;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
@@ -288,6 +298,10 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </defs>
 </svg>
 
@@ -316,11 +330,11 @@ const REPLIES = ['חחח באמת? 😂','איזה כיף!','רגע אני בו�
 const fresh = () => ({
   me: null, status: 'זמינה', theme: 'auto', tab: 'all',
   friends: [
-    {id:'f1', name:'נועה גל', status:'בים 🌊', online:true},
+    {id:'f1', name:'נועה גל', status:'בים 🌊', online:true, fav:true},
     {id:'f2', name:'יולי בר', status:'זמינה', online:true},
-    {id:'f3', name:'מאיה רז', status:'בחוג', online:false},
+    {id:'f3', name:'מאיה רז', status:'בחוג', online:false, lastSeen: now() - 40 * 60e3},
     {id:'f4', name:'איתי לוי', status:'זמין', online:true},
-    {id:'f5', name:'עומר אלון', status:'לומד למבחן', online:false}
+    {id:'f5', name:'עומר אלון', status:'לומד למבחן', online:false, lastSeen: now() - 26 * 3600e3}
   ],
   others: [
     {id:'o1', name:'תמר שחר'}, {id:'o2', name:'רוני דגן'},
@@ -418,6 +432,7 @@ function contactsHTML() {
     `<label class="search">${icon('search')}<input id="q" placeholder="חיפוש" aria-label="חיפוש חברים"></label>
     <div class="tabs" role="tablist">
       <button role="tab" data-act="tab" data-tab="all" aria-selected="${S.tab === 'all'}">הכול</button>
+      <button role="tab" data-act="tab" data-tab="fav" aria-selected="${S.tab === 'fav'}">מועדפים</button>
       <button role="tab" data-act="tab" data-tab="on" aria-selected="${S.tab === 'on'}">מחוברים</button>
     </div>
     <div class="scroll" id="list">${listHTML()}</div>`;
@@ -425,18 +440,18 @@ function contactsHTML() {
 function listHTML() {
   const f = filter.trim();
   let out = '';
-  if (S.incoming.length && !f) {
+  if (S.incoming.length && !f && S.tab === 'all') {
     out += `<div class="sec">בקשות חברות</div>` + S.incoming.map(r =>
       `<div class="row">${av(r)}<div class="txt"><span class="nm">${esc(r.name)}</span><span class="sub">רוצה להיות חבר שלך</span></div>
       <div class="req"><button class="yes" data-act="accept" data-id="${r.id}">אישור</button><button class="no" data-act="decline" data-id="${r.id}">דחייה</button></div></div>`).join('');
   }
-  const list = S.friends.filter(p => (S.tab === 'all' || p.online) && p.name.includes(f));
+  const list = S.friends.filter(p => (S.tab === 'all' || (S.tab === 'fav' ? p.fav : p.online)) && p.name.includes(f));
   out += `<div class="sec">החברים שלי</div>`;
   out += list.length ? list.map(p =>
-    `<div class="row">${av(p)}<div class="txt"><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.status)}</span></div>
+    `<div class="row">${av(p)}<div class="txt"><span class="nm">${esc(p.name)}${p.fav ? `<span class="star" aria-label="מועדף">${icon('star')}</span>` : ''}</span><span class="sub">${esc(p.status)}${p.online ? '' : ' · ' + seenText(p).replace('פעילות אחרונה: ', '')}</span></div>
     <button class="ib" data-act="call" data-id="${p.id}" aria-label="להתקשר ל${esc(p.name)}">${icon('phone')}</button>
     <button class="ib" data-act="chat" data-id="${p.id}" aria-label="לכתוב ל${esc(p.name)}">${icon('chat')}</button></div>`).join('')
-    : `<div class="empty">אין כאן אף אחד${f ? ' בשם הזה' : ' כרגע'}</div>`;
+    : `<div class="empty">${S.tab === 'fav' && !f ? 'עוד אין מועדפים. בצ\'אט, לחצי על שלוש הנקודות למעלה ובחרי "הוספה למועדפים"' : 'אין כאן אף אחד' + (f ? ' בשם הזה' : ' כרגע')}</div>`;
   return out + `<div class="note">האנשים כאן הם לדוגמה</div>`;
 }
 function drawList() { const l = $('#list'); if (l) l.innerHTML = view === 'contacts' ? listHTML() : addListHTML(); }
@@ -509,6 +524,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const REACTS = ['❤️','😂','👍','😮','😢','🙏'];
 const STICKERS = [['🥳','bounce'],['😂','shake'],['❤️','pulse'],['🔥','wiggle'],['👋','wave'],['🤩','spin'],['😎','bounce'],['🐱','wiggle'],['🎂','pulse'],['💯','pulse'],['😭','shake'],['🙈','wave']];
 const BGS = [['none','רגיל'],['lav','לבנדר'],['mint','מנטה'],['peach','אפרסק'],['sky','שמיים'],['dots','נקודות'],['hearts','לבבות'],['stars','כוכבים'],['stripes','פסים']];
+S.friends.forEach(f => { if (!f.online && !f.lastSeen) f.lastSeen = now() - 3 * 3600e3; });
+const seenText = p => p.online ? 'מחובר/ת עכשיו' : 'פעילות אחרונה: ' + dayLabel(p.lastSeen) + ' ב-' + hhmm(p.lastSeen);
+let sq = '', si = 0;
 for (const id in S.chats) S.chats[id].forEach(m => { m.id = m.id || uid(); m.type = m.type || 'text'; });
 S.bg = S.bg || {};
 
@@ -581,16 +599,20 @@ function sheet(html, label) {
 function closeSheet() { $('#sheet')?.remove(); }
 
 function openChat(id) {
-  openId = id; editing = null;
+  openId = id; editing = null; sq = ''; si = 0;
   const p = friend(id);
   S.chats[id] = S.chats[id] || [];
   S.chats[id].forEach(m => { if (m.from === 'them') m.seen = true; });
   save();
   $('#layer').innerHTML = `<div class="layer">
     <div class="bar"><button class="ib" data-act="close" aria-label="חזרה">${icon('back')}</button>
-      ${av(p, 'sm')}<div class="who"><b>${esc(p.name)}</b><span>${p.online ? 'מחובר/ת' : esc(p.status)}</span></div>
-      <button class="ib" data-act="bgmenu" aria-label="רקע לצ'אט">${icon('palette')}</button>
-      <button class="ib" data-act="call" data-id="${id}" aria-label="להתקשר">${icon('phone')}</button></div>
+      ${av(p, 'sm')}<div class="who"><b>${esc(p.name)}</b><span>${seenText(p)}</span></div>
+      <button class="ib" data-act="search" aria-label="חיפוש בצ'אט">${icon('search')}</button>
+      <button class="ib" data-act="call" data-id="${id}" aria-label="להתקשר">${icon('phone')}</button>
+      <button class="ib" data-act="more" aria-label="עוד אפשרויות">${icon('more')}</button></div>
+    <div class="sbar hidden" id="sbar"><input id="sq" placeholder="חיפוש בצ'אט" aria-label="חיפוש בצ'אט"><span id="scount"></span>
+      <button class="ib" data-act="sprev" aria-label="תוצאה קודמת">${icon('up')}</button><button class="ib" data-act="snext" aria-label="תוצאה הבאה">${icon('down')}</button>
+      <button class="ib" data-act="sclose" aria-label="סגירת החיפוש">${icon('close')}</button></div>
     <div class="msgs" id="msgs"></div>
     <div class="editbar hidden" id="editbar">${icon('edit')}<div><b>עריכת הודעה</b><span id="edittxt"></span></div><button class="ib" data-act="canceledit" aria-label="ביטול עריכה">${icon('close')}</button></div>
     <div class="compose">
@@ -615,6 +637,11 @@ function bodyHTML(m) {
     return `<div class="voice" data-k="${m.media}" data-d="${m.dur}"><button class="vp" data-act="vplay" data-k="${m.media}" aria-label="${on ? 'עצירה' : 'ניגון'}">${icon(on ? 'pause' : 'play')}</button>
       <div class="vbar"><i style="width:${pct}%"></i></div><span class="vd">${mmss(m.dur)}</span></div>`;
   }
+  if (sq) {
+    const low = m.text.toLowerCase(), q = sq.toLowerCase(); let out = '', i = 0, j;
+    while ((j = low.indexOf(q, i)) > -1) { out += esc(m.text.slice(i, j)) + '<mark>' + esc(m.text.slice(j, j + q.length)) + '</mark>'; i = j + q.length; }
+    return out + esc(m.text.slice(i));
+  }
   return esc(m.text);
 }
 function drawMsgs(typing) {
@@ -632,12 +659,30 @@ function drawMsgs(typing) {
   }).join('') +
     (typing ? `<div class="typing" aria-label="מקליד"><i></i><i></i><i></i></div>` : '');
   box.scrollTop = box.scrollHeight;
+  if (sq) markHit();
   box.querySelectorAll('img[data-media]').forEach(async img => {
     const u = await mediaURL(img.dataset.media);
-    if (u) { img.onload = () => { box.scrollTop = box.scrollHeight; }; img.src = u; }
+    if (u) { img.onload = () => { if (!sq) box.scrollTop = box.scrollHeight; }; img.src = u; }
     else img.closest('.pic').outerHTML = '<span class="del">התמונה לא נמצאה</span>';
   });
 }
+
+/* search inside a chat */
+function markHit() {
+  const hits = [...document.querySelectorAll('#msgs mark')], c = $('#scount');
+  if (!hits.length) { c.textContent = sq ? 'אין תוצאות' : ''; return; }
+  si = (si + hits.length) % hits.length;
+  hits.forEach((h, i) => h.classList.toggle('cur', i === si));
+  hits[si].scrollIntoView({block:'center'});
+  c.textContent = (si + 1) + ' מתוך ' + hits.length;
+}
+function openSearch() {
+  $('#sbar').classList.remove('hidden');
+  const q = $('#sq'); q.value = sq; q.focus();
+  q.oninput = () => { sq = q.value.trim(); si = -1; drawMsgs(); if (!sq) $('#scount').textContent = ''; };
+  q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); si += e.shiftKey ? 1 : -1; markHit(); } };
+}
+function closeSearch() { sq = ''; si = 0; $('#sbar')?.classList.add('hidden'); drawMsgs(); }
 
 /* composer: send, hold for animations, hold mic to record */
 function mode() {
@@ -908,6 +953,13 @@ document.addEventListener('click', e => {
   if (a === 'addview') openAdd();
   if (a === 'close') closeLayer();
   if (a === 'sheetclose') closeSheet();
+  if (a === 'search') openSearch();
+  if (a === 'sclose') closeSearch();
+  if (a === 'sprev') { si--; markHit(); }
+  if (a === 'snext') { si++; markHit(); }
+  if (a === 'more') { const p = friend(openId); sheet(`<button class="mi" data-act="fav">${icon('star')}${p.fav ? 'הסרה מהמועדפים' : 'הוספה למועדפים'}</button>
+    <button class="mi" data-act="bgmenu">${icon('palette')}רקע לצ'אט</button>`, 'עוד אפשרויות'); }
+  if (a === 'fav') { const p = friend(openId); p.fav = !p.fav; save(); closeSheet(); toast(p.fav ? p.name + ' נוספ/ה למועדפים' : p.name + ' הוסר/ה מהמועדפים'); }
   if (a === 'stickers') sheet(`<h3>סטיקרים ו-GIF</h3><div class="stkgrid">${STICKERS.map(([e, an]) => `<button data-act="sticker" data-e="${e}" data-a="${an}" aria-label="סטיקר ${e}"><span class="a-${an}">${e}</span></button>`).join('')}</div>
     <button class="mi" data-act="attach" style="margin-top:12px">${icon('image')}GIF או תמונה מהטלפון</button>
     <p style="margin:6px 0 0">חיפוש GIF באינטרנט יתווסף אחרי שהאתר יעלה לאוויר</p>`, 'סטיקרים ו-GIF');
@@ -962,10 +1014,11 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if ($('#viewer')) $('#viewer').remove();
   else if ($('#sheet')) closeSheet();
+  else if (sq || !$('#sbar')?.classList.contains('hidden') && $('#sbar')) closeSearch();
   else if (editing) cancelEdit();
   else if (!$('#call') && $('#layer').innerHTML) closeLayer();
 });
-function closeLayer() { stopRec(true); stopAll(); closeSheet(); $('#layer').innerHTML = ''; openId = null; editing = null; filter = ''; draw(); }
+function closeLayer() { stopRec(true); stopAll(); closeSheet(); $('#layer').innerHTML = ''; openId = null; editing = null; sq = ''; filter = ''; draw(); }
 document.addEventListener('change', e => { if (e.target.id === 'photoIn') setPhoto(e); });
 document.addEventListener('change', e => { if (e.target.id === 'st') { S.status = e.target.value.trim() || 'זמין/ה'; save(); draw(); } });
 
