@@ -237,23 +237,15 @@ body.inroom #skip,body.inroom #next,body.inroom #result .verdict+button{display:
 
 <script>
 {
-const SENTENCES=[
- "Can I get a glass of water, please?",
- "I'm gonna grab a coffee real quick.",
- "Better butter makes the batter better.",
- "Are you ready for the party tonight?",
- "That's totally awesome, dude.",
- "Let's go to the mall after school.",
- "My car is parked right around the corner.",
- "What are you doing this weekend?",
- "I literally can't believe it.",
- "Turn right at the third traffic light.",
- "Thirty three thirsty birds.",
- "We're gonna need a bigger boat.",
- "Hey, how's it going?",
- "I'd rather order a burger and fries.",
- "The world is a very weird place."
-];
+const SENTENCES=window.AB_SENTS=["The squirrel ran around the rural water tower.", "Her brother ordered thirty bottles of root beer.", "Laura's car is parked near the hardware store.", "The girl in the red shirt heard a weird word.", "Murder mysteries are perfect for a rainy Thursday.", "Forty purple turtles worked at the burger stand.", "My father bought a little metal kettle.", "The world record was broken early Thursday morning.", "Rory rarely remembers where her pearls are.", "A curly furry dog barked at the mirror.", "The butter melted on the hot pretty pottery.", "Ninety-nine nurses walked into the theater.", "The rural river curves around the farmer's barn.", "Water bottles rattled in the back of the truck.", "A little kitten sat in the middle of the road.", "The orange parrot was sitting on her shoulder.", "Robert wrote a short report about the weather.", "The thirsty worker poured a third cup of water.", "Our neighbor's daughter is learning the guitar.", "The bottom of the ladder is covered in batter.", "Twenty pretty birds flew over the parking lot.", "Carla's sister prefers dark chocolate over caramel.", "The doctor's office is on the thirtieth floor.", "Three free throws tied the score at the buzzer.", "Harry's car got stuck in the narrow alley.", "The early bird ordered a large coffee for her mother.", "Every Saturday we eat pizza on the porch.", "The girl twirled her curly hair at the party.", "A tiny robot rolled across the wooden floor.", "The letter arrived later than we thought.", "Our teacher wore a sweater with a turtle on it.", "Grandpa's garden is full of carrots and corn.", "The water heater broke during the thunderstorm.", "She heard a rumor about the mayor's shiny car.", "The car alarm started at four thirty in the morning.", "My brother's bird is learning thirty words.", "Peter put the pepper in the purple pot.", "A fearless squirrel stole our burrito.", "The writer rewrote her story four times.", "The dirty shirt is under the bed.", "Arthur's art is hanging in the hallway.", "We rode the roller coaster around the park.", "Her gerbil is better at math than her brother.", "Turn the radio on and roll down the window.", "The barber trimmed the corner of his beard.", "Martha's cat is sleeping on the warm dryer.", "Lots of hot water ran over the bottle.", "A clever otter floated on the river.", "Store the lettuce in the refrigerator.", "Rachel wore her grandmother's pearl earrings.", "The burglar tripped over a rubber turtle.", "Our car radio only plays rock music.", "The orchestra rehearsed early on Tuesday.", "Bert's dirty boots are near the door.", "My aunt bought a better water filter.", "The frozen yogurt store is around the corner.", "Kirk works the morning shift at the airport.", "A brown horse wandered through the hardware store.", "Laura's mirror cracked during the earthquake.", "Burt heard the bird chirp thirty times.", "The quarterback threw the ball over the referee.", "Larry's pottery class is on Thursday night.", "Butter, sugar, and flour make a perfect cookie.", "Her younger brother is a terrible liar.", "The red rooster woke the whole farm.", "The tourist ordered a burger with extra pickles.", "We are going to a rodeo in Oregon.", "The pirate's parrot repeats every word.", "Mark parked the car in Harvard Yard.", "The eraser fell behind the radiator.", "Four rare birds were spotted near the river.", "Gary's guitar is louder than a car horn.", "The library opens at eleven thirty.", "Our mirror reflects the purple curtains.", "A warm cup of cocoa is better than water.", "The farmer's daughter rides a gray horse.", "The car rental is closer to the airport.", "Bring a ruler and a pencil to the board meeting.", "Three girls were throwing a Frisbee in the yard.", "The weird bearded man ordered a root beer float.", "The squirrel buried acorns under the porch.", "A rare whale surfaced near the harbor.", "The burger flipper works for a famous diner.", "Our curious turtle crawled under the dresser.", "The early morning ferry was nearly empty.", "Her motorcycle roared down the rural road.", "I'd rather order a burger and fries.", "Can I get a glass of water, please?", "Better butter makes the batter better.", "Turn right at the third traffic light.", "Thirty three thirsty birds.", "The world is a very weird place.", "My car is parked right around the corner.", "Rory's purple car is parked in the garage.", "The hurricane hurled water over the harbor wall.", "A worried hamster hurried around the room.", "Our server poured warm water over the herbs.", "Ralph's rabbit refuses to eat raw carrots.", "Her career started at a car repair shop.", "The narrator's voice was raspy and rough."];
+/* hand out sentences in a shuffled order, so none repeats until all were used */
+window.abNext=()=>{
+  let bag=[];try{bag=JSON.parse(localStorage.getItem('ab_bag')||'[]')}catch(e){}
+  bag=bag.filter(x=>SENTENCES.includes(x));
+  if(!bag.length){bag=[...SENTENCES];for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  const x=bag.pop();try{localStorage.setItem('ab_bag',JSON.stringify(bag))}catch(e){}
+  return x;
+};
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MAX_MS=20000;            // stop listening by itself after 20 seconds
@@ -261,8 +253,7 @@ const TAIL_MS=900;             // keep listening a little after "stop" so the la
 let sent='',rec=null,phase='idle',done=[],cur=[],interim='',doneC=[],curC=[],timers=[],t0=0;
 
 function pick(){
-  let s;do{s=SENTENCES[Math.floor(Math.random()*SENTENCES.length)]}while(s===sent&&SENTENCES.length>1);
-  sent=s;$('sent').textContent=s;$('heard').textContent='';$('result').hidden=true;$('hint').textContent='לחצו על המיקרופון ודברו';
+  sent=window.abNext();const s=sent;$('sent').textContent=s;$('heard').textContent='';$('result').hidden=true;$('hint').textContent='לחצו על המיקרופון ודברו';
 }
 
 /* words: forgive short forms and numbers, so "gonna" = "going to" and "33" = "thirty three" */
@@ -285,9 +276,10 @@ function match(said,target){
 function score(said){
   const {a,b,common}=match(said,sent);
   if(!a.length||!said.trim())return 0;
-  let s=common/b.length*100-Math.max(0,a.length-b.length)*4;
+  let s=common/b.length*100-Math.max(0,a.length-b.length)*6;
+  // how sure the browser was: very sure (0.95) keeps the score, unsure (0.6) cuts it a lot
   const c=[...doneC,...curC].filter(x=>x>0);
-  if(c.length)s=s*.8+(c.reduce((x,y)=>x+y,0)/c.length)*20;
+  if(c.length){const avg=c.reduce((x,y)=>x+y,0)/c.length;const f=Math.max(0,Math.min(1,(avg-.55)/.4));s=s*(.35+.65*f*f)}
   return Math.max(0,Math.min(100,Math.round(s)));
 }
 function verdict(s){
@@ -341,7 +333,7 @@ function session(){
   rec.onaudiostart=go;rec.onstart=()=>later(go,700);
   rec.onresult=e=>{
     const f=[],c=[];let p='';
-    for(const r of e.results){if(r.isFinal){const x=best([...r]);f.push(x.transcript);c.push(x.confidence)}else p+=r[0].transcript}
+    for(const r of e.results){if(r.isFinal){const x=r[0];f.push(x.transcript);c.push(x.confidence)}else p+=r[0].transcript}
     cur=f;curC=c;interim=p;showHeard();
   };
   rec.onerror=e=>{
@@ -450,7 +442,6 @@ document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
 });
 
 /* ---------- rooms: one phone opens a room, the others join with its 4-digit code ---------- */
-const SENTS=["Can I get a glass of water, please?","I'm gonna grab a coffee real quick.","Better butter makes the batter better.","Are you ready for the party tonight?","That's totally awesome, dude.","Let's go to the mall after school.","My car is parked right around the corner.","What are you doing this weekend?","I literally can't believe it.","Turn right at the third traffic light.","Thirty three thirsty birds.","We're gonna need a bigger boat.","Hey, how's it going?","I'd rather order a burger and fries.","The world is a very weird place."];
 const PREFIX='accentbattle-lk-';
 let peer=null,host=false,conns=[],toHost=null,myId='',S=null,lastChatN=0;
 function loadPeer(){
@@ -512,7 +503,7 @@ function act(id,d){
   if(d.t==='chat'){const text=clean(d.text,200).trim();if(text){S.chat.push({from:id,name:p.name,text});S.chat=S.chat.slice(-60);push()}}
   else if(d.t==='score'&&S.phase==='play'&&p.score==null){p.score=Math.max(0,Math.min(100,Math.round(+d.score||0)));p.said=clean(d.said,120);checkDone();push()}
   else if(d.t==='start'&&id==='host'&&S.phase!=='play'&&S.players.length>1){
-    let x;do{x=SENTS[Math.floor(Math.random()*SENTS.length)]}while(x===S.sent);
+    const x=window.abNext();
     S.sent=x;S.round++;S.phase='play';S.players.forEach(q=>{q.score=null;q.said=''});sys('סיבוב '+S.round+' התחיל!');push();
   }
 }
