@@ -79,6 +79,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;color:var(--muted);font-size:13px;border-radius:0}
 nav button[aria-current=true]{color:var(--brand);font-weight:700}
+nav button{position:relative}
+.nb{position:absolute;top:4px;left:calc(50% - 26px)}
 
 /* sheets that cover the app */
 .layer{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
@@ -254,11 +256,11 @@ const fresh = () => ({
   incoming: [{id:'r1', name:'עדי מזרחי'}],
   chats: {
     f1: [
-      {from:'them', text:'היי! ראית מה קרה היום? 😱', t: now() - 3600e3, s:2},
+      {from:'them', text:'היי! ראית מה קרה היום? 😱', t: now() - 3600e3, s:2, seen:true},
       {from:'me', text:'לא! ספרי', t: now() - 3500e3, s:2},
-      {from:'them', text:'אספר לך בשיחה 😂', t: now() - 3400e3, s:2}
+      {from:'them', text:'אספר לך בשיחה 😂', t: now() - 3400e3, s:2, seen:true}
     ],
-    f2: [{from:'me', text:'מחר בבית ספר?', t: now() - 7200e3, s:2}, {from:'them', text:'כן! 🎒', t: now() - 7100e3, s:2}]
+    f2: [{from:'me', text:'מחר בבית ספר?', t: now() - 7200e3, s:2}, {from:'them', text:'כן! 🎒', t: now() - 7100e3, s:2, seen:true}]
   },
   calls: [
     {fid:'f1', dir:'in', t: now() - 5400e3},
@@ -312,7 +314,7 @@ $('#loginForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('#loginName').value.trim().replace(/\s+/g, ' ');
   const words = v.split(' ');
-  if (words.length < 2 || words.some(w => w.length < 2) || /[^א-תa-zA-Z' -]/.test(v)) {
+  if (words.length < 2 || words.some(w => w.length < 2) || /[^א-תa-zA-Z'׳ -]/.test(v)) {
     $('#loginErr').textContent = 'צריך לכתוב שם פרטי ושם משפחה אמיתיים, רק באותיות';
     return;
   }
@@ -326,6 +328,7 @@ $('#nav').addEventListener('click', e => { const b = e.target.closest('button');
 
 function draw() {
   document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === view));
+  badge();
   const el = $('#view');
   if (view === 'contacts') el.innerHTML = contactsHTML();
   if (view === 'calls') el.innerHTML = callsHTML();
@@ -424,7 +427,20 @@ function addListHTML() {
 }
 
 /* chat */
-let openId = null;
+let openId = null, keepFocus = false;
+function dayLabel(t) {
+  const d = new Date(t), today = new Date(), y = new Date(); y.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'היום';
+  if (d.toDateString() === y.toDateString()) return 'אתמול';
+  return d.toLocaleDateString('he-IL', {day:'numeric', month:'long'});
+}
+function unread() { return Object.keys(S.chats).filter(id => friend(id)).reduce((n, id) => n + S.chats[id].filter(m => m.from === 'them' && !m.seen).length, 0); }
+function badge() {
+  const b = document.querySelector('#nav [data-v=chats]'); if (!b) return;
+  b.querySelector('.badge')?.remove();
+  const n = unread();
+  if (n) b.insertAdjacentHTML('beforeend', `<span class="badge nb">${n}</span>`);
+}
 const tickHTML = s => s === 0
   ? `<span class="tick" aria-label="נשלחה">${icon('tick')}</span>`
   : `<span class="tick ${s === 2 ? 'read' : ''}" aria-label="${s === 2 ? 'נקראה' : 'הגיעה'}">${icon('ticks')}</span>`;
@@ -448,8 +464,12 @@ function openChat(id) {
 }
 function drawMsgs(typing) {
   const box = $('#msgs'); if (!box || !openId) return;
-  box.innerHTML = `<div class="day">היום</div>` + S.chats[openId].map(m =>
-    `<div class="b ${m.from}">${esc(m.text)}<div class="t">${m.fx ? `<span class="fx">${EFFECTS.find(x => x.id === m.fx).e}</span>` : ''}${hhmm(m.t)}${m.from === 'me' ? tickHTML(m.s) : ''}</div></div>`).join('') +
+  let last = '';
+  box.innerHTML = S.chats[openId].map(m => {
+    const d = dayLabel(m.t), sep = d !== last ? `<div class="day">${d}</div>` : '';
+    last = d;
+    return sep + `<div class="b ${m.from}">${esc(m.text)}<div class="t">${m.fx ? `<span class="fx">${EFFECTS.find(x => x.id === m.fx).e}</span>` : ''}${hhmm(m.t)}${m.from === 'me' ? tickHTML(m.s) : ''}</div></div>`;
+  }).join('') +
     (typing ? `<div class="typing" aria-label="מקליד"><i></i><i></i><i></i></div>` : '');
   box.scrollTop = box.scrollHeight;
 }
@@ -460,7 +480,9 @@ function bindSend() {
   txt.addEventListener('input', () => { txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, 120) + 'px'; });
   txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
   btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('mousedown', e => e.preventDefault());
   btn.addEventListener('pointerdown', e => {
+    keepFocus = document.activeElement === txt;
     if (!txt.value.trim()) return;
     audio();
     opened = false;
@@ -473,7 +495,9 @@ function bindSend() {
     if (!opened) send();
   };
   btn.addEventListener('pointerup', end);
-  btn.addEventListener('pointerleave', () => { if (timer) { clearTimeout(timer); timer = null; btn.classList.remove('hold'); } });
+  const cancel = () => { if (timer) { clearTimeout(timer); timer = null; btn.classList.remove('hold'); } };
+  btn.addEventListener('pointerleave', cancel);
+  btn.addEventListener('pointercancel', cancel);
   btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); send(); } });
 }
 
@@ -492,8 +516,9 @@ function send(fx) {
   const id = openId, p = friend(id);
   const m = {from:'me', text, t: now(), s:0, fx: fx || null};
   S.chats[id].push(m); txt.value = ''; txt.style.height = 'auto'; save(); drawMsgs();
-  setTimeout(() => { m.s = 1; save(); if (openId === id) drawMsgs(); }, 700);
+  if (keepFocus) txt.focus();
   if (!p.online) return;
+  setTimeout(() => { m.s = 1; save(); if (openId === id) drawMsgs(); }, 700);
   setTimeout(() => {
     m.s = 2; save(); if (openId === id) drawMsgs();
     if (m.fx && openId === id) { play(m.fx); toast('ככה זה נראה אצל ' + p.name); }
@@ -504,14 +529,17 @@ function send(fx) {
     if (Math.random() < .25) r.fx = EFFECTS[Math.floor(Math.random() * EFFECTS.length)].id;
     S.chats[id].push(r); save();
     if (openId === id) { drawMsgs(); if (r.fx) play(r.fx); }
-    else toast(p.name + ': ' + r.text);
+    else { toast(p.name + ': ' + r.text); if (view === 'chats') draw(); else badge(); }
   }, 5600);
 }
 
 /* calls */
 let callTimer = null, callStart = 0;
+let cur = null;
 function openCall(id, incoming) {
+  if ($('#call')) return;
   const p = friend(id); audio();
+  cur = {id, incoming, live:false};
   $('#layer').insertAdjacentHTML('beforeend', `<div class="call" id="call">
     <div><div class="ring">${av({name:p.name}, 'lg')}</div><h2>${esc(p.name)}</h2>
       <div class="st" id="cst">${incoming ? 'מתקשר/ת אלייך...' : 'מצלצל...'}</div></div>
@@ -530,6 +558,7 @@ const liveBtns = () => `<button class="cb" data-act="mute"><i>${icon('mic')}</i>
   <button class="cb" data-act="spk"><i>${icon('speaker')}</i>רמקול</button>`;
 function connect(id, dir) {
   stopRing(); clearTimeout(callTimer);
+  if (cur) cur.live = true;
   S.calls.push({fid:id, dir, t: now()}); save();
   const c = $('#call'); if (!c) return;
   c.classList.add('live'); $('#cbtns').innerHTML = liveBtns();
@@ -545,6 +574,8 @@ function missed(id) {
 }
 function endCall() {
   stopRing(); clearTimeout(callTimer); clearInterval(callTimer);
+  if (cur && cur.incoming && !cur.live) { S.calls.push({fid:cur.id, dir:'missed', t: now()}); save(); }
+  cur = null;
   const c = $('#call'); if (c) c.remove();
   if (view === 'calls' && !openId) draw();
 }
@@ -588,6 +619,12 @@ document.addEventListener('click', e => {
   if (a === 'fx') { $('#fxmenu').remove(); send(b.dataset.fx); }
   if (a === 'fxclose') $('#fxmenu').remove();
   if (a === 'logout') { S.me = null; save(); start(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const m = $('#fxmenu');
+  if (m) m.remove();
+  else if (!$('#call') && $('#layer').innerHTML) { $('#layer').innerHTML = ''; openId = null; filter = ''; draw(); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'st') { S.status = e.target.value.trim() || 'זמין/ה'; save(); draw(); } });
 
