@@ -229,6 +229,22 @@ body.night .bg-lav{background:#1d1433}body.night .bg-mint{background:#0e231d}bod
 mark{background:#ffe27a;color:#17121f;border-radius:3px;padding:0 1px}
 mark.cur{background:#ff9f1c}
 .bar .ib{width:40px}
+.dndrow{display:flex;align-items:center;gap:12px}
+.dndrow>div{flex:1}
+.dndsub{font-size:13px;color:var(--muted)}
+.sw{width:56px;height:32px;min-height:0;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw i{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:right .2s}
+.sw[aria-checked=true]{background:var(--brand)}
+.sw[aria-checked=true] i{right:27px}
+.dndtimes{display:flex;gap:10px;margin-top:12px}
+.dndtimes.off{opacity:.45;pointer-events:none}
+.dndtimes label{flex:1;display:flex;align-items:center;gap:8px;margin:0;color:var(--ink);font-size:15px}
+.dndtimes input{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
+.dndbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 16px;padding:6px 12px;width:calc(100% - 32px);min-height:40px;background:var(--soft);color:var(--brand);font-weight:600;font-size:15px;border-radius:12px}
+.dndbar svg{width:18px;height:18px}
+.quiet{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;color:#e5dcff;font-size:15px;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px}
+.quiet svg{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
 .toast{position:absolute;bottom:110px;left:50%;transform:translate(-50%,12px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;transition:transform .3s,opacity .3s,visibility .3s;max-width:90%;width:max-content;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
@@ -302,6 +318,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   </defs>
 </svg>
 
@@ -361,6 +378,15 @@ let S;
 try { S = JSON.parse(localStorage.getItem('matecall')) || fresh(); } catch { S = fresh(); }
 const save = () => { try { localStorage.setItem('matecall', JSON.stringify(S)); } catch {} };
 const friend = id => S.friends.find(f => f.id === id);
+
+/* do not disturb */
+S.dnd = S.dnd || {on:false, from:'22:00', to:'07:00'};
+function dndActive() {
+  if (!S.dnd.on) return false;
+  const m = t => { const [h, n] = t.split(':').map(Number); return h * 60 + n; };
+  const d = new Date(), x = d.getHours() * 60 + d.getMinutes(), a = m(S.dnd.from), b = m(S.dnd.to);
+  return a === b ? true : a < b ? x >= a && x < b : x >= a || x < b;
+}
 
 /* theme by time of day */
 function applyTheme() {
@@ -429,6 +455,7 @@ const head = (title, extra = '') => `<div class="top"><svg class="logo" viewBox=
 
 function contactsHTML() {
   return head('אנשי קשר', `<button class="pill" data-act="addview">${icon('add')}הוספת חבר</button>`) +
+    (dndActive() ? `<button class="dndbar" data-act="go-settings">${icon('moon')}לא להפריע פעיל עד ${S.dnd.to}</button>` : '') +
     `<label class="search">${icon('search')}<input id="q" placeholder="חיפוש" aria-label="חיפוש חברים"></label>
     <div class="tabs" role="tablist">
       <button role="tab" data-act="tab" data-tab="all" aria-selected="${S.tab === 'all'}">הכול</button>
@@ -492,6 +519,9 @@ function settingsHTML() {
       <button data-act="theme" data-t="day" aria-pressed="${t === 'day'}">תמיד בהיר</button>
       <button data-act="theme" data-t="night" aria-pressed="${t === 'night'}">תמיד כהה</button></div>
       <div style="font-size:13px;color:var(--muted);margin-top:8px">לפי השעה: בהיר מ-6 בבוקר, כהה מ-7 בערב</div></div>
+    <div class="card"><div class="dndrow"><div><b>לא להפריע</b><div class="dndsub">${dndActive() ? 'פעיל עכשיו: שיחות לא יצלצלו' : 'בשעות האלה שיחות מגיעות בלי צלצול'}</div></div>
+      <button class="sw" data-act="dnd" role="switch" aria-checked="${S.dnd.on}" aria-label="לא להפריע"><i></i></button></div>
+      <div class="dndtimes${S.dnd.on ? '' : ' off'}"><label>מ-<input type="time" id="dndFrom" value="${S.dnd.from}"></label><label>עד<input type="time" id="dndTo" value="${S.dnd.to}"></label></div></div>
     <div class="card"><button class="wide" data-act="testcall">${icon('phone')}לנסות שיחה נכנסת</button></div>
     <div class="card"><button class="wide out" data-act="logout">יציאה</button></div>
   </div>`;
@@ -908,12 +938,12 @@ function openCall(id, incoming) {
   cur = {id, incoming, live:false};
   $('#layer').insertAdjacentHTML('beforeend', `<div class="call" id="call">
     <div><div class="ring">${av({name:p.name}, 'lg')}</div><h2>${esc(p.name)}</h2>
-      <div class="st" id="cst">${incoming ? 'מתקשר/ת אלייך...' : 'מצלצל...'}</div></div>
+      <div class="st" id="cst">${incoming ? 'מתקשר/ת אלייך...' : 'מצלצל...'}</div>${incoming && dndActive() ? `<div class="quiet">${icon('moon')}בשקט, כי מצב לא להפריע פעיל</div>` : ''}</div>
     <div class="demo">דוגמה בלבד: הקול עצמו יעבור אחרי שנחבר את האתר לחשבון</div>
     <div class="cbtns" id="cbtns">${incoming
       ? `<button class="cb red" data-act="hang">${'<i>' + icon('phone') + '</i>'}דחייה</button><button class="cb green" data-act="answer" data-id="${id}"><i>${icon('phone')}</i>מענה</button>`
       : liveBtns()}</div></div>`);
-  if (incoming) startRing(true);
+  if (incoming) { if (!dndActive()) startRing(true); }
   else {
     startRing(false);
     callTimer = setTimeout(() => p.online ? connect(id, 'out') : missed(id), 4000);
@@ -953,6 +983,8 @@ document.addEventListener('click', e => {
   if (a === 'addview') openAdd();
   if (a === 'close') closeLayer();
   if (a === 'sheetclose') closeSheet();
+  if (a === 'dnd') { S.dnd.on = !S.dnd.on; save(); draw(); toast(S.dnd.on ? 'מצב לא להפריע הופעל' : 'מצב לא להפריע כבוי'); }
+  if (a === 'go-settings') go('settings');
   if (a === 'search') openSearch();
   if (a === 'sclose') closeSearch();
   if (a === 'sprev') { si--; markHit(); }
@@ -1020,6 +1052,11 @@ document.addEventListener('keydown', e => {
 });
 function closeLayer() { stopRec(true); stopAll(); closeSheet(); $('#layer').innerHTML = ''; openId = null; editing = null; sq = ''; filter = ''; draw(); }
 document.addEventListener('change', e => { if (e.target.id === 'photoIn') setPhoto(e); });
+document.addEventListener('change', e => {
+  if (e.target.id !== 'dndFrom' && e.target.id !== 'dndTo') return;
+  if (!/^\d\d:\d\d$/.test(e.target.value)) return;
+  S.dnd[e.target.id === 'dndFrom' ? 'from' : 'to'] = e.target.value; save(); draw();
+});
 document.addEventListener('change', e => { if (e.target.id === 'st') { S.status = e.target.value.trim() || 'זמין/ה'; save(); draw(); } });
 
 /* effects */
