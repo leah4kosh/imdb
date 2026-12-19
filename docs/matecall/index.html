@@ -135,7 +135,20 @@ nav button{position:relative}
 .call h2{margin:22px 0 4px;font-size:34px;line-height:1.1}
 .call .st{color:#cdb8ff;font-size:18px}
 .call .demo{font-size:13px;color:#a998cf;max-width:300px}
-.cbtns{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.cbtns{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2}
+.call>div{position:relative;z-index:2}
+.call video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.call.vid video#remote{opacity:1;pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0}
+.call.vid video#local{opacity:1;position:absolute;top:16px;left:16px;width:96px;height:136px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.7);z-index:3;transform:scaleX(-1);background:#2a1760}
+.call.vid video#local.back{transform:none}
+.call.vid.live .ring,.call.vid.live h2{display:none}
+.call.vid.live .st{background:rgba(0,0,0,.45);padding:4px 12px;border-radius:20px}
+.call.vid.live::after{content:"";position:absolute;inset:auto 0 0;height:220px;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:1}
+.b .callmsg{display:flex;align-items:center;gap:10px;font:inherit;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer;text-align:start}
+.b .callmsg>span:first-child{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(123,60,240,.15);flex:none}
+.b .callmsg .i{width:20px;height:20px}
+.b .callmsg.missed>span:first-child{background:rgba(229,72,77,.15);color:var(--danger)}
+.b .callmsg small{display:block;color:var(--muted);font-size:13px}
 .cb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:#e5dcff}
 .cb i{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14)}
 .cb i svg{width:30px;height:30px}
@@ -324,6 +337,9 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></symbol>
+    <symbol id="i-videooff" viewBox="0 0 24 24"><path d="M16 10l6-3v10l-6-3M2 8a2 2 0 0 1 2-2h7M16 13v2a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9M3 3l18 18"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1M15 10v2h-2M9 16v-2h2"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   </defs>
 </svg>
@@ -467,7 +483,17 @@ function startRing(loud) {
   ringTimer = setInterval(once, loud ? 1600 : 3000);
 }
 function stopRing() { clearInterval(ringTimer); ringTimer = null; }
-const ding = () => { if (!dndActive()) { audio(); beep(1046, 1568, .12, .15); } };
+/* sound for a new message: a short two-note "pop", softer when the chat is already open */
+function msgSound(soft) {
+  if (dndActive() || !audio()) return;
+  const t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+  const v = soft ? .12 : .3;
+  [[880, 0], [1320, .09]].forEach(([f, d]) => {
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(t + d); o.stop(t + d + .14);
+  });
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+}
+const ding = () => msgSound(false);
 
 /* ---------- start: sign in, then show login or the app ---------- */
 function show(which) {
@@ -650,6 +676,7 @@ function preview(m) {
   if (m.type === 'voice') return '🎤 הודעה קולית';
   if (m.type === 'image') return m.gif ? 'GIF' : '📷 תמונה';
   if (m.type === 'sticker') return (m.text || '') + ' סטיקר';
+  if (m.type === 'call') return (m.video ? '🎥 ' : '📞 ') + (m.dur ? 'שיחה ' + mmss(m.dur) : 'שיחה שלא נענתה');
   return m.text || '';
 }
 function chatsHTML() {
@@ -759,7 +786,8 @@ function openChat(other) {
     <div class="bar"><button class="ib" data-act="close" aria-label="חזרה">${icon('back')}</button>
       <span id="hav">${av(p, 'sm')}</span><div class="who"><b>${esc(p.name)}</b><span id="hseen">${seenText(p)}</span></div>
       <button class="ib" data-act="search" aria-label="חיפוש בצ'אט">${icon('search')}</button>
-      <button class="ib" data-act="call" data-id="${other}" aria-label="להתקשר">${icon('phone')}</button>
+      <button class="ib" data-act="vcall" data-id="${other}" aria-label="שיחת וידאו">${icon('video')}</button>
+      <button class="ib" data-act="call" data-id="${other}" aria-label="שיחה קולית">${icon('phone')}</button>
       <button class="ib" data-act="more" aria-label="עוד אפשרויות">${icon('more')}</button></div>
     <div class="sbar hidden" id="sbar"><input id="sq" placeholder="חיפוש בצ'אט" aria-label="חיפוש בצ'אט"><span id="scount"></span>
       <button class="ib" data-act="sprev" aria-label="תוצאה קודמת">${icon('up')}</button><button class="ib" data-act="snext" aria-label="תוצאה הבאה">${icon('down')}</button>
@@ -788,7 +816,7 @@ function openChat(other) {
     } else {
       const withFx = theirs.filter(m => m.fx).at(-1);
       if (withFx) play(withFx.fx);
-      if (theirs.length) hideTyping();
+      if (theirs.length) { hideTyping(); if (theirs.some(m => m.type !== 'call')) msgSound(true); }
     }
     drawMsgs();
     markRead();
@@ -818,6 +846,11 @@ function hideTyping() { clearTimeout(typingTimer); $('#typing')?.remove(); }
 
 function bodyHTML(m) {
   if (m.deleted) return `<span class="del">ההודעה נמחקה</span>`;
+  if (m.type === 'call') {
+    const mine = m.from === me, missed = !m.dur;
+    const title = (m.video ? 'שיחת וידאו' : 'שיחה קולית') + (missed ? (mine ? ' · אין תשובה' : ' · לא נענתה') : '');
+    return `<button class="callmsg${missed ? ' missed' : ''}" data-act="${m.video ? 'vcall' : 'call'}" data-id="${chats[openId]?.other}" aria-label="להתקשר שוב"><span>${icon(m.video ? 'video' : 'phone')}</span><span>${title}<small>${missed ? 'לחצי כדי להתקשר שוב' : mmss(m.dur)}</small></span></button>`;
+  }
   if (m.type === 'sticker') return `<span class="stk a-${esc(m.anim)}" role="img" aria-label="סטיקר">${esc(m.text)}</span>`;
   if (m.type === 'image') return isPhoto(m.media) ? `<button class="pic" data-act="viewpic" data-mid="${m.id}" aria-label="פתיחת תמונה"><img src="${m.media}" alt=""></button>` : '<span class="del">התמונה לא נמצאה</span>';
   if (m.type === 'voice') {
@@ -1102,18 +1135,37 @@ let cur = null;     // the call on screen
 const handled = new Set();
 function logCall(u, dir) { P.calls.push({uid: u, dir, t: now()}); P.calls = P.calls.slice(-200); savePrefs(); if (view === 'calls') draw(); }
 
-function callUI(other, incoming) {
+function callUI(other, incoming, video) {
   const p = person(other);
-  $('#layer').insertAdjacentHTML('beforeend', `<div class="call" id="call">
+  $('#layer').insertAdjacentHTML('beforeend', `<div class="call${video ? ' vid' : ''}" id="call"><video id="local" autoplay playsinline muted></video>
     <div><div class="ring">${av({name: p.name, photo: p.photo}, 'lg')}</div><h2>${esc(p.name)}</h2>
-      <div class="st" id="cst">${incoming ? 'מתקשר/ת אלייך...' : 'מתקשרת...'}</div>${incoming && dndActive() ? `<div class="quiet">${icon('moon')}בשקט, כי מצב לא להפריע פעיל</div>` : ''}</div>
+      <div class="st" id="cst">${incoming ? (video ? 'שיחת וידאו נכנסת...' : 'מתקשר/ת אלייך...') : 'מתקשרת...'}</div>${incoming && dndActive() ? `<div class="quiet">${icon('moon')}בשקט, כי מצב לא להפריע פעיל</div>` : ''}</div>
     <div></div>
     <div class="cbtns" id="cbtns">${incoming
       ? `<button class="cb red" data-act="decline-call"><i>${icon('phone')}</i>דחייה</button><button class="cb green" data-act="answer"><i>${icon('phone')}</i>מענה</button>`
-      : liveBtns()}</div><audio id="remote" autoplay playsinline></audio></div>`);
+      : liveBtns(video)}</div><video id="remote" autoplay playsinline></video></div>`);
 }
-const liveBtns = () => `<button class="cb" data-act="mute"><i>${icon('mic')}</i>השתקה</button>
+const liveBtns = video => `<button class="cb" data-act="mute"><i>${icon('mic')}</i>השתקה</button>
+  ${video ? `<button class="cb" data-act="cam"><i>${icon('videooff')}</i>מצלמה</button><button class="cb" data-act="flip"><i>${icon('flip')}</i>החלפה</button>` : ''}
   <button class="cb red" data-act="hang"><i>${icon('phone')}</i>ניתוק</button>`;
+function showLocal() { const v = $('#local'); if (v && cur?.stream) { v.srcObject = cur.stream; v.play().catch(() => {}); } }
+function toggleCam(b) {
+  const t = cur?.stream?.getVideoTracks()[0]; if (!t) return;
+  t.enabled = !t.enabled; b.classList.toggle('on', !t.enabled);
+}
+async function flipCam() {
+  if (!cur?.stream || !cur.pc) return;
+  cur.facing = cur.facing === 'environment' ? 'user' : 'environment';
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({video: {facingMode: cur.facing, width: {ideal: 640}, height: {ideal: 480}}});
+    const nt = s.getVideoTracks()[0], old = cur.stream.getVideoTracks()[0];
+    nt.enabled = old ? old.enabled : true;
+    await cur.pc.getSenders().find(x => x.track && x.track.kind === 'video')?.replaceTrack(nt);
+    if (old) { cur.stream.removeTrack(old); old.stop(); }
+    cur.stream.addTrack(nt); showLocal();
+    $('#local')?.classList.toggle('back', cur.facing === 'environment');
+  } catch { toast('לא הצלחתי להחליף מצלמה'); }
+}
 function setSt(t) { const s = $('#cst'); if (s) s.textContent = t; }
 
 function newPC(callRef, mine, theirs) {
@@ -1135,28 +1187,33 @@ function newPC(callRef, mine, theirs) {
   })));
   return pc;
 }
-async function mic() {
-  try { return await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }
+async function mic(video) {
+  const audioC = {echoCancellation: true, noiseSuppression: true};
+  if (video) {
+    try { return await navigator.mediaDevices.getUserMedia({audio: audioC, video: {facingMode: 'user', width: {ideal: 640}, height: {ideal: 480}}}); }
+    catch { toast('אין גישה למצלמה, ממשיכים רק בקול'); }
+  }
+  try { return await navigator.mediaDevices.getUserMedia({audio: audioC}); }
   catch { toast('צריך לאשר גישה למיקרופון כדי לדבר'); return null; }
 }
-async function startCall(other) {
+async function startCall(other, video) {
   if (cur) return;
   const c = chatOf(other); if (!c) return;
   audio();
   const id = uid(), chatRef = doc(db, 'chats', c.id), callRef = doc(chatRef, 'calls', id);
-  cur = {id, chatId: c.id, other, incoming: false, live: false, unsubs: [], stream: null, pc: null};
-  callUI(other, false);
+  cur = {id, chatId: c.id, other, incoming: false, live: false, unsubs: [], stream: null, pc: null, video};
+  callUI(other, false, video);
   startRing(false);
-  const stream = await mic();
+  const stream = await mic(video);
   if (!stream || !cur || cur.id !== id) { stream?.getTracks().forEach(t => t.stop()); return endLocal(); }
-  cur.stream = stream;
+  cur.stream = stream; showLocal();
   const pc = cur.pc = newPC(callRef, 'caller', 'callee');
   stream.getTracks().forEach(t => pc.addTrack(t, stream));
   const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
   try {
     await setDoc(callRef, {from: me, offer: {type: offer.type, sdp: offer.sdp}, t: serverTimestamp()});
-    await updateDoc(chatRef, {call: {id, from: me, state: 'ringing', t: serverTimestamp()}});
+    await updateDoc(chatRef, {call: {id, from: me, state: 'ringing', video: !!video, t: serverTimestamp()}});
   } catch (e) { console.error(e); toast('לא הצלחתי להתקשר'); return endLocal(); }
   setSt(person(other).on ? 'מצלצל...' : 'מתקשרת... (החבר/ה לא מחובר/ת כרגע)');
   cur.unsubs.push(onSnapshot(callRef, s => {
@@ -1171,11 +1228,11 @@ function callChanged(c) {
   if (call.state === 'ringing' && call.from !== me && !handled.has(call.id) && now() - ms(call.t) < 45e3) {
     handled.add(call.id);
     if (cur) { updateDoc(doc(db, 'chats', c.id), {'call.state': 'busy'}).catch(() => {}); return; }
-    cur = {id: call.id, chatId: c.id, other: c.other, incoming: true, live: false, unsubs: [], stream: null, pc: null};
-    callUI(c.other, true);
+    cur = {id: call.id, chatId: c.id, other: c.other, incoming: true, live: false, unsubs: [], stream: null, pc: null, video: !!call.video};
+    callUI(c.other, true, !!call.video);
     if (!dndActive()) startRing(true);
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-      try { new Notification('MateCall', {body: person(c.other).name + ' מתקשר/ת אלייך'}); } catch {}
+      try { new Notification('MateCall', {body: person(c.other).name + (call.video ? ' בשיחת וידאו' : ' מתקשר/ת אלייך')}); } catch {}
     }
     return;
   }
@@ -1184,6 +1241,7 @@ function callChanged(c) {
       if (cur.incoming) logCall(cur.other, 'missed');
       else if (call.state !== 'missed') logCall(cur.other, 'out');
     }
+    cur.endState = call.state;
     setSt({declined: 'השיחה נדחתה', busy: 'החבר/ה בשיחה אחרת', missed: 'אין תשובה', ended: 'השיחה הסתיימה'}[call.state]);
     setTimeout(endLocal, 1200);
     stopRing();
@@ -1194,10 +1252,10 @@ async function answer() {
   stopRing();
   const {id, chatId} = cur, chatRef = doc(db, 'chats', chatId), callRef = doc(chatRef, 'calls', id);
   setSt('מתחברת...');
-  $('#cbtns').innerHTML = liveBtns();
-  const stream = await mic();
+  $('#cbtns').innerHTML = liveBtns(cur.video);
+  const stream = await mic(cur.video);
   if (!stream || !cur) { stream?.getTracks().forEach(t => t.stop()); return hangUp('declined'); }
-  cur.stream = stream;
+  cur.stream = stream; showLocal();
   const pc = cur.pc = newPC(callRef, 'callee', 'caller');
   stream.getTracks().forEach(t => pc.addTrack(t, stream));
   try {
@@ -1214,7 +1272,7 @@ function liveTimer() {
   cur.live = true; stopRing(); clearTimeout(cur.timeout);
   logCall(cur.other, cur.incoming ? 'in' : 'out');
   $('#call')?.classList.add('live');
-  const t0 = now();
+  const t0 = cur.t0 = now();
   const tick = () => { const s = Math.floor((now() - t0) / 1000); setSt('בשיחה ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')); };
   tick(); cur.clock = setInterval(tick, 1000);
 }
@@ -1228,6 +1286,7 @@ function hangUp(state) {
 function endLocal() {
   stopRing();
   const c = cur; cur = null;
+  if (c && !c.incoming && !c.noted && c.pc) { c.noted = true; noteCall(c); }
   if (c) {
     clearTimeout(c.timeout); clearInterval(c.clock);
     c.unsubs.forEach(u => u());
@@ -1238,6 +1297,17 @@ function endLocal() {
   if (view === 'calls' && !openId) draw();
 }
 addEventListener('pagehide', () => { if (cur) hangUp('ended'); });
+/* the caller writes the call into the chat when it ends */
+function noteCall(c) {
+  const dur = c.t0 ? Math.max(1, Math.round((now() - c.t0) / 1000)) : 0;
+  const m = {from: me, t: serverTimestamp(), type: 'call', video: !!c.video, dur};
+  const b = writeBatch(db);
+  b.set(doc(collection(db, 'chats', c.chatId, 'messages')), m);
+  const upd = {last: {text: preview(m), from: me, t: serverTimestamp(), type: 'call'}};
+  if (!dur) upd['unread.' + c.other] = increment(1);
+  b.update(doc(db, 'chats', c.chatId), upd);
+  b.commit().catch(e => console.error(e));
+}
 
 /* ---------- clicks ---------- */
 document.addEventListener('click', e => {
@@ -1248,7 +1318,10 @@ document.addEventListener('click', e => {
   if (a === 'sheetclose') closeSheet();
   if (a === 'tab') { P.tab = b.dataset.tab; savePrefs(); draw(); }
   if (a === 'chat') openChat(id);
-  if (a === 'call') startCall(id);
+  if (a === 'call') startCall(id, false);
+  if (a === 'vcall') startCall(id, true);
+  if (a === 'cam') toggleCam(b);
+  if (a === 'flip') flipCam();
   if (a === 'request') sendRequest(id);
   if (a === 'accept') accept(id);
   if (a === 'decline') deleteDoc(doc(db, 'requests', id)).catch(() => toast('משהו השתבש'));
