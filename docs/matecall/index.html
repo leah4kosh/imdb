@@ -28,7 +28,19 @@ button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14p
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .app{position:relative;max-width:480px;height:100%;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
-@media(min-width:520px){body{background:var(--soft)}.app{box-shadow:var(--shadow)}}
+@media(min-width:520px) and (max-width:899px){body{background:var(--soft)}.app{box-shadow:var(--shadow)}}
+#welcome{display:none}
+/* computer: full screen, friends on the side and the chat next to them */
+@media(min-width:900px){
+  .app{max-width:none}
+  #main{width:400px;border-inline-end:1px solid var(--line)}
+  #layer>.layer{position:absolute;top:0;bottom:0;left:0;right:400px;inset-inline-start:400px;inset-inline-end:0;width:auto}
+  .app:has(#layer:empty) #welcome{display:flex}
+  #welcome{position:absolute;top:0;bottom:0;inset-inline-start:400px;inset-inline-end:0;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--soft);color:var(--muted);text-align:center;padding:24px}
+  #welcome svg{width:110px;height:110px}
+  #welcome h2{margin:6px 0 0;color:var(--ink);font-size:28px}
+  .b{max-width:min(70%,560px)}
+}
 .hidden{display:none!important}
 
 /* login */
@@ -295,6 +307,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     </nav>
   </section>
 
+  <div id="welcome"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>MateCall</h2><p>בחרי חבר מהרשימה כדי לכתוב או להתקשר</p></div>
   <div id="layer"></div>
   <div id="toast" class="toast" role="status"></div>
   <canvas id="fx"></canvas>
