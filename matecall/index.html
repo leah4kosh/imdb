@@ -281,7 +281,31 @@ nav button{position:relative}
 .viewer{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center}
 .viewer img{max-width:100%;max-height:100%}
 .vx{position:absolute;top:12px;inset-inline-start:12px;color:#fff;background:rgba(255,255,255,.15)}
-.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.av.sh-square{border-radius:28%}
+.av.sh-leaf{border-radius:50% 12% 50% 12%}
+.av.sh-blob{border-radius:62% 38% 46% 54% / 48% 58% 42% 52%}
+.av.emo{font-size:30px}.av.sm.emo{font-size:22px}.av.lg.emo{font-size:66px}
+.av.long{font-size:14px}.av.sm.long{font-size:11px}.av.lg.long{font-size:30px}
+.av.ft-reg{font-weight:400}.av.ft-bold{font-weight:800}.av.ft-hand{font-family:'Comic Sans MS','Segoe Print','Chalkboard SE',cursive;font-weight:700}.av.ft-serif{font-family:Georgia,'Times New Roman',serif;font-weight:700}
+.av.rg-brand{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--brand)}
+.av.rg-gold{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #f5b400}
+.av.rg-white{box-shadow:0 0 0 3px #fff,0 2px 10px rgba(0,0,0,.25)}
+.av.rg-rainbow::before{content:"";position:absolute;inset:-5px;border-radius:inherit;background:conic-gradient(#ff5fa2,#ffc83d,#22c55e,#38bdf8,#8f5cff,#ff5fa2);z-index:-1;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.av.rg-rainbow{isolation:isolate}
+.av.lg.rg-brand,.av.lg.rg-gold{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--brand)}
+.av.lg.rg-gold{box-shadow:0 0 0 4px var(--bg),0 0 0 8px #f5b400}
+.avpre{display:flex;justify-content:center;padding:10px 0 16px}
+.avopts{display:flex;flex-wrap:wrap;gap:10px}
+.avopts.sw-colors button{width:40px;height:40px;min-height:0;border-radius:50%;border:3px solid transparent;padding:0}
+.avopts.sw-colors button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+.avopts.emos button{width:44px;height:44px;font-size:24px;background:var(--bg);border-radius:12px;border:2px solid transparent;padding:0}
+.avopts.emos button[aria-pressed=true]{border-color:var(--brand)}
+.avshapes button{width:56px;height:56px;padding:0;background:var(--bg);border-radius:14px;display:grid;place-items:center;border:2px solid transparent}
+.avshapes button[aria-pressed=true]{border-color:var(--brand)}
+.avshapes .av{width:34px;height:34px;font-size:13px}
+.card label.mt{margin-top:16px}
+.photonote{font-size:13px;color:var(--muted);margin-top:8px}
 .photobtns{display:flex;gap:8px;margin-top:10px}
 .sgroup{margin:18px 20px 2px;font-size:14px;font-weight:700;color:var(--brand)}
 .card .srow{display:flex;align-items:center;gap:12px;padding:6px 0}
@@ -480,7 +504,23 @@ const colors = ['#7b3cf0','#d6409f','#0f9d8a','#e8833a','#2f6fe4','#c2410c','#7c
 const colorOf = name => colors[[...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
 const initials = name => String(name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('');
 const isPhoto = v => typeof v === 'string' && v.startsWith('data:image/');
-const av = (p, cls = '') => `<span class="av ${cls}" style="background:${colorOf(p.name)}">${isPhoto(p.photo) ? `<img src="${p.photo}" alt="">` : esc(initials(p.name))}${p.on ? '<span class="dot" aria-label="מחובר"></span>' : ''}</span>`;
+/* name picture: everyone can choose its color, shape, frame, letters or an emoji */
+const AVC = [['purple','#7b3cf0','#fff'],['pink','#d6409f','#fff'],['teal','#0f9d8a','#fff'],['orange','#e8833a','#fff'],['blue','#2f6fe4','#fff'],['red','#e5484d','#fff'],['black','#17121f','#fff'],
+  ['mint','#9be7c4','#0b3b2a'],['yellow','#ffd23f','#4a3500'],['sky','#a5d8ff','#0b2a4a'],['peach','#ffc4a8','#5a2410'],['lilac','#d9c6ff','#33145f'],
+  ['sunset','linear-gradient(135deg,#ff9a3d,#ff4f9a)','#fff'],['ocean','linear-gradient(135deg,#38bdf8,#6a2bd9)','#fff'],['candy','linear-gradient(135deg,#ffb3d9,#b893ff)','#3a1050'],
+  ['lime','linear-gradient(135deg,#bef264,#0f9d8a)','#08321f'],['fire','linear-gradient(135deg,#ffd23f,#e5484d)','#fff'],['night','linear-gradient(135deg,#1e1b4b,#7b3cf0)','#fff']];
+const AVE = ['😎','🦄','🐱','🐶','🦊','🐼','🐸','🐵','🦁','🐯','🐨','🐙','🌸','🌈','⭐','🔥','💜','🍕','🍩','⚽','🎮','🎧','👑','🦋'];
+function avLook(p) {
+  const s = p.av || {}, c = AVC.find(x => x[0] === s.color);
+  const bg = c ? c[1] : colorOf(p.name), fg = c ? c[2] : '#fff';
+  const words = String(p.name || '?').trim().split(/\s+/);
+  const txt = s.kind === 'emoji' && s.emoji ? s.emoji : s.kind === 'one' ? words[0][0] : s.kind === 'first' ? words[0].slice(0, 4) : initials(p.name);
+  return {bg, fg, txt, emoji: s.kind === 'emoji' && !!s.emoji, shape: s.shape || 'circle', ring: s.ring || 'none', font: s.font || 'bold', len: [...txt].length};
+}
+const av = (p, cls = '') => {
+  const L = avLook(p);
+  return `<span class="av ${cls} sh-${L.shape} rg-${L.ring} ft-${L.font}${L.emoji ? ' emo' : ''}${L.len > 2 && !L.emoji ? ' long' : ''}" style="background:${L.bg};color:${L.fg}">${isPhoto(p.photo) ? `<img src="${p.photo}" alt="">` : esc(L.txt)}${p.on ? '<span class="dot" aria-label="מחובר"></span>' : ''}</span>`;
+};
 const uid = () => Math.random().toString(36).slice(2, 10);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -513,7 +553,7 @@ let allUsers = [];
 const online = p => !!p && p.online !== false && now() - ms(p.lastActive) < 100e3;
 function person(id) {
   const u = users[id] || {};
-  return {id, name: u.name || '...', status: u.status || '', photo: u.photo, lastActive: u.lastActive, on: online(u), fav: !!P.fav[id]};
+  return {id, name: u.name || '...', status: u.status || '', photo: u.photo, av: u.av, lastActive: u.lastActive, on: online(u), fav: !!P.fav[id]};
 }
 const chatOf = other => Object.values(chats).find(c => c.other === other);
 const friends = () => [...new Set(Object.values(chats).map(c => c.other))].map(person);
@@ -851,10 +891,26 @@ function settingsHTML() {
   const accents = [['purple', '#6a2bd9', 'סגול'], ['pink', '#c0267a', 'ורוד'], ['blue', '#1f5fd6', 'כחול'], ['green', '#13855c', 'ירוק'], ['orange', '#c2560c', 'כתום']];
   const perm = 'Notification' in window ? Notification.permission : 'denied';
   return head('הגדרות') + `<div class="scroll">
-    <div class="card"><div style="display:flex;align-items:center;gap:14px">${av({name: ME.name, photo: ME.photo}, 'lg')}<div><b style="font-size:20px">${esc(ME.name)}</b><div style="color:var(--muted);font-size:14px">${esc(ME.status)}</div></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:14px">${av({name: ME.name, photo: ME.photo, av: ME.av}, 'lg')}<div><b style="font-size:20px">${esc(ME.name)}</b><div style="color:var(--muted);font-size:14px">${esc(ME.status)}</div></div></div>
       <div class="photobtns"><button data-act="photo">${icon('camera')}${isPhoto(ME.photo) ? 'החלפת תמונה' : 'הוספת תמונה'}</button>${isPhoto(ME.photo) ? '<button data-act="nophoto">הסרת התמונה</button>' : ''}</div>
       <input type="file" id="photoIn" accept="image/*" hidden>
       <label for="st" style="margin-top:14px">הסטטוס שלי</label><input class="field" id="st" maxlength="40" value="${esc(ME.status)}"></div>
+
+    <div class="sgroup">העיצוב של התמונה שלי</div>
+    <div class="card">${(() => {
+      const A = ME.av || {}, me2 = {name: ME.name, av: A};
+      const opt = (k, v, cur, inner, lbl) => `<button data-act="avset" data-k="${k}" data-v="${v}" aria-pressed="${cur === v}" aria-label="${lbl}">${inner}</button>`;
+      const words = ME.name.trim().split(/\s+/);
+      return `<div class="avpre">${av(me2, 'lg')}</div>
+      ${isPhoto(ME.photo) ? '<div class="photonote" style="margin:-6px 0 10px;text-align:center">יש לך תמונה, ולכן החברים רואים אותה. כדי שיראו את העיצוב, צריך להסיר את התמונה.</div>' : ''}
+      <label>מה כתוב בעיגול</label>${seg('avset', 'v', A.kind || 'init', [['init', initials(ME.name)], ['one', words[0][0]], ['first', words[0].slice(0, 4)], ['emoji', 'אימוג\'י']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="kind"')}
+      ${A.kind === 'emoji' ? `<label class="mt">בחרי אימוג'י</label><div class="avopts emos">${AVE.map(e => opt('emoji', e, A.emoji, e, 'אימוג\'י ' + e)).join('')}</div>` : ''}
+      <label class="mt">צבע</label><div class="avopts sw-colors">${AVC.map(([k, bg]) => `<button data-act="avset" data-k="color" data-v="${k}" aria-pressed="${(A.color || '') === k}" aria-label="צבע ${k}" style="background:${bg}"></button>`).join('')}</div>
+      <label class="mt">צורה</label><div class="avopts avshapes">${[['circle', 'עיגול'], ['square', 'ריבוע'], ['leaf', 'עלה'], ['blob', 'בועה']].map(([k, n]) => opt('shape', k, A.shape || 'circle', av({name: ME.name, av: {...A, shape: k, ring: 'none'}}), n)).join('')}</div>
+      <label class="mt">מסגרת</label>${seg('avset', 'v', A.ring || 'none', [['none', 'בלי'], ['brand', 'צבעונית'], ['gold', 'זהב'], ['white', 'לבנה'], ['rainbow', 'קשת']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="ring"')}
+      ${A.kind === 'emoji' ? '' : `<label class="mt">סוג הכתב</label>${seg('avset', 'v', A.font || 'bold', [['bold', 'עבה'], ['reg', 'רגיל'], ['hand', 'כתב יד'], ['serif', 'קלאסי']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="font"')}`}
+      <button class="wide" data-act="avreset" style="margin-top:16px">לחזור לעיצוב הרגיל</button>`;
+    })()}</div>
 
     <div class="sgroup">מראה</div>
     <div class="card"><label>יום ולילה</label>${seg('theme', 't', t, [['auto', 'לפי השעה'], ['day', 'תמיד בהיר'], ['night', 'תמיד כהה']])}
@@ -916,7 +972,7 @@ function addListHTML() {
     const btn = inc ? `<button class="add" data-act="accept" data-id="${esc(inc.id)}">אישור</button>`
       : isSent ? `<button class="add sent" disabled>נשלחה בקשה</button>`
       : `<button class="add" data-act="request" data-id="${p.id}">${icon('add')}הוספה</button>`;
-    return `<div class="row">${av({name: p.name, photo: p.photo})}<div class="txt"><span class="nm">${esc(p.name)}</span><span class="sub">${inc ? 'שלח/ה לך בקשה' : isSent ? 'מחכה לאישור' : 'עוד לא חברים'}</span></div>${btn}</div>`;
+    return `<div class="row">${av({name: p.name, photo: p.photo, av: p.av})}<div class="txt"><span class="nm">${esc(p.name)}</span><span class="sub">${inc ? 'שלח/ה לך בקשה' : isSent ? 'מחכה לאישור' : 'עוד לא חברים'}</span></div>${btn}</div>`;
   }).join('') : `<div class="empty">${f ? 'לא מצאנו אף אחד בשם הזה' : 'עוד אין כאן אנשים אחרים. שלחי לחברים את הקישור לאתר'}</div>`);
 }
 async function sendRequest(to) {
@@ -1321,7 +1377,7 @@ function logCall(u, dir) { P.calls.push({uid: u, dir, t: now()}); P.calls = P.ca
 function callUI(other, incoming, video) {
   const p = person(other);
   $('#layer').insertAdjacentHTML('beforeend', `<div class="call${video ? ' vid' : ''}" id="call"><video id="local" autoplay playsinline muted></video>
-    <div><div class="ring">${av({name: p.name, photo: p.photo}, 'lg')}</div><h2>${esc(p.name)}</h2>
+    <div><div class="ring">${av({name: p.name, photo: p.photo, av: p.av}, 'lg')}</div><h2>${esc(p.name)}</h2>
       <div class="st" id="cst">${incoming ? (video ? 'שיחת וידאו נכנסת...' : 'מתקשר/ת אלייך...') : 'מתקשרת...'}</div>${incoming && dndActive() ? `<div class="quiet">${icon('moon')}בשקט, כי מצב לא להפריע פעיל</div>` : ''}</div>
     <div></div>
     <div class="cbtns" id="cbtns">${incoming
@@ -1538,6 +1594,15 @@ document.addEventListener('click', e => {
   if (a === 'seen') updateDoc(doc(db, 'users', me), {hideSeen: !ME.hideSeen}).then(keepScroll).catch(() => toast('לא הצלחתי לשמור'));
   if (a === 'receipts') updateDoc(doc(db, 'users', me), {noReceipts: !ME.noReceipts}).then(keepScroll).catch(() => toast('לא הצלחתי לשמור'));
   if (a === 'clearcalls') sheet(`<h3>למחוק את רשימת השיחות?</h3><p>השיחות יימחקו רק מהרשימה אצלך. ההודעות בצ'אט יישארו</p><button class="mi danger" data-act="clearyes">${icon('trash')}כן, למחוק</button>`, 'מחיקת רשימת השיחות');
+  if (a === 'avset') {
+    const k = b.dataset.k, v = b.dataset.v;
+    ME.av = {...(ME.av || {}), [k]: v};
+    if (k === 'kind' && v === 'emoji' && !ME.av.emoji) ME.av.emoji = AVE[0];
+    if (k === 'emoji') ME.av.kind = 'emoji';
+    keepScroll();
+    updateDoc(doc(db, 'users', me), {av: ME.av}).catch(() => toast('לא הצלחתי לשמור'));
+  }
+  if (a === 'avreset') { ME.av = {}; keepScroll(); updateDoc(doc(db, 'users', me), {av: deleteField()}).catch(() => toast('לא הצלחתי לשמור')); }
   if (a === 'clearyes') { P.calls = []; savePrefs(); closeSheet(); toast('רשימת השיחות נמחקה'); }
   if (a === 'answer') answer();
   if (a === 'decline-call') hangUp('declined');
