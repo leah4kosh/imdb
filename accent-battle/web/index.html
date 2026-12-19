@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#1d2f7a,#0d1640);--card:light-dark(#fff,#18224f);--ink:light-dark(#0f1430,#f3f5ff);--soft:light-dark(#5a628a,#aab2e0);--red:#e63946;--blue:#2747c9;--gold:#ffc83d;--green:#1f9d55;--line:light-dark(#e3e6f3,#2b3670);--tint:light-dark(#f2f4ff,#0f1840)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{background:#0b062e}
 body{background:radial-gradient(circle at 0 28%,rgba(0,190,255,.32),transparent 38%),radial-gradient(circle at 100% 28%,rgba(255,40,210,.32),transparent 38%),linear-gradient(#1b0c58,#0b062e);background-attachment:fixed;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button{font:inherit;font-size:16px;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px;font-weight:600}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -90,7 +91,39 @@ dialog h2{margin:0 0 12px;font-size:24px}
 .avs button[aria-pressed=true]{outline:4px solid #ffd11a;outline-offset:2px}
 .avs img{width:100%;height:100%;border-radius:50%;display:block}
 .back{background:rgba(255,255,255,.14);color:#fff;margin-bottom:10px}
-#solo[hidden],#home[hidden]{display:none}
+#solo[hidden],#home[hidden],#room[hidden]{display:none}
+body.inroom #skip,body.inroom #next,body.inroom #result .verdict+button{display:none}
+#room{max-width:1000px;margin:auto;padding:14px 16px 40px;color:#fff}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.code{font-size:15px;opacity:.85}.code b{display:block;font-size:clamp(40px,9vw,60px);line-height:1;letter-spacing:6px;color:#ffd11a;direction:ltr}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.box{background:rgba(18,8,64,.8);border:2px solid #6f4fe0;border-radius:22px;padding:16px}
+.box h2{margin:0 0 10px;font-size:20px}
+.ppl{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+.pp{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;text-align:center;font-size:14px;font-weight:700}
+.pp img,.pp .ph{width:64px;height:64px;border-radius:50%;border:3px solid #8b63ff;object-fit:cover;background:#2a1680;display:grid;place-items:center;font-size:26px}
+.pp.done img,.pp.done .ph{border-color:#2ee59d}
+.pp small{font-weight:400;opacity:.8}
+.gold{background:#ffd11a;color:#2a1600}
+#roomStage .card{color:var(--ink)}
+.rlist{display:grid;gap:10px;margin:8px 0 14px}
+.rr{display:grid;grid-template-columns:48px minmax(0,1fr) 56px;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 10px}
+.rr img,.rr .ph{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#2a1680;display:grid;place-items:center}
+.rr .sc{font-size:24px;font-weight:900;text-align:left}
+.rr.win{background:rgba(255,209,26,.22);border:2px solid #ffd11a}
+.rr.out{opacity:.6}
+.rr .said{display:block;font-size:13px;opacity:.75;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;margin-inline-start:6px;background:#ffd11a;color:#2a1600}.tag.o{background:#e63946;color:#fff}
+#chatLog{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px;margin-bottom:10px}
+.msg{background:rgba(255,255,255,.1);border-radius:12px;padding:6px 10px;max-width:90%;align-self:flex-start;overflow-wrap:anywhere}
+.msg.me{background:#5b3ad6;align-self:flex-end}
+.msg b{display:block;font-size:12px;opacity:.8}
+.msg.sys{background:none;opacity:.7;font-size:14px;align-self:center}
+.chatrow{display:flex;gap:8px}
+.chatrow input,#joinCode{flex:1;min-height:48px;border-radius:12px;border:2px solid #8b63ff;background:#0f0838;color:#fff;font:inherit;font-size:16px;padding:6px 12px}
+#joinCode{width:100%;font-size:32px;letter-spacing:8px;text-align:center;direction:ltr;margin:6px 0 12px}
+.wait{text-align:center;padding:26px 10px;font-size:18px}
 @media(max-width:520px){.top{flex-wrap:nowrap}.prof .lbl{display:none}.prof{padding:3px 12px 3px 4px}.pill{padding:4px 10px}.langs select{font-size:15px}.snd{width:48px;height:48px;padding:0}.prof img,.prof .ph{width:44px;height:44px}}
 .warn{background:light-dark(#fff3d6,#3a2c05);color:light-dark(#6b4a00,#ffd977);border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:12px}
 </style>
@@ -135,14 +168,38 @@ dialog h2{margin:0 0 12px;font-size:24px}
 </dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<dialog id="joinDlg" aria-labelledby="joinT">
+  <h2 id="joinT">הצטרפות לחדר</h2>
+  <p>הקלידו את הקוד שקיבלתם:</p>
+  <input id="joinCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="קוד החדר">
+  <div class="row"><button class="gold" id="joinGo">הצטרף</button><button class="sec" id="joinCancel">ביטול</button></div>
+</dialog>
+
+<div id="room" hidden>
+  <div class="rtop">
+    <div class="code">קוד החדר<b id="codeTxt">----</b></div>
+    <div class="row"><button class="pill" id="shareBtn">שלח קישור</button><button class="pill" id="leaveBtn">יציאה מהחדר</button></div>
+  </div>
+  <div class="rgrid">
+    <div>
+      <div class="box"><h2>מי בחדר</h2><div class="ppl" id="ppl"></div></div>
+      <div id="roomStage" style="margin-top:16px"></div>
+    </div>
+    <div class="box"><h2>צ׳אט</h2>
+      <div id="chatLog" aria-live="polite"></div>
+      <form class="chatrow" id="chatForm"><input id="chatIn" placeholder="כתבו הודעה..." maxlength="200" autocomplete="off" aria-label="הודעה"><button class="gold">שלח</button></form>
+    </div>
+  </div>
+</div>
+
 <div id="solo" hidden>
 <header>
   <button class="back" id="backBtn">→ חזרה לדף הבית</button>
   <h1>קרב מבטאים</h1>
   <p>תקריא את המשפט, והאתר יגיד לך כמה אמריקאי אתה נשמע.</p>
 </header>
-<main>
-  <section class="card">
+<main id="soloMain">
+  <section class="card" id="playCard">
     <div class="warn" id="warn" hidden></div>
     <div class="muted">תקריא בקול, במבטא הכי אמריקאי שלך:</div>
     <div class="sentence" id="sent" lang="en"></div>
@@ -261,6 +318,7 @@ function showResult(){
   $('score').textContent=s;$('verdict').textContent=verdict(s);
   $('fill').style.width='0';$('result').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$('fill').style.width=s+'%'}));
+  if(window.abSolo.room&&window.abSolo.onScore)window.abSolo.onScore(s,said);
 }
 
 function hint(t){$('hint').textContent=t}
@@ -336,6 +394,10 @@ $('hear').onclick=()=>{
 $('skip').onclick=()=>{stopAll();pick()};$('next').onclick=pick;
 
 if(!SR){$('mic').disabled=true;warn('הדפדפן הזה לא יודע להקשיב. פתחו את האתר בכרום (אנדרואיד או מחשב), באדג׳, או בספארי באייפון.')}
+window.abSolo={room:false,onScore:null,
+  setSentence(x){stopAll();sent=x;$('sent').textContent=x;$('heard').textContent='';$('result').hidden=true;$('warn').hidden=true;$('mic').disabled=!SR},
+  lock(t){stopAll();$('mic').disabled=true;hint(t)},
+  stop(){stopAll()}};
 pick();
 }
 </script>
@@ -369,12 +431,164 @@ $('profBtn').onclick=()=>{tab=prof.av?prof.av[0]:'g';document.querySelectorAll('
 $('avClose').onclick=()=>$('avDlg').close();
 
 /* screens */
-let tt;
-function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2200)}
-function show(){const solo=location.hash==='#solo';$('home').hidden=solo;$('solo').hidden=!solo;scrollTo(0,0)}
+let tt,inRoom=false;
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)}
+function show(){
+  const scr=inRoom?'room':location.hash==='#solo'?'solo':'home';
+  $('home').hidden=scr!=='home';$('solo').hidden=scr!=='solo';$('room').hidden=scr!=='room';
+  document.body.classList.toggle('inroom',scr==='room');window.abSolo.room=scr==='room';
+  if(scr==='solo'){const c=$('playCard');if(c.parentElement.id!=='soloMain')$('soloMain').prepend(c)}
+  scrollTo(0,0);
+}
+function needName(){if(prof.name)return true;toast('קודם כתבו את השם שלכם');$('name').focus();return false}
 document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
-  if(b.dataset.go==='solo'){location.hash='solo'}else toast('"'+b.querySelector('img').alt+'" יגיע בקרוב!');
+  const g=b.dataset.go;
+  if(g==='solo')location.hash='solo';
+  else if(g==='open'){if(needName())openRoom()}
+  else if(g==='join'){if(needName()){$('joinCode').value='';$('joinDlg').showModal()}}
+  else toast('"'+b.querySelector('img').alt+'" יגיע בקרוב!');
 });
+
+/* ---------- rooms: one phone opens a room, the others join with its 4-digit code ---------- */
+const SENTS=["Can I get a glass of water, please?","I'm gonna grab a coffee real quick.","Better butter makes the batter better.","Are you ready for the party tonight?","That's totally awesome, dude.","Let's go to the mall after school.","My car is parked right around the corner.","What are you doing this weekend?","I literally can't believe it.","Turn right at the third traffic light.","Thirty three thirsty birds.","We're gonna need a bigger boat.","Hey, how's it going?","I'd rather order a burger and fries.","The world is a very weird place."];
+const PREFIX='accentbattle-lk-';
+let peer=null,host=false,conns=[],toHost=null,myId='',S=null,lastChatN=0;
+function loadPeer(){
+  if(window.Peer)return Promise.resolve();
+  return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.append(sc)});
+}
+const me=()=>({name:prof.name.slice(0,20),av:prof.av});
+const clean=(t,n)=>String(t??'').slice(0,n);
+function enter(){inRoom=true;window.abSolo.stop();show()}
+function leave(msg){
+  inRoom=false;try{conns.forEach(c=>c.close());toHost&&toHost.close();peer&&peer.destroy()}catch(e){}
+  peer=null;conns=[];toHost=null;S=null;host=false;show();if(msg)toast(msg);
+}
+
+async function openRoom(){
+  try{await loadPeer()}catch(e){toast('אין חיבור לאינטרנט, נסו שוב');return}
+  toast('פותח חדר...');
+  const code=String(Math.floor(1000+Math.random()*9000));
+  peer=new Peer(PREFIX+code);host=true;myId='host';
+  peer.on('open',()=>{
+    S={code,phase:'lobby',round:0,sent:'',players:[{id:'host',...me(),wins:0,score:null,said:''}],chat:[]};
+    enter();sys('החדר נפתח! שלחו את הקוד '+code+' למשפחה');render();
+  });
+  peer.on('connection',c=>{
+    c.on('data',d=>onGuest(c,d));
+    c.on('close',()=>{conns=conns.filter(x=>x!==c);if(!S)return;const p=S.players.find(x=>x.id===c.peer);if(p){S.players=S.players.filter(x=>x!==p);sys(p.name+' יצא מהחדר');checkDone();push()}});
+  });
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();openRoom()}else if(!inRoom){peer.destroy();peer=null;toast('לא הצלחנו לפתוח חדר. נסו שוב')}});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+}
+async function joinRoom(code){
+  try{await loadPeer()}catch(e){toast('אין חיבור לאינטרנט, נסו שוב');return}
+  toast('מתחבר...');
+  peer=new Peer();host=false;
+  peer.on('open',id=>{
+    myId=id;toHost=peer.connect(PREFIX+code,{reliable:true});
+    const fail=setTimeout(()=>{if(!S){leave('לא מצאנו חדר עם הקוד '+code)}},12000);
+    toHost.on('open',()=>toHost.send({t:'hello',...me()}));
+    toHost.on('data',d=>{if(d&&d.t==='state'){clearTimeout(fail);const first=!S;S=d.s;if(first)enter();render()}});
+    toHost.on('close',()=>{if(inRoom)leave('החדר נסגר')});
+  });
+  peer.on('error',e=>{if(e.type==='peer-unavailable')leave('לא מצאנו חדר עם הקוד '+code);else if(!inRoom)leave('לא הצלחנו להתחבר. נסו שוב')});
+}
+
+/* host side: the room's state lives on the phone that opened it */
+function push(){const msg={t:'state',s:S};conns.forEach(c=>{try{c.send(msg)}catch(e){}});render()}
+function sys(text){S.chat.push({sys:1,text});S.chat=S.chat.slice(-60)}
+function onGuest(c,d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='hello'){
+    if(!conns.includes(c))conns.push(c);
+    if(!S.players.find(p=>p.id===c.peer)){S.players.push({id:c.peer,name:clean(d.name,20)||'אורח',av:/^[gba]\d{1,2}$/.test(d.av)?d.av:'',wins:0,score:null,said:''});sys(clean(d.name,20)+' נכנס לחדר!')}
+    push();return;
+  }
+  act(c.peer,d);
+}
+function act(id,d){
+  const p=S.players.find(x=>x.id===id);if(!p)return;
+  if(d.t==='chat'){const text=clean(d.text,200).trim();if(text){S.chat.push({from:id,name:p.name,text});S.chat=S.chat.slice(-60);push()}}
+  else if(d.t==='score'&&S.phase==='play'&&p.score==null){p.score=Math.max(0,Math.min(100,Math.round(+d.score||0)));p.said=clean(d.said,120);checkDone();push()}
+  else if(d.t==='start'&&id==='host'&&S.phase!=='play'&&S.players.length>1){
+    let x;do{x=SENTS[Math.floor(Math.random()*SENTS.length)]}while(x===S.sent);
+    S.sent=x;S.round++;S.phase='play';S.players.forEach(q=>{q.score=null;q.said=''});sys('סיבוב '+S.round+' התחיל!');push();
+  }
+}
+function checkDone(){
+  if(S.phase!=='play'||!S.players.length||S.players.some(p=>p.score==null))return;
+  const max=Math.max(...S.players.map(p=>p.score));
+  S.players.forEach(p=>{if(p.score===max)p.wins++});
+  const w=S.players.filter(p=>p.score===max).map(p=>p.name).join(' ו');
+  S.phase='results';sys('🏆 '+w+' ניצח/ה בסיבוב '+S.round);
+}
+function send(d){if(host)act('host',d);else try{toHost.send(d)}catch(e){toast('החיבור נפל')}}
+
+/* drawing the room (same for host and guests) */
+function face(p,cls){
+  if(p.av){const im=document.createElement('img');im.src='avatars/'+p.av+'.webp';im.alt='';if(cls)im.className=cls;return im}
+  const d=document.createElement('span');d.className='ph';d.textContent=(p.name||'?')[0];return d;
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+let shownSent='',shownRound=-1;
+function render(){
+  if(!S)return;
+  $('codeTxt').textContent=S.code;
+  // people
+  const pp=$('ppl');pp.textContent='';
+  S.players.forEach(p=>{const b=el('div','pp'+(S.phase==='play'&&p.score!=null?' done':''));b.append(face(p),el('span','',p.name+(p.id===myId?' (את/ה)':'')),el('small','',p.wins+' ניצחונות'));pp.append(b)});
+  // stage
+  const st=$('roomStage');
+  const mine=S.players.find(p=>p.id===myId);
+  if(S.phase==='play'){
+    const c=$('playCard');if(c.parentElement!==st){st.textContent='';st.append(c)}
+    if(shownRound!==S.round){shownRound=S.round;window.abSolo.setSentence(S.sent)}
+    if(mine&&mine.score!=null){const left=S.players.filter(p=>p.score==null).length;window.abSolo.lock(left?'קיבלת '+mine.score+'! מחכים ל־'+left+' שחקנים...':'')}
+  }else{
+    const c=$('playCard');if(c.parentElement===st)$('soloMain').prepend(c);
+    st.textContent='';const box=el('div','box');st.append(box);
+    if(S.phase==='lobby'){
+      box.append(el('h2','',S.players.length>1?'כולם כאן?':'מחכים שעוד מישהו ייכנס...'));
+      if(host){const b=el('button','gold','מתחילים!');b.disabled=S.players.length<2;b.onclick=()=>send({t:'start'});box.append(b)}
+      else box.append(el('p','wait','מחכים שמי שפתח את החדר יתחיל'));
+    }else{
+      box.append(el('h2','','תוצאות סיבוב '+S.round));
+      const s=el('div','',S.sent);s.lang='en';s.style.cssText='direction:ltr;text-align:left;font-weight:800;font-size:20px;margin-bottom:6px';box.append(s);
+      const list=el('div','rlist');const sorted=[...S.players].sort((a,b)=>b.score-a.score);
+      const max=sorted[0]?.score,min=sorted[sorted.length-1]?.score;
+      sorted.forEach(p=>{const r=el('div','rr'+(p.score===max?' win':'')+(p.score===min&&max!==min?' out':''));
+        const mid=el('div');const nm=el('b','',p.name);mid.append(nm);
+        if(p.score===max)mid.append(el('span','tag','הכי אמריקאי'));
+        if(p.score===min&&max!==min)mid.append(el('span','tag o','נפסל'));
+        const sd=el('span','said','"'+(p.said||'')+'"');mid.append(sd);
+        r.append(face(p),mid,el('div','sc',String(p.score)));list.append(r)});
+      box.append(list);
+      if(host){const b=el('button','gold','סיבוב הבא');b.disabled=S.players.length<2;b.onclick=()=>send({t:'start'});box.append(b)}
+      else box.append(el('p','wait','מחכים לסיבוב הבא...'));
+    }
+  }
+  // chat
+  const log=$('chatLog');
+  if(S.chat.length!==lastChatN||!log.childElementCount){
+    log.textContent='';S.chat.forEach(m=>{const d=el('div','msg'+(m.sys?' sys':'')+(m.from===myId?' me':''));if(!m.sys&&m.from!==myId)d.append(el('b','',m.name));d.append(document.createTextNode(m.text));log.append(d)});
+    lastChatN=S.chat.length;log.scrollTop=log.scrollHeight;
+  }
+}
+window.abSolo.onScore=(score,said)=>{if(inRoom&&S&&S.phase==='play')send({t:'score',score,said})};
+$('chatForm').onsubmit=e=>{e.preventDefault();const t=$('chatIn').value.trim();if(!t)return;send({t:'chat',text:t});$('chatIn').value=''};
+$('leaveBtn').onclick=()=>leave(host?'סגרת את החדר':'יצאת מהחדר');
+$('shareBtn').onclick=async()=>{
+  const url=location.origin+location.pathname+'?room='+S.code;
+  const text='בוא/י לשחק איתי קרב מבטאים! קוד החדר: '+S.code+'\n'+url;
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(text);toast('הקישור הועתק! הדביקו אותו בוואטסאפ')}catch(e){toast('קוד החדר: '+S.code)}
+};
+$('joinGo').onclick=()=>{const c=$('joinCode').value.replace(/\D/g,'');if(c.length!==4){toast('הקוד הוא 4 ספרות');return}$('joinDlg').close();joinRoom(c)};
+$('joinCode').onkeydown=e=>{if(e.key==='Enter')$('joinGo').click()};
+$('joinCancel').onclick=()=>$('joinDlg').close();
+addEventListener('beforeunload',e=>{if(inRoom&&host){e.preventDefault();e.returnValue=''}});
+{const q=new URLSearchParams(location.search).get('room');if(q&&/^\d{4}$/.test(q)){history.replaceState(null,'',location.pathname);setTimeout(()=>{if(needName()){$('joinCode').value=q;$('joinDlg').showModal()}else toast('כתבו את השם שלכם ולחצו "הצטרף לחדר". הקוד: '+q)},300)}}
 $('backBtn').onclick=()=>{try{$('skip').click()}catch(e){}location.hash=''};
 $('howBtn').onclick=()=>{const h=$('howcard');h.hidden=!h.hidden;$('howBtn').setAttribute('aria-expanded',String(!h.hidden))};
 addEventListener('hashchange',show);show();
