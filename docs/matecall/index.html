@@ -156,6 +156,17 @@ nav button{position:relative}
 .b{max-width:78%;padding:8px 12px 6px;border-radius:18px;font-size:16px;line-height:1.4;word-wrap:break-word;position:relative}
 .b.me{align-self:flex-start;background:var(--me);border-end-start-radius:18px;border-start-start-radius:6px}
 .b.them{align-self:flex-end;background:var(--them);border-start-end-radius:6px}
+.bigemo{font-size:44px;line-height:1.15}
+body.bub-sharp .b{border-radius:6px}
+body.bub-sharp .b.me{border-start-start-radius:2px}body.bub-sharp .b.them{border-start-end-radius:2px}
+body.bub-cloud .b{border-radius:26px}
+body.bub-cloud .b.me,body.bub-cloud .b.them{border-radius:26px}
+body.bub-tail .b.me{border-start-start-radius:18px;border-end-start-radius:4px}
+body.bub-tail .b.them{border-start-end-radius:18px;border-end-end-radius:4px}
+.b.new{animation:bubin .28s cubic-bezier(.2,1.4,.5,1)}
+@keyframes bubin{from{opacity:0;transform:translateY(8px) scale(.92)}}
+body.noanim .b.new{animation:none}
+@media(prefers-reduced-motion:reduce){.b.new{animation:none}}
 .b .t{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;color:var(--muted);margin-top:2px}
 .b .fx{font-size:12px;color:var(--brand);font-weight:600}
 .tick{display:inline-flex;color:var(--tick)}
@@ -224,6 +235,7 @@ nav button{position:relative}
 .card .field{background:var(--bg)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;background:var(--bg);font-size:15px;padding:8px 10px;white-space:nowrap}
+.keyseg button{flex:0 0 calc(25% - 5px);font-size:13px;padding:8px 4px}
 .seg button[aria-pressed=true]{background:var(--brand);color:var(--on);font-weight:700}
 .wide{width:100%;background:var(--bg);color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
 .out{color:var(--danger)}
@@ -275,6 +287,10 @@ nav button{position:relative}
 .stkgrid button{font-size:40px;height:68px;background:var(--soft)}
 .stkgrid span{display:inline-block}
 .bggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bggrid button{position:relative}
+.bggrid i.bgadd{display:grid;place-items:center;color:var(--brand);background:var(--soft);border-style:dashed}
+.bgdel{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;background:var(--danger);color:#fff;font-size:16px;line-height:24px;text-align:center}
+.bgmine .day{background:rgba(255,255,255,.88);color:#17121f}
 .bgcat{font-weight:700;font-size:15px;margin:14px 0 8px;color:var(--ink)}
 .bgcat:first-child{margin-top:4px}
 .bgset .bggrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -305,9 +321,23 @@ nav button{position:relative}
 .av.lg.rg-brand,.av.lg.rg-gold{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--brand)}
 .av.lg.rg-gold{box-shadow:0 0 0 4px var(--bg),0 0 0 8px #f5b400}
 .avpre{display:flex;justify-content:center;padding:10px 0 16px}
+.av .avt{position:relative;z-index:1}
+.av .avb{position:absolute;top:-4px;right:-4px;font-size:16px;line-height:1;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.av.sm .avb{font-size:12px;top:-3px;right:-3px}.av.lg .avb{font-size:38px;top:-8px;right:-8px}
+.av[class*=pt-]:not(.pt-none)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.av.pt-dots::after{background:radial-gradient(rgba(255,255,255,.35) 1.2px,transparent 1.8px) 0 0/8px 8px}
+.av.pt-stripes::after{background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 4px,transparent 4px 9px)}
+.av.pt-shine::after{background:linear-gradient(135deg,rgba(255,255,255,.55),transparent 45%)}
+.av.pt-stars::after{background:radial-gradient(circle at 25% 30%,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 1.4px),radial-gradient(circle at 80% 70%,#fff 0 1.3px,transparent 1.7px),radial-gradient(circle at 30% 80%,#fff 0 .9px,transparent 1.3px)}
+.av.lg.pt-dots::after{background-size:16px 16px}
+.av.tx-shadow .avt{text-shadow:0 2px 4px rgba(0,0,0,.45)}
+.av.tx-outline .avt{-webkit-text-stroke:1px rgba(0,0,0,.55)}
+.av.lg.tx-outline .avt{-webkit-text-stroke:2px rgba(0,0,0,.55)}
+.av.tx-glow .avt{text-shadow:0 0 6px #fff,0 0 12px #fff}
 .avopts{display:flex;flex-wrap:wrap;gap:10px}
 .avopts.sw-colors button{width:40px;height:40px;min-height:0;border-radius:50%;border:3px solid transparent;padding:0}
 .avopts.sw-colors button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+.avopts.emos{max-height:210px;overflow-y:auto}
 .avopts.emos button{width:44px;height:44px;font-size:24px;background:var(--bg);border-radius:12px;border:2px solid transparent;padding:0}
 .avopts.emos button[aria-pressed=true]{border-color:var(--brand)}
 .avshapes button{width:56px;height:56px;padding:0;background:var(--bg);border-radius:14px;display:grid;place-items:center;border:2px solid transparent}
@@ -422,6 +452,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 
   <div id="welcome"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>MateCall</h2><p>בחרי חבר מהרשימה כדי לכתוב, להתקשר או לעשות שיחת וידאו</p>
     <div class="chips"><span>🔒 רק חברים שאישרו</span><span>🎥 שיחות וידאו</span><span>🎉 אנימציות בהודעות</span></div></div>
+  <input type="file" id="bgIn" accept="image/*" hidden>
   <div id="layer"></div>
   <div id="toast" class="toast" role="status"></div>
   <canvas id="fx"></canvas>
@@ -518,17 +549,21 @@ const AVC = [['purple','#7b3cf0','#fff'],['pink','#d6409f','#fff'],['teal','#0f9
   ['mint','#9be7c4','#0b3b2a'],['yellow','#ffd23f','#4a3500'],['sky','#a5d8ff','#0b2a4a'],['peach','#ffc4a8','#5a2410'],['lilac','#d9c6ff','#33145f'],
   ['sunset','linear-gradient(135deg,#ff9a3d,#ff4f9a)','#fff'],['ocean','linear-gradient(135deg,#38bdf8,#6a2bd9)','#fff'],['candy','linear-gradient(135deg,#ffb3d9,#b893ff)','#3a1050'],
   ['lime','linear-gradient(135deg,#bef264,#0f9d8a)','#08321f'],['fire','linear-gradient(135deg,#ffd23f,#e5484d)','#fff'],['night','linear-gradient(135deg,#1e1b4b,#7b3cf0)','#fff']];
-const AVE = ['😎','🦄','🐱','🐶','🦊','🐼','🐸','🐵','🦁','🐯','🐨','🐙','🌸','🌈','⭐','🔥','💜','🍕','🍩','⚽','🎮','🎧','👑','🦋'];
+const AVE = ['😎','🦄','🐱','🐶','🦊','🐼','🐸','🐵','🦁','🐯','🐨','🐙','🌸','🌈','⭐','🔥','💜','🍕','🍩','⚽','🎮','🎧','👑','🦋','🐰','🐻','🐧','🐢','🦈','🐝','🍓','🍒','🧁','🍦','🌙','☀️','🌻','🌷','🍀','🎨','🎤','📚','✈️','🏀','🩰','🎸','💎','🪐'];
+const AVB = ['👑','⭐','❤️','🔥','🌸','🎀','✨','💎','🌙','🍀'];
+const AVT = [['auto','רגיל'],['white','לבן'],['black','שחור'],['gold','זהב']];
 function avLook(p) {
   const s = p.av || {}, c = AVC.find(x => x[0] === s.color);
   const bg = c ? c[1] : colorOf(p.name), fg = c ? c[2] : '#fff';
   const words = String(p.name || '?').trim().split(/\s+/);
   const txt = s.kind === 'emoji' && s.emoji ? s.emoji : s.kind === 'one' ? words[0][0] : s.kind === 'first' ? words[0].slice(0, 4) : initials(p.name);
-  return {bg, fg, txt, emoji: s.kind === 'emoji' && !!s.emoji, shape: s.shape || 'circle', ring: s.ring || 'none', font: s.font || 'bold', len: [...txt].length};
+  const tc = {white: '#fff', black: '#17121f', gold: '#ffd23f'}[s.tc];
+  return {bg, fg: tc || fg, txt, emoji: s.kind === 'emoji' && !!s.emoji, shape: s.shape || 'circle', ring: s.ring || 'none', font: s.font || 'bold', len: [...txt].length, badge: AVB.includes(s.badge) ? s.badge : '', pat: s.pat || 'none', fx: s.fx || 'none'};
 }
 const av = (p, cls = '') => {
   const L = avLook(p);
-  return `<span class="av ${cls} sh-${L.shape} rg-${L.ring} ft-${L.font}${L.emoji ? ' emo' : ''}${L.len > 2 && !L.emoji ? ' long' : ''}" style="background:${L.bg};color:${L.fg}">${isPhoto(p.photo) ? `<img src="${p.photo}" alt="">` : esc(L.txt)}${p.on ? '<span class="dot" aria-label="מחובר"></span>' : ''}</span>`;
+  const photo = isPhoto(p.photo);
+  return `<span class="av ${cls} sh-${L.shape} rg-${L.ring} ft-${L.font} pt-${photo ? 'none' : L.pat} tx-${L.fx}${L.emoji ? ' emo' : ''}${L.len > 2 && !L.emoji ? ' long' : ''}" style="background:${L.bg};color:${L.fg}">${photo ? `<img src="${p.photo}" alt="">` : `<span class="avt">${esc(L.txt)}</span>`}${L.badge ? `<span class="avb">${L.badge}</span>` : ''}${p.on ? '<span class="dot" aria-label="מחובר"></span>' : ''}</span>`;
 };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -603,18 +638,26 @@ const BGX = [
 const BG_OLD = BGS.map(([id, name]) => ({id, name, cat: 'פשוט', cls: true}));
 const ALLBG = [...BG_OLD, ...BGX];
 const bgOf = id => ALLBG.find(b => b.id === id) || BG_OLD[0];
-function bgStyle(id, thumb) { const b = bgOf(id); return b.cls ? '' : `background:${thumb ? (b.thumb || b.css) : b.css}`; }
-function bgCls(id) { const b = bgOf(id); return b.cls ? 'bg-' + b.id : 'bg-pic' + (b.dark ? ' bgdark' : ''); }
+let myBgs; try { myBgs = JSON.parse(localStorage.getItem('matecall-mybg')) || []; } catch { myBgs = []; }
+const saveMyBgs = () => { try { localStorage.setItem('matecall-mybg', JSON.stringify(myBgs)); return true; } catch { return false; } };
+function bgStyle(id, thumb) {
+  const mine = myBgs.find(x => x.id === id);
+  if (mine) return `background:url("${mine.url}") center/cover no-repeat`;
+  const b = bgOf(id); return b.cls ? '' : `background:${thumb ? (b.thumb || b.css) : b.css}`; }
+function bgCls(id) {
+  if (myBgs.some(x => x.id === id)) return 'bg-pic bgmine'; const b = bgOf(id); return b.cls ? 'bg-' + b.id : 'bg-pic' + (b.dark ? ' bgdark' : ''); }
 function bgPicker(act, cur) {
   const cats = [...new Set(ALLBG.map(b => b.cat))];
-  return cats.map(c => `<div class="bgcat">${c}</div><div class="bggrid">${ALLBG.filter(b => b.cat === c).map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i class="${b.cls ? 'bg-' + b.id : ''}" style="${bgStyle(b.id, true)}"></i>${b.name}</button>`).join('')}</div>`).join('');
+  const mine = `<div class="bgcat">התמונות שלי</div><div class="bggrid"><button data-act="bgupload" data-for="${act}"><i class="bgadd">${icon('image')}</i>תמונה מהמכשיר</button>${myBgs.map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i style="${bgStyle(b.id)}"></i><span class="bgdel" data-act="bgdel" data-bg="${b.id}" role="button" aria-label="מחיקת התמונה">×</span></button>`).join('')}</div>`;
+  return mine + cats.map(c => `<div class="bgcat">${c}</div><div class="bggrid">${ALLBG.filter(b => b.cat === c).map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i class="${b.cls ? 'bg-' + b.id : ''}" style="${bgStyle(b.id, true)}"></i>${b.name}</button>`).join('')}</div>`).join('');
 }
 const MAX_DOC = 900000;
 
 /* ---------- things kept only on this device ---------- */
 let P;
 try { P = JSON.parse(localStorage.getItem('matecall-prefs')) || {}; } catch { P = {}; }
-P = {theme:'auto', tab:'all', dnd:{on:false, from:'22:00', to:'07:00'}, fav:{}, bg:{}, calls:[], snd:{msg:true, ring:true}, vol:.8, size:'m', accent:'purple', enter:true, notify:false, bgAll:'none', ...P};
+P = {theme:'auto', tab:'all', dnd:{on:false, from:'22:00', to:'07:00'}, fav:{}, bg:{}, calls:[], snd:{msg:true, ring:true, send:true}, keys:{on:false, kind:'click', vol:.6}, bub:'round', bigEmoji:true, anim:true, vol:.8, size:'m', accent:'purple', enter:true, notify:false, bgAll:'none', ...P};
+P.snd = {msg: true, ring: true, send: true, ...P.snd}; P.keys = {on: false, kind: 'click', vol: .6, ...P.keys};
 const savePrefs = () => { try { localStorage.setItem('matecall-prefs', JSON.stringify(P)); } catch {} };
 
 /* ---------- live data from Firebase ---------- */
@@ -657,7 +700,8 @@ function watchUser(id) {
 /* ---------- theme, do not disturb ---------- */
 function applyLook() {
   const c = document.body.classList;
-  [...c].filter(x => x.startsWith('acc-') || x.startsWith('size-')).forEach(x => c.remove(x));
+  [...c].filter(x => x.startsWith('acc-') || x.startsWith('size-') || x.startsWith('bub-')).forEach(x => c.remove(x));
+  c.add('bub-' + P.bub); c.toggle('noanim', !P.anim);
   if (P.accent !== 'purple') c.add('acc-' + P.accent);
   if (P.size !== 'm') c.add('size-' + P.size);
 }
@@ -726,6 +770,35 @@ function msgSound(soft) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .25);
 }
 const ding = () => msgSound(false);
+/* keyboard sounds */
+const KEYS = [['click', 'קליק'], ['type', 'מכונת כתיבה'], ['bubble', 'בועה'], ['soft', 'רך'], ['piano', 'פסנתר'], ['drop', 'טיפה'], ['pop', 'פופ'], ['bell', 'פעמון']];
+let noiseBuf = null;
+function noise(at, len, vol, hp) {
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; src.connect(f); f.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len); src.start(at); src.stop(at + len + .01);
+}
+function tone(type, f1, f2, at, len, vol) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.connect(g); g.connect(ac.destination);
+  o.frequency.setValueAtTime(f1, at); if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, at + len);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .004); g.gain.exponentialRampToValueAtTime(.001, at + len);
+  o.start(at); o.stop(at + len + .02);
+}
+let keyN = 0;
+function keySound(kind = P.keys.kind, vol = P.keys.vol) {
+  if (!audio()) return;
+  const t = ac.currentTime + .005, v = vol * .5, jit = 1 + (Math.random() - .5) * .12;
+  if (kind === 'click') noise(t, .03, v, 3000);
+  if (kind === 'type') { noise(t, .05, v * 1.2, 1500); tone('square', 140 * jit, 90, t, .04, v * .25); }
+  if (kind === 'bubble') tone('sine', 380 * jit, 900 * jit, t, .08, v);
+  if (kind === 'soft') tone('sine', 220 * jit, 180, t, .06, v * 1.2);
+  if (kind === 'piano') { const sc = [523, 587, 659, 784, 880, 1047]; tone('triangle', sc[keyN++ % sc.length], sc[(keyN - 1) % sc.length], t, .25, v * .8); }
+  if (kind === 'drop') tone('sine', 1400 * jit, 400, t, .09, v);
+  if (kind === 'pop') { tone('sine', 600 * jit, 200, t, .05, v); noise(t, .015, v * .5, 4000); }
+  if (kind === 'bell') { tone('sine', 1760 * jit, 1760 * jit, t, .3, v * .4); tone('sine', 2637 * jit, 2637 * jit, t, .2, v * .15); }
+}
+function sendSound() { if (!P.snd.send || dndActive() || !audio()) return; const t = ac.currentTime; noise(t, .18, .12 * P.vol, 1200); tone('sine', 300, 900, t, .16, .12 * P.vol); }
 
 function notify(title, body) {
   if (!P.notify || !document.hidden || dndActive() || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -983,8 +1056,12 @@ function settingsHTML() {
       ${A.kind === 'emoji' ? `<label class="mt">בחרי אימוג'י</label><div class="avopts emos">${AVE.map(e => opt('emoji', e, A.emoji, e, 'אימוג\'י ' + e)).join('')}</div>` : ''}
       <label class="mt">צבע</label><div class="avopts sw-colors">${AVC.map(([k, bg]) => `<button data-act="avset" data-k="color" data-v="${k}" aria-pressed="${(A.color || '') === k}" aria-label="צבע ${k}" style="background:${bg}"></button>`).join('')}</div>
       <label class="mt">צורה</label><div class="avopts avshapes">${[['circle', 'עיגול'], ['square', 'ריבוע'], ['leaf', 'עלה'], ['blob', 'בועה']].map(([k, n]) => opt('shape', k, A.shape || 'circle', av({name: ME.name, av: {...A, shape: k, ring: 'none'}}), n)).join('')}</div>
+      <label class="mt">עיטור</label><div class="avopts sw-pat">${seg('avset', 'v', A.pat || 'none', [['none', 'בלי'], ['shine', 'ברק'], ['dots', 'נקודות'], ['stripes', 'פסים'], ['stars', 'נצנצים']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="pat"')}</div>
+      <label class="mt">מדבקה בפינה</label><div class="avopts emos">${opt('badge', '', A.badge || '', 'בלי', 'בלי מדבקה')}${AVB.map(e => opt('badge', e, A.badge, e, 'מדבקה ' + e)).join('')}</div>
       <label class="mt">מסגרת</label>${seg('avset', 'v', A.ring || 'none', [['none', 'בלי'], ['brand', 'צבעונית'], ['gold', 'זהב'], ['white', 'לבנה'], ['rainbow', 'קשת']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="ring"')}
-      ${A.kind === 'emoji' ? '' : `<label class="mt">סוג הכתב</label>${seg('avset', 'v', A.font || 'bold', [['bold', 'עבה'], ['reg', 'רגיל'], ['hand', 'כתב יד'], ['serif', 'קלאסי']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="font"')}`}
+      ${A.kind === 'emoji' ? '' : `<label class="mt">סוג הכתב</label>${seg('avset', 'v', A.font || 'bold', [['bold', 'עבה'], ['reg', 'רגיל'], ['hand', 'כתב יד'], ['serif', 'קלאסי']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="font"')}
+      <label class="mt">צבע האותיות</label>${seg('avset', 'v', A.tc || 'auto', AVT).replace(/data-act="avset"/g, 'data-act="avset" data-k="tc"')}
+      <label class="mt">אפקט לאותיות</label>${seg('avset', 'v', A.fx || 'none', [['none', 'בלי'], ['shadow', 'צל'], ['outline', 'קו מתאר'], ['glow', 'זוהר']]).replace(/data-act="avset"/g, 'data-act="avset" data-k="fx"')}`}
       <button class="wide" data-act="avreset" style="margin-top:16px">לחזור לעיצוב הרגיל</button>`;
     })()}</div>
 
@@ -999,6 +1076,7 @@ function settingsHTML() {
     <div class="sgroup">צלילים והתראות</div>
     <div class="card">
       <div class="srow"><div><b>צליל להודעות</b><div class="dndsub">"פופ" קצר כשמגיעה הודעה</div></div>${sw('snd-msg', P.snd.msg, 'צליל להודעות')}</div>
+      <div class="srow"><div><b>צליל כששולחים</b><div class="dndsub">"ווש" קטן כשהודעה יוצאת</div></div>${sw('snd-send', P.snd.send, 'צליל כששולחים')}</div>
       <div class="srow"><div><b>צלצול לשיחות</b><div class="dndsub">כשמישהו מתקשר אלייך</div></div>${sw('snd-ring', P.snd.ring, 'צלצול לשיחות')}</div>
       <div class="srow"><div><b>עוצמה</b><input class="vol" id="vol" type="range" min="0.2" max="1" step="0.1" value="${P.vol}" aria-label="עוצמת הצלילים"></div></div>
       <div class="srow"><button class="wide" data-act="testring">${icon('phone')}לשמוע את הצלצול</button></div>
@@ -1008,7 +1086,21 @@ function settingsHTML() {
       ${sw('dnd', P.dnd.on, 'לא להפריע')}</div>
       <div class="dndtimes${P.dnd.on ? '' : ' off'}"><label>מ-<input type="time" id="dndFrom" value="${P.dnd.from}"></label><label>עד<input type="time" id="dndTo" value="${P.dnd.to}"></label></div></div>
 
+    <div class="sgroup">צלילי מקלדת</div>
+    <div class="card">
+      <div class="srow"><div><b>צליל לכל מקש</b><div class="dndsub">כל אות שמקלידים בהודעה משמיעה צליל</div></div>${sw('keys', P.keys.on, 'צליל לכל מקש')}</div>
+      <div class="${P.keys.on ? '' : 'dndtimes off'}" style="display:block">
+        <label style="margin-top:10px">איזה צליל</label><div class="seg keyseg">${KEYS.map(([k, n]) => `<button data-act="keykind" data-k="${k}" aria-pressed="${P.keys.kind === k}">${n}</button>`).join('')}</div>
+        <label style="margin-top:12px">עוצמה</label><input class="vol" id="keyvol" type="range" min="0.1" max="1" step="0.1" value="${P.keys.vol}" aria-label="עוצמת צלילי המקלדת">
+        <input class="field" id="keytry" placeholder="אפשר לנסות להקליד כאן..." style="margin-top:10px" aria-label="ניסיון צלילי מקלדת">
+      </div>
+    </div>
+
     <div class="sgroup">צ'אטים</div>
+    <div class="card"><label>צורת הבועות</label>${seg('bub', 'b', P.bub, [['round', 'עגולות'], ['tail', 'עם זנב'], ['cloud', 'ענן'], ['sharp', 'מרובעות']])}
+      <div class="srow" style="margin-top:8px"><div><b>אימוג'י גדולים</b><div class="dndsub">הודעה עם אימוג'י בלבד מופיעה בגדול</div></div>${sw('bigemoji', P.bigEmoji, 'אימוג\'י גדולים')}</div>
+      <div class="srow"><div><b>אנימציה להודעות</b><div class="dndsub">הודעות חדשות קופצות פנימה</div></div>${sw('anim', P.anim, 'אנימציה להודעות')}</div>
+    </div>
     <div class="card"><div class="srow"><div><b>Enter שולח הודעה</b><div class="dndsub">כבוי: Enter יורד שורה, ושולחים בכפתור</div></div>${sw('enter', P.enter, 'Enter שולח הודעה')}</div></div>
 
     <div class="sgroup">פרטיות</div>
@@ -1178,6 +1270,7 @@ function bodyHTML(m) {
     while ((j = low.indexOf(q, i)) > -1) { out += esc(text.slice(i, j)) + '<mark>' + esc(text.slice(j, j + q.length)) + '</mark>'; i = j + q.length; }
     return out + esc(text.slice(i));
   }
+  if (P.bigEmoji && /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s){1,12}$/u.test(m.text || '') && /\p{Extended_Pictographic}/u.test(m.text) && [...(m.text.match(/\p{Extended_Pictographic}/gu) || [])].length <= 3) return `<span class="bigemo">${esc(m.text)}</span>`;
   return esc(m.text);
 }
 function drawMsgs() {
@@ -1194,7 +1287,8 @@ function drawMsgs() {
     const rx = m.rx && !m.deleted ? Object.values(m.rx).filter(Boolean).map(esc) : [];
     const plain = m.type === 'sticker' && !m.deleted;
     const fx = m.fx && !m.deleted ? EFFECTS.find(x => x.id === m.fx) : null;
-    return sep + `<div class="b ${mine ? 'me' : 'them'}${plain ? ' sk' : ''}${m.type === 'image' && !m.deleted ? ' im' : ''}" data-mid="${m.id}">${bodyHTML(m)}
+    const fresh = !firstDraw && !drawnIds.has(m.id); drawnIds.add(m.id);
+    return sep + `<div class="b ${mine ? 'me' : 'them'}${plain ? ' sk' : ''}${m.type === 'image' && !m.deleted ? ' im' : ''}${fresh ? ' new' : ''}" data-mid="${m.id}">${bodyHTML(m)}
       <div class="t">${m.edited && !m.deleted ? '<span>נערכה</span>' : ''}${fx ? `<span class="fx">${fx.e}</span>` : ''}${hhmm(m.t || now())}${mine && !m.deleted ? tickHTML(m.pending ? 0 : tickOf(c, m.t)) : ''}</div>
       ${rx.length ? `<div class="rx">${rx.join('')}</div>` : ''}</div>`;
   }).join('') + (typing ? `<div class="typing" id="typing" aria-label="מקליד"><i></i><i></i><i></i></div>` : '');
@@ -1202,7 +1296,7 @@ function drawMsgs() {
   firstDraw = false;
   box.querySelectorAll('img').forEach(img => img.addEventListener('load', () => { if (!sq) box.scrollTop = box.scrollHeight; }, {once: true}));
 }
-let firstDraw = true;
+let firstDraw = true; const drawnIds = new Set();
 
 /* search inside a chat */
 function markHit() {
@@ -1236,7 +1330,8 @@ function bindSend() {
   let timer = null, opened = false, x0 = 0, y0 = 0;
   firstDraw = true;
   mode();
-  txt.addEventListener('input', () => {
+  txt.addEventListener('input', e => {
+    if (P.keys.on && e.inputType && e.inputType !== 'insertFromPaste') keySound();
     txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, 120) + 'px'; mode();
     if (txt.value.trim() && now() - typingSent > 2500 && openId) {
       typingSent = now();
@@ -1316,6 +1411,7 @@ async function push(extra, fx) {
   b.update(doc(db, 'chats', c.id), {last: {text: preview(m), from: me, t: serverTimestamp(), type: m.type}, ['unread.' + c.other]: increment(1), ['typing.' + me]: deleteField()});
   typingSent = 0;
   b.commit().catch(e => { console.error(e); toast('ההודעה לא נשלחה. בדקי את האינטרנט'); });
+  sendSound();
   if (fx) { play(fx); toast('ככה זה ייראה אצל ' + person(c.other).name); }
 }
 function send(fx) {
@@ -1662,6 +1758,12 @@ document.addEventListener('click', e => {
   if (a === 'bgall') { P.bgAll = b.dataset.bg; savePrefs(); keepScroll(); }
   if (a === 'snd-msg') { P.snd.msg = !P.snd.msg; savePrefs(); keepScroll(); if (P.snd.msg) msgSound(false); }
   if (a === 'snd-ring') { P.snd.ring = !P.snd.ring; savePrefs(); keepScroll(); }
+  if (a === 'snd-send') { P.snd.send = !P.snd.send; savePrefs(); keepScroll(); sendSound(); }
+  if (a === 'keys') { P.keys.on = !P.keys.on; savePrefs(); keepScroll(); if (P.keys.on) keySound(); }
+  if (a === 'keykind') { P.keys.kind = b.dataset.k; savePrefs(); keepScroll(); keySound(); setTimeout(keySound, 140); }
+  if (a === 'bub') { P.bub = b.dataset.b; savePrefs(); applyLook(); keepScroll(); }
+  if (a === 'bigemoji') { P.bigEmoji = !P.bigEmoji; savePrefs(); keepScroll(); }
+  if (a === 'anim') { P.anim = !P.anim; savePrefs(); applyLook(); keepScroll(); }
   if (a === 'enter') { P.enter = !P.enter; savePrefs(); keepScroll(); }
   if (a === 'notify') {
     if (!('Notification' in window)) { toast('הדפדפן הזה לא תומך בהתראות'); return; }
@@ -1709,6 +1811,8 @@ document.addEventListener('click', e => {
   if (a === 'closeview') $('#viewer')?.remove();
   if (a === 'vplay') vplay(b.dataset.k);
   if (a === 'bgmenu') { const cb = P.bg[openId] || P.bgAll || 'none'; sheet(`<h3>רקע לצ'אט</h3><p>הרקע ישתנה רק בשיחה הזאת, ורק אצלך</p>${bgPicker('bg', cb)}`, 'רקע לצ\'אט'); }
+  if (a === 'bgdel') { e.stopPropagation(); myBgs = myBgs.filter(x => x.id !== b.dataset.bg); saveMyBgs(); for (const k in P.bg) if (P.bg[k] === b.dataset.bg) delete P.bg[k]; if (P.bgAll === b.dataset.bg) P.bgAll = 'none'; savePrefs(); closeSheet(); if (openId) drawMsgs(); if (view === 'settings') keepScroll(); toast('התמונה נמחקה'); return; }
+  if (a === 'bgupload') { bgFor = b.dataset.for; $('#bgIn').click(); }
   if (a === 'bg') { P.bg[openId] = b.dataset.bg; savePrefs(); closeSheet(); drawMsgs(); }
   if (a === 'react') {
     const m = msgOf(sel);
@@ -1726,6 +1830,7 @@ document.addEventListener('click', e => {
   if (a === 'photo') $('#photoIn').click();
   if (a === 'nophoto') updateDoc(doc(db, 'users', me), {photo: deleteField()}).catch(() => {});
 });
+document.addEventListener('input', e => { if (e.target.id === 'keytry' && P.keys.on) keySound(); });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('fr')) { e.preventDefault(); openChat(e.target.dataset.id); return; }
   if (e.key !== 'Escape') return;
@@ -1736,9 +1841,24 @@ document.addEventListener('keydown', e => {
   else if (!$('#call') && $('#layer').innerHTML) closeLayer();
 });
 function keepScroll() { const sc = document.querySelector('#view .scroll'), y = sc ? sc.scrollTop : 0; draw(); const n = document.querySelector('#view .scroll'); if (n) n.scrollTop = y; }
+let bgFor = 'bg';
+async function addMyBg(e) {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !f.type.startsWith('image/')) return;
+  let url;
+  try { url = await shrink(f, 1280, false, .78); } catch { toast('לא הצלחתי לפתוח את התמונה'); return; }
+  const id = 'my-' + uid();
+  myBgs.unshift({id, url});
+  while (myBgs.length && !saveMyBgs()) myBgs.pop();
+  if (!myBgs.some(x => x.id === id)) { toast('אין מספיק מקום. מחקי תמונה ישנה ונסי שוב'); return; }
+  if (bgFor === 'bgall') { P.bgAll = id; savePrefs(); keepScroll(); }
+  else if (openId) { P.bg[openId] = id; savePrefs(); closeSheet(); drawMsgs(); }
+  toast('הרקע עודכן');
+}
 function closeLayer() { stopRec(true); stopAll(); closeSheet(); closeChatSub(); hideTyping(); $('#layer').innerHTML = ''; openId = null; editing = null; sq = ''; filter = ''; draw(); }
 document.addEventListener('change', e => {
   if (e.target.id === 'photoIn') setPhoto(e);
+  if (e.target.id === 'bgIn') addMyBg(e);
+  if (e.target.id === 'keyvol') { P.keys.vol = +e.target.value; savePrefs(); keySound(); }
   if (e.target.id === 'vol') { P.vol = +e.target.value; savePrefs(); msgSound(false); }
   if (e.target.id === 'st') { const v = e.target.value.trim().slice(0, 40) || 'זמין/ה'; updateDoc(doc(db, 'users', me), {status: v}).catch(() => {}); }
   if ((e.target.id === 'dndFrom' || e.target.id === 'dndTo') && /^\d\d:\d\d$/.test(e.target.value)) {
