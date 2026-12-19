@@ -637,6 +637,7 @@ const BGX = [
 ];
 const BG_OLD = BGS.map(([id, name]) => ({id, name, cat: 'פשוט', cls: true}));
 const ALLBG = [...BG_OLD, ...BGX];
+const PICKBG = BG_OLD; // drawn backgrounds are hidden from the picker (still shown where already chosen)
 const bgOf = id => ALLBG.find(b => b.id === id) || BG_OLD[0];
 let myBgs; try { myBgs = JSON.parse(localStorage.getItem('matecall-mybg')) || []; } catch { myBgs = []; }
 const saveMyBgs = () => { try { localStorage.setItem('matecall-mybg', JSON.stringify(myBgs)); return true; } catch { return false; } };
@@ -647,9 +648,9 @@ function bgStyle(id, thumb) {
 function bgCls(id) {
   if (myBgs.some(x => x.id === id)) return 'bg-pic bgmine'; const b = bgOf(id); return b.cls ? 'bg-' + b.id : 'bg-pic' + (b.dark ? ' bgdark' : ''); }
 function bgPicker(act, cur) {
-  const cats = [...new Set(ALLBG.map(b => b.cat))];
-  const mine = `<div class="bgcat">התמונות שלי</div><div class="bggrid"><button data-act="bgupload" data-for="${act}"><i class="bgadd">${icon('image')}</i>תמונה מהמכשיר</button>${myBgs.map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i style="${bgStyle(b.id).replace(/"/g, '&quot;')}"></i><span class="bgdel" data-act="bgdel" data-bg="${b.id}" role="button" aria-label="מחיקת התמונה">×</span></button>`).join('')}</div>`;
-  return mine + cats.map(c => `<div class="bgcat">${c}</div><div class="bggrid">${ALLBG.filter(b => b.cat === c).map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i class="${b.cls ? 'bg-' + b.id : ''}" style="${bgStyle(b.id, true).replace(/"/g, '&quot;')}"></i>${b.name}</button>`).join('')}</div>`).join('');
+  const cats = [...new Set(PICKBG.map(b => b.cat))];
+  const mine = `<div class="bgcat">התמונות שלי</div><p style="margin:0 0 8px;font-size:13px;color:var(--muted)">שמרי במכשיר תמונה שאת אוהבת, ובחרי אותה כאן</p><div class="bggrid"><button data-act="bgupload" data-for="${act}"><i class="bgadd">${icon('image')}</i>תמונה מהמכשיר</button>${myBgs.map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i style="${bgStyle(b.id).replace(/"/g, '&quot;')}"></i><span class="bgdel" data-act="bgdel" data-bg="${b.id}" role="button" aria-label="מחיקת התמונה">×</span></button>`).join('')}</div>`;
+  return mine + cats.map(c => `<div class="bgcat">${c}</div><div class="bggrid">${PICKBG.filter(b => b.cat === c).map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i class="${b.cls ? 'bg-' + b.id : ''}" style="${bgStyle(b.id, true).replace(/"/g, '&quot;')}"></i>${b.name}</button>`).join('')}</div>`).join('');
 }
 const MAX_DOC = 900000;
 
