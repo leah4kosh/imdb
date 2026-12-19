@@ -15,7 +15,7 @@ service cloud.firestore {
     }
 
     match /requests/{id} {
-      allow read: if signedIn() && (resource == null || me() in [resource.data.from, resource.data.to]);
+      allow read: if signedIn() && (resource == null || resource.data.from == me() || resource.data.to == me());
       allow create: if signedIn()
         && request.resource.data.from == me()
         && id == me() + '_' + request.resource.data.to
