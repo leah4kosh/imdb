@@ -43,15 +43,39 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #welcome{display:none}
 /* computer: full screen, friends on the side and the chat next to them */
 @media(min-width:900px){
-  .app{max-width:none}
-  #main{width:400px;border-inline-end:1px solid var(--line)}
-  #layer>.layer{position:absolute;top:0;bottom:0;left:0;right:400px;inset-inline-start:400px;inset-inline-end:0;width:auto}
+  body{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 22%,var(--bg)),var(--soft) 45%)}
+  .app{max-width:1500px;height:calc(100% - 32px);margin:16px auto;border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  #main{flex-direction:row!important;width:452px;flex:1 1 auto;border-inline-end:1px solid var(--line)}
+  #view{width:380px;flex:none!important}
+  #nav{order:-1;flex-direction:column;justify-content:flex-start;gap:6px;width:72px;flex:none;border-top:0;border-inline-end:1px solid var(--line);background:var(--soft);padding:12px 0}
+  #nav::before{content:"";display:block;width:44px;height:44px;margin:0 auto 12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237b3cf0'/%3E%3Cstop offset='1' stop-color='%234a17b8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='30' fill='url(%23g)'/%3E%3Cpath d='M46 26h46a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12H58z' fill='%23b896ff' opacity='.85'/%3E%3Cpath d='M28 40h52a12 12 0 0 1 12 12v28a12 12 0 0 1-12 12H44l-16 12 4-12h-4a12 12 0 0 1-12-12V52a12 12 0 0 1 12-12z' fill='%23fff'/%3E%3Ccircle cx='54' cy='58' r='8' fill='%236a2bd9'/%3E%3Cpath d='M38 82c2-9 8-13 16-13s14 4 16 13z' fill='%236a2bd9'/%3E%3C/svg%3E") center/contain no-repeat}
+  #nav button{flex:none;width:58px;margin:0 auto;padding:8px 0;border-radius:14px;font-size:11px}
+  #nav button:hover{background:var(--bg)}
+  #nav button[aria-current=true]{background:color-mix(in srgb,var(--brand) 14%,var(--bg))}
+  #nav button:last-child{margin-top:auto}
+  .nb{top:2px;left:4px}
+  .top{padding:16px 16px 6px}
+  .top .logo{display:none}
+  .top h2{font-size:24px}
+  .pill{padding:6px 12px;font-size:14px;min-height:38px}
+  .search input{min-height:40px}
+  .row .nm{font-size:16px}
+  .av{width:48px;height:48px;font-size:17px}
+  #layer>.layer{position:absolute;top:0;bottom:0;left:0;right:452px;width:auto}
+  #layer>.layer .bar{background:var(--soft);min-height:64px;padding:8px 16px}
   .app:has(#layer:empty) #welcome{display:flex}
-  #welcome{position:absolute;top:0;bottom:0;inset-inline-start:400px;inset-inline-end:0;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--soft);color:var(--muted);text-align:center;padding:24px}
-  #welcome svg{width:110px;height:110px}
-  #welcome h2{margin:6px 0 0;color:var(--ink);font-size:28px}
+  #welcome{position:absolute;top:0;bottom:0;left:0;right:452px;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);text-align:center;padding:24px;
+    background:radial-gradient(color-mix(in srgb,var(--brand) 16%,transparent) 1.4px,transparent 2px) 0 0/22px 22px,radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--brand) 12%,var(--soft)),var(--soft) 70%)}
+  #welcome svg{width:120px;height:120px;filter:drop-shadow(0 14px 30px color-mix(in srgb,var(--brand) 45%,transparent));animation:float 4s ease-in-out infinite}
+  #welcome h2{margin:8px 0 0;color:var(--ink);font-size:38px;font-weight:800;letter-spacing:-.5px}
+  #welcome p{margin:0;font-size:17px;max-width:360px}
+  #welcome .chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  #welcome .chips span{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;box-shadow:0 4px 14px rgba(40,10,90,.06)}
   .b{max-width:min(70%,560px)}
+  .msgs{padding:18px 6%}
 }
+@keyframes float{50%{transform:translateY(-8px)}}
+@media(min-width:900px) and (prefers-reduced-motion:reduce){#welcome svg{animation:none}}
 .hidden{display:none!important}
 
 /* login */
@@ -80,6 +104,20 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 /* rows */
 .row{display:flex;align-items:center;gap:12px;padding:10px 16px;width:100%;text-align:start;border-radius:0}
 .row+.row{border-top:1px solid var(--line)}
+.row.fr{border:0;margin:2px 8px;width:calc(100% - 16px);padding:10px 10px;border-radius:16px;cursor:pointer;transition:background .15s}
+.row.fr+.row.fr{border:0}
+.row.fr:hover{background:var(--soft)}
+.row.fr.sel{background:color-mix(in srgb,var(--brand) 13%,var(--bg))}
+.row.fr .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;align-self:stretch;justify-content:center}
+.row.fr .side .meta{padding:0}
+.row.fr.unread .meta{color:var(--brand);font-weight:700}
+.row.fr.unread .sub{color:var(--ink);font-weight:500}
+.row.fr .sub .tick{display:inline-flex;vertical-align:-3px}
+.row.fr .typ{color:var(--brand);font-weight:600}
+.row.fr .quick{display:none;gap:2px}
+.row.fr .quick .ib{width:38px;height:38px;min-height:0}
+.row.fr .quick .i{width:20px;height:20px}
+@media(hover:hover){.row.fr:hover .quick{display:flex}.row.fr:hover .side{display:none}}
 .row .txt{flex:1;display:flex;flex-direction:column}
 .row .nm{font-weight:600;font-size:17px}
 .row .sub{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -349,7 +387,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     </nav>
   </section>
 
-  <div id="welcome"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>MateCall</h2><p>בחרי חבר מהרשימה כדי לכתוב או להתקשר</p></div>
+  <div id="welcome"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>MateCall</h2><p>בחרי חבר מהרשימה כדי לכתוב, להתקשר או לעשות שיחת וידאו</p>
+    <div class="chips"><span>🔒 רק חברים שאישרו</span><span>🎥 שיחות וידאו</span><span>🎉 אנימציות בהודעות</span></div></div>
   <div id="layer"></div>
   <div id="toast" class="toast" role="status"></div>
   <canvas id="fx"></canvas>
@@ -745,16 +784,33 @@ function listHTML() {
       `<div class="row">${av({name: r.fromName})}<div class="txt"><span class="nm">${esc(r.fromName)}</span><span class="sub">רוצה להיות חבר שלך</span></div>
       <div class="req"><button class="yes" data-act="accept" data-id="${esc(r.id)}">אישור</button><button class="no" data-act="decline" data-id="${esc(r.id)}">דחייה</button></div></div>`).join('');
   }
+  const lastT = p => ms(chatOf(p.id)?.d.last?.t);
   const list = friends().filter(p => (P.tab === 'all' || (P.tab === 'fav' ? p.fav : p.on)) && p.name.includes(f))
-    .sort((a, b) => (b.on - a.on) || a.name.localeCompare(b.name, 'he'));
+    .sort((a, b) => (lastT(b) - lastT(a)) || (b.on - a.on) || a.name.localeCompare(b.name, 'he'));
   out += `<div class="sec">החברים שלי</div>`;
   out += list.length ? list.map(p =>
-    `<div class="row">${av(p)}<div class="txt"><span class="nm">${esc(p.name)}${p.fav ? `<span class="star" aria-label="מועדף">${icon('star')}</span>` : ''}</span><span class="sub">${esc(p.status)}${seenText(p) && !p.on ? ' · ' + seenText(p).replace('פעילות אחרונה: ', '') : ''}</span></div>
-    <button class="ib" data-act="call" data-id="${p.id}" aria-label="להתקשר ל${esc(p.name)}">${icon('phone')}</button>
-    <button class="ib" data-act="chat" data-id="${p.id}" aria-label="לכתוב ל${esc(p.name)}">${icon('chat')}</button></div>`).join('')
+    friendRow(p)).join('')
     : `<div class="empty">${P.tab === 'fav' && !f ? 'עוד אין מועדפים. בצ\'אט, לחצי על שלוש הנקודות למעלה ובחרי "הוספה למועדפים"'
       : f ? 'אין חבר בשם הזה' : P.tab === 'on' ? 'אף חבר לא מחובר כרגע' : 'עוד אין לך חברים כאן. לחצי על "הוספת חבר" כדי למצוא אותם'}</div>`;
   return out;
+}
+function friendRow(p) {
+  const c = chatOf(p.id), last = c?.d.last, unread = c?.d.unread?.[me] || 0;
+  const typing = c && now() - ms(c.d.typing?.[p.id]) < 5000;
+  const sub = typing ? '<span class="typ">מקליד/ה...</span>'
+    : last ? (last.from === me ? tickHTML(tickOf(c, ms(last.t))) + ' ' : '') + esc(last.text)
+    : esc(p.status) + (seenText(p) && !p.on ? ' · ' + seenText(p).replace('פעילות אחרונה: ', '') : '');
+  return `<div class="row fr${c && openId === c.id ? ' sel' : ''}${unread ? ' unread' : ''}" data-act="chat" data-id="${p.id}" role="button" tabindex="0" aria-label="צ'אט עם ${esc(p.name)}">${av(p)}
+    <div class="txt"><span class="nm">${esc(p.name)}${p.fav ? `<span class="star" aria-label="מועדף">${icon('star')}</span>` : ''}</span><span class="sub">${sub}</span></div>
+    <div class="side"><span class="meta">${last ? shortTime(ms(last.t)) : ''}</span>${unread ? `<span class="badge">${unread}</span>` : ''}</div>
+    <div class="quick"><button class="ib" data-act="vcall" data-id="${p.id}" aria-label="שיחת וידאו עם ${esc(p.name)}">${icon('video')}</button><button class="ib" data-act="call" data-id="${p.id}" aria-label="להתקשר ל${esc(p.name)}">${icon('phone')}</button></div></div>`;
+}
+function shortTime(t) {
+  const d = new Date(t), today = new Date();
+  if (d.toDateString() === today.toDateString()) return hhmm(t);
+  const y = new Date(); y.setDate(today.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'אתמול';
+  return d.toLocaleDateString('he-IL', {day: 'numeric', month: 'numeric'});
 }
 function drawList() { const l = $('#list'); if (l) l.innerHTML = listHTML(); }
 
@@ -904,7 +960,7 @@ function closeSheet() { $('#sheet')?.remove(); }
 function openChat(other) {
   const c = chatOf(other); if (!c) return;
   closeChatSub();
-  openId = c.id; editing = null; sq = ''; si = 0; msgs = []; firstSnap = true; lastTyping = ms(c.d.typing?.[other]);
+  openId = c.id; editing = null; drawList(); sq = ''; si = 0; msgs = []; firstSnap = true; lastTyping = ms(c.d.typing?.[other]);
   prevRead = ms(c.d.readAt?.[me]);
   const p = person(other);
   $('#layer').innerHTML = `<div class="layer">
@@ -1529,6 +1585,7 @@ document.addEventListener('click', e => {
   if (a === 'nophoto') updateDoc(doc(db, 'users', me), {photo: deleteField()}).catch(() => {});
 });
 document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('fr')) { e.preventDefault(); openChat(e.target.dataset.id); return; }
   if (e.key !== 'Escape') return;
   if ($('#viewer')) $('#viewer').remove();
   else if ($('#sheet')) closeSheet();
