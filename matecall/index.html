@@ -648,8 +648,8 @@ function bgCls(id) {
   if (myBgs.some(x => x.id === id)) return 'bg-pic bgmine'; const b = bgOf(id); return b.cls ? 'bg-' + b.id : 'bg-pic' + (b.dark ? ' bgdark' : ''); }
 function bgPicker(act, cur) {
   const cats = [...new Set(ALLBG.map(b => b.cat))];
-  const mine = `<div class="bgcat">התמונות שלי</div><div class="bggrid"><button data-act="bgupload" data-for="${act}"><i class="bgadd">${icon('image')}</i>תמונה מהמכשיר</button>${myBgs.map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i style="${bgStyle(b.id)}"></i><span class="bgdel" data-act="bgdel" data-bg="${b.id}" role="button" aria-label="מחיקת התמונה">×</span></button>`).join('')}</div>`;
-  return mine + cats.map(c => `<div class="bgcat">${c}</div><div class="bggrid">${ALLBG.filter(b => b.cat === c).map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i class="${b.cls ? 'bg-' + b.id : ''}" style="${bgStyle(b.id, true)}"></i>${b.name}</button>`).join('')}</div>`).join('');
+  const mine = `<div class="bgcat">התמונות שלי</div><div class="bggrid"><button data-act="bgupload" data-for="${act}"><i class="bgadd">${icon('image')}</i>תמונה מהמכשיר</button>${myBgs.map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i style="${bgStyle(b.id).replace(/"/g, '&quot;')}"></i><span class="bgdel" data-act="bgdel" data-bg="${b.id}" role="button" aria-label="מחיקת התמונה">×</span></button>`).join('')}</div>`;
+  return mine + cats.map(c => `<div class="bgcat">${c}</div><div class="bggrid">${ALLBG.filter(b => b.cat === c).map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i class="${b.cls ? 'bg-' + b.id : ''}" style="${bgStyle(b.id, true).replace(/"/g, '&quot;')}"></i>${b.name}</button>`).join('')}</div>`).join('');
 }
 const MAX_DOC = 900000;
 
