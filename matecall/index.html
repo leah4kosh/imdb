@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MateCall</title>
+<meta name="claude:search" content="MateCall: אתר צ'אט ושיחות קוליות בין שני חברים. נכנסים עם שם אמיתי, שולחים בקשת חברות, וכשהחבר מאשר אפשר לכתוב ולהתקשר. יש נקודות הקלדה, וי של נשלח ונקרא, ואנימציות כמו קונפטי ולבבות כשמחזיקים את כפתור השליחה. עיצוב סגול, בהיר ביום וכהה בלילה. Messenger-style chat app prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+body.night{color-scheme:dark}
+body{
+  --bg:#ffffff;--soft:#f3effa;--ink:#17121f;--muted:#6c6580;--line:#ece8f3;
+  --brand:#6a2bd9;--brand2:#8f5cff;--on:#ffffff;--me:#ece3ff;--them:#f3f1f7;--chat:#f7f4fc;
+  --tick:#8d879c;--read:#6a2bd9;--online:#22c55e;--danger:#e5484d;--shadow:0 10px 30px rgba(40,10,90,.12)
+}
+body.night{
+  --bg:#0b0a0f;--soft:#1c1a24;--ink:#f4f1fa;--muted:#9d96b0;--line:#25222e;
+  --brand:#a77bff;--brand2:#c4a4ff;--on:#160b2e;--me:#3a226d;--them:#1e1b27;--chat:#100e15;
+  --tick:#8a849a;--read:#b993ff;--shadow:0 10px 30px rgba(0,0,0,.5)
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{position:relative;max-width:480px;height:100%;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:520px){body{background:var(--soft)}.app{box-shadow:var(--shadow)}}
+.hidden{display:none!important}
+
+/* login */
+.login{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px 24px;text-align:center}
+.login .logo{width:120px;height:120px;margin:0 auto}
+.login h1{margin:0;font-size:44px;line-height:1.05;font-weight:800;color:var(--brand)}
+.login p{margin:0;color:var(--muted)}
+.field{width:100%;min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--soft);padding:10px 16px}
+.pri{background:var(--brand);color:var(--on);font-weight:700;padding:12px 20px;min-height:52px;font-size:18px}
+.err{color:var(--danger);font-size:15px;min-height:22px}
+
+/* top */
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px 8px}
+.top .logo{width:40px;height:40px}
+.top h2{margin:0;font-size:30px;line-height:1.05;font-weight:800;flex:1}
+.pill{display:flex;align-items:center;gap:6px;background:var(--brand);color:var(--on);padding:8px 14px;border-radius:999px;font-weight:600;font-size:15px}
+.search{display:flex;align-items:center;gap:8px;margin:6px 16px 4px;background:var(--soft);border-radius:14px;padding:0 12px;color:var(--muted)}
+.search input{flex:1;border:0;background:none;min-height:46px;color:var(--ink);outline:none}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 16px}
+.tabs button{flex:1;color:var(--muted);font-weight:500;border-radius:0;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--brand);border-color:var(--brand);font-weight:700}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.sec{margin:16px 16px 4px;color:var(--muted);font-size:15px;font-weight:600}
+.note{margin:4px 16px 12px;color:var(--muted);font-size:13px}
+
+/* rows */
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;width:100%;text-align:start;border-radius:0}
+.row+.row{border-top:1px solid var(--line)}
+.row .txt{flex:1;display:flex;flex-direction:column}
+.row .nm{font-weight:600;font-size:17px}
+.row .sub{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta{color:var(--muted);font-size:13px;align-self:flex-start;padding-top:4px}
+.ib{width:44px;height:44px;display:grid;place-items:center;color:var(--brand);border-radius:50%}
+.ib:hover{background:var(--soft)}
+.av{position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;color:#fff;flex:none}
+.av.lg{width:120px;height:120px;font-size:44px}
+.av.sm{width:40px;height:40px;font-size:15px}
+.av .dot{position:absolute;bottom:1px;left:1px;width:14px;height:14px;border-radius:50%;background:var(--online);border:2px solid var(--bg)}
+.add{display:flex;align-items:center;gap:6px;background:var(--soft);color:var(--brand);font-weight:600;padding:6px 14px;border-radius:999px;font-size:15px}
+.add.sent{color:var(--muted)}
+.req{display:flex;gap:8px}
+.req .yes{background:var(--brand);color:var(--on);padding:6px 14px;border-radius:999px;font-weight:600;font-size:15px}
+.req .no{background:var(--soft);color:var(--muted);padding:6px 14px;border-radius:999px;font-size:15px}
+.badge{background:var(--brand);color:var(--on);border-radius:999px;min-width:22px;height:22px;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.empty{padding:40px 24px;text-align:center;color:var(--muted)}
+
+/* nav */
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;color:var(--muted);font-size:13px;border-radius:0}
+nav button[aria-current=true]{color:var(--brand);font-weight:700}
+
+/* sheets that cover the app */
+.layer{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.bar .who{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.bar .who b{font-size:17px}
+.bar .who span{font-size:13px;color:var(--muted)}
+.back{color:var(--brand);font-weight:600;padding:0 8px}
+
+/* chat */
+.msgs{flex:1;overflow-y:auto;background:var(--chat);padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.b{max-width:78%;padding:8px 12px 6px;border-radius:18px;font-size:16px;line-height:1.4;word-wrap:break-word;position:relative}
+.b.me{align-self:flex-start;background:var(--me);border-end-start-radius:18px;border-start-start-radius:6px}
+.b.them{align-self:flex-end;background:var(--them);border-start-end-radius:6px}
+.b .t{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;color:var(--muted);margin-top:2px}
+.b .fx{font-size:12px;color:var(--brand);font-weight:600}
+.tick{display:inline-flex;color:var(--tick)}
+.tick svg{width:18px;height:14px;stroke-width:2.2}
+.tick.read{color:var(--read)}
+.typing{align-self:flex-end;background:var(--them);border-radius:18px;padding:12px 16px;display:flex;gap:5px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:hop 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+.day{align-self:center;background:var(--soft);color:var(--muted);font-size:12px;padding:3px 10px;border-radius:999px;margin:6px 0}
+.compose{display:flex;align-items:flex-end;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--bg)}
+.compose textarea{flex:1;resize:none;border:0;border-radius:22px;background:var(--soft);padding:11px 16px;min-height:46px;max-height:120px;line-height:1.4;outline:none}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+.send{width:48px;height:48px;border-radius:50%;background:var(--brand);color:var(--on);display:grid;place-items:center;position:relative;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.send::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--brand2) var(--p),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0)}
+.send.hold::before{animation:fill 3s linear forwards}
+@keyframes fill{to{--p:100%}}
+.send svg{transform:scaleX(-1)}
+.hint{font-size:12px;color:var(--muted);text-align:center;padding:0 10px 6px;background:var(--bg)}
+
+/* effects menu */
+.dim{position:absolute;inset:0;background:rgba(10,5,25,.45);z-index:8;display:flex;align-items:flex-end}
+.sheet{width:100%;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px 22px;box-shadow:var(--shadow)}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fxgrid button{background:var(--soft);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;font-weight:600;font-size:14px}
+.fxgrid button span{font-size:30px;line-height:1}
+.sheet .cancel{width:100%;margin-top:12px;color:var(--muted)}
+
+/* call */
+.call{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:70px 24px 50px;color:#fff;background:#1a0b3d;text-align:center}
+.call .ring{position:relative;display:grid;place-items:center}
+.call .ring::before,.call .ring::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px solid rgba(196,164,255,.55);animation:pulse 1.6s infinite}
+.call .ring::after{animation-delay:.8s}
+.call.live .ring::before,.call.live .ring::after{display:none}
+@keyframes pulse{from{transform:scale(.9);opacity:1}to{transform:scale(1.45);opacity:0}}
+.call h2{margin:22px 0 4px;font-size:34px;line-height:1.1}
+.call .st{color:#cdb8ff;font-size:18px}
+.call .demo{font-size:13px;color:#a998cf;max-width:300px}
+.cbtns{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.cb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:#e5dcff}
+.cb i{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14)}
+.cb i svg{width:30px;height:30px}
+.cb.red i{background:#e5484d}
+.cb.green i{background:#22c55e}
+.cb.on i{background:#fff;color:#1a0b3d}
+.cb.red svg{transform:rotate(135deg)}
+
+/* settings */
+.card{margin:10px 16px;background:var(--soft);border-radius:18px;padding:14px 16px}
+.card label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.card .field{background:var(--bg)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;background:var(--bg);font-size:15px;padding:8px 10px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on);font-weight:700}
+.wide{width:100%;background:var(--bg);color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.out{color:var(--danger)}
+
+.toast{position:absolute;bottom:110px;left:50%;transform:translate(-50%,12px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;transition:transform .3s,opacity .3s,visibility .3s;max-width:90%;width:max-content;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+@media(prefers-reduced-motion:reduce){.typing i,.call .ring::before,.call .ring::after{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <section class="login" id="login">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg>
+    <h1>MateCall</h1>
+    <p>הודעות ושיחות קוליות, רק עם החברים שלך</p>
+    <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
+      <input class="field" id="loginName" autocomplete="name" placeholder="שם פרטי ושם משפחה" aria-label="השם האמיתי שלך">
+      <div class="err" id="loginErr"></div>
+      <button class="pri" type="submit">כניסה</button>
+    </form>
+    <p style="font-size:14px">נכנסים רק עם השם האמיתי, בלי כינויים</p>
+  </section>
+
+  <section id="main" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div id="view" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    <nav id="nav">
+      <button data-v="contacts"><svg class="i"><use href="#i-user"/></svg>אנשי קשר</button>
+      <button data-v="calls"><svg class="i"><use href="#i-phone"/></svg>שיחות</button>
+      <button data-v="chats"><svg class="i"><use href="#i-chat"/></svg>הודעות</button>
+      <button data-v="settings"><svg class="i"><use href="#i-gear"/></svg>הגדרות</button>
+    </nav>
+  </section>
+
+  <div id="layer"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <canvas id="fx"></canvas>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3cf0"/><stop offset="1" stop-color="#4a17b8"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="30" fill="url(#lg)"/>
+      <path d="M46 26h46a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12H58z" fill="#b896ff" opacity=".85"/>
+      <path d="M28 40h52a12 12 0 0 1 12 12v28a12 12 0 0 1-12 12H44l-16 12 4-12h-4a12 12 0 0 1-12-12V52a12 12 0 0 1 12-12z" fill="#fff"/>
+      <circle cx="54" cy="58" r="8" fill="#6a2bd9"/>
+      <path d="M38 82c2-9 8-13 16-13s14 4 16 13z" fill="#6a2bd9"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-7 8-7s7 2.5 8 7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c1-4.5 3.5-7 7-7 1.5 0 2.8.4 3.8 1.2M19 14v6M16 17h6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 18"><path d="m3 9 5 5 9-10"/></symbol>
+    <symbol id="i-ticks" viewBox="0 0 24 18"><path d="m1 9 5 5 9-10M11 13l1 1 9-10"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M18 6 7 17M7 9v8h8"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 17 7M9 7h8v8"/></symbol>
+  </defs>
+</svg>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = (n, cls = 'i') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const now = () => Date.now();
+const hhmm = t => new Date(t).toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'});
+const colors = ['#7b3cf0','#d6409f','#0f9d8a','#e8833a','#2f6fe4','#c2410c','#7c3aed','#0891b2'];
+const colorOf = name => colors[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
+const initials = name => name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('');
+const av = (p, cls = '') => `<span class="av ${cls}" style="background:${colorOf(p.name)}">${esc(initials(p.name))}${p.online ? '<span class="dot" aria-label="מחובר"></span>' : ''}</span>`;
+
+const EFFECTS = [
+  {id:'confetti', name:'קונפטי', e:'🎉'},
+  {id:'hearts', name:'לבבות', e:'❤️'},
+  {id:'balloons', name:'בלונים', e:'🎈'},
+  {id:'stars', name:'כוכבים', e:'⭐'},
+  {id:'snow', name:'שלג', e:'❄️'},
+  {id:'burst', name:'פיצוץ צבעים', e:'💥'}
+];
+const REPLIES = ['חחח באמת? 😂','איזה כיף!','רגע אני בודקת','מתי נפגשים?','סבבה 👍','וואו','אני בדרך','מה את עושה עכשיו?'];
+
+const fresh = () => ({
+  me: null, status: 'זמינה', theme: 'auto', tab: 'all',
+  friends: [
+    {id:'f1', name:'נועה גל', status:'בים 🌊', online:true},
+    {id:'f2', name:'יולי בר', status:'זמינה', online:true},
+    {id:'f3', name:'מאיה רז', status:'בחוג', online:false},
+    {id:'f4', name:'איתי לוי', status:'זמין', online:true},
+    {id:'f5', name:'עומר אלון', status:'לומד למבחן', online:false}
+  ],
+  others: [
+    {id:'o1', name:'תמר שחר'}, {id:'o2', name:'רוני דגן'},
+    {id:'o3', name:'שירה פרץ'}, {id:'o4', name:'אורי נחום'}
+  ],
+  sent: [],
+  incoming: [{id:'r1', name:'עדי מזרחי'}],
+  chats: {
+    f1: [
+      {from:'them', text:'היי! ראית מה קרה היום? 😱', t: now() - 3600e3, s:2},
+      {from:'me', text:'לא! ספרי', t: now() - 3500e3, s:2},
+      {from:'them', text:'אספר לך בשיחה 😂', t: now() - 3400e3, s:2}
+    ],
+    f2: [{from:'me', text:'מחר בבית ספר?', t: now() - 7200e3, s:2}, {from:'them', text:'כן! 🎒', t: now() - 7100e3, s:2}]
+  },
+  calls: [
+    {fid:'f1', dir:'in', t: now() - 5400e3},
+    {fid:'f3', dir:'missed', t: now() - 86400e3},
+    {fid:'f2', dir:'out', t: now() - 90000e3}
+  ]
+});
+
+let S;
+try { S = JSON.parse(localStorage.getItem('matecall')) || fresh(); } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem('matecall', JSON.stringify(S)); } catch {} };
+const friend = id => S.friends.find(f => f.id === id);
+
+/* theme by time of day */
+function applyTheme() {
+  const h = new Date().getHours();
+  const night = S.theme === 'night' || (S.theme === 'auto' && (h >= 19 || h < 6));
+  document.body.classList.toggle('night', night);
+}
+applyTheme();
+setInterval(applyTheme, 60e3);
+
+/* toast */
+let tt;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
+
+/* sound */
+let ac;
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} return ac; }
+let ringTimer = null;
+function beep(f1, f2, len, vol) {
+  if (!ac) return;
+  const t = ac.currentTime, g = ac.createGain(), comp = ac.createDynamicsCompressor();
+  g.connect(comp); comp.connect(ac.destination);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02);
+  g.gain.setValueAtTime(vol, t + len - .05); g.gain.linearRampToValueAtTime(0, t + len);
+  for (const f of [f1, f2]) { const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + len); }
+}
+function startRing(loud) {
+  stopRing();
+  const once = () => loud
+    ? (beep(880, 1320, .35, .5), setTimeout(() => beep(988, 1480, .35, .5), 420))
+    : beep(440, 480, 1, .08);
+  once();
+  ringTimer = setInterval(once, loud ? 1600 : 3000);
+}
+function stopRing() { clearInterval(ringTimer); ringTimer = null; }
+
+/* login */
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#loginName').value.trim().replace(/\s+/g, ' ');
+  const words = v.split(' ');
+  if (words.length < 2 || words.some(w => w.length < 2) || /[^א-תa-zA-Z' -]/.test(v)) {
+    $('#loginErr').textContent = 'צריך לכתוב שם פרטי ושם משפחה אמיתיים, רק באותיות';
+    return;
+  }
+  S.me = v; save(); start();
+});
+
+/* views */
+let view = 'contacts';
+function go(v) { view = v; draw(); }
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+
+function draw() {
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === view));
+  const el = $('#view');
+  if (view === 'contacts') el.innerHTML = contactsHTML();
+  if (view === 'calls') el.innerHTML = callsHTML();
+  if (view === 'chats') el.innerHTML = chatsHTML();
+  if (view === 'settings') el.innerHTML = settingsHTML();
+  const q = $('#q'); if (q) { q.value = filter; q.oninput = () => { filter = q.value; drawList(); }; }
+}
+let filter = '';
+const head = (title, extra = '') => `<div class="top"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>${title}</h2>${extra}</div>`;
+
+function contactsHTML() {
+  return head('אנשי קשר', `<button class="pill" data-act="addview">${icon('add')}הוספת חבר</button>`) +
+    `<label class="search">${icon('search')}<input id="q" placeholder="חיפוש" aria-label="חיפוש חברים"></label>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-act="tab" data-tab="all" aria-selected="${S.tab === 'all'}">הכול</button>
+      <button role="tab" data-act="tab" data-tab="on" aria-selected="${S.tab === 'on'}">מחוברים</button>
+    </div>
+    <div class="scroll" id="list">${listHTML()}</div>`;
+}
+function listHTML() {
+  const f = filter.trim();
+  let out = '';
+  if (S.incoming.length && !f) {
+    out += `<div class="sec">בקשות חברות</div>` + S.incoming.map(r =>
+      `<div class="row">${av(r)}<div class="txt"><span class="nm">${esc(r.name)}</span><span class="sub">רוצה להיות חבר שלך</span></div>
+      <div class="req"><button class="yes" data-act="accept" data-id="${r.id}">אישור</button><button class="no" data-act="decline" data-id="${r.id}">דחייה</button></div></div>`).join('');
+  }
+  const list = S.friends.filter(p => (S.tab === 'all' || p.online) && p.name.includes(f));
+  out += `<div class="sec">החברים שלי</div>`;
+  out += list.length ? list.map(p =>
+    `<div class="row">${av(p)}<div class="txt"><span class="nm">${esc(p.name)}</span><span class="sub">${esc(p.status)}</span></div>
+    <button class="ib" data-act="call" data-id="${p.id}" aria-label="להתקשר ל${esc(p.name)}">${icon('phone')}</button>
+    <button class="ib" data-act="chat" data-id="${p.id}" aria-label="לכתוב ל${esc(p.name)}">${icon('chat')}</button></div>`).join('')
+    : `<div class="empty">אין כאן אף אחד${f ? ' בשם הזה' : ' כרגע'}</div>`;
+  return out + `<div class="note">האנשים כאן הם לדוגמה</div>`;
+}
+function drawList() { const l = $('#list'); if (l) l.innerHTML = view === 'contacts' ? listHTML() : addListHTML(); }
+
+function callsHTML() {
+  const rows = S.calls.slice().sort((a, b) => b.t - a.t).map(c => {
+    const p = friend(c.fid); if (!p) return '';
+    const label = {in:'שיחה נכנסת', out:'שיחה יוצאת', missed:'שיחה שלא נענתה'}[c.dir];
+    return `<div class="row">${av(p)}<div class="txt"><span class="nm" style="${c.dir === 'missed' ? 'color:var(--danger)' : ''}">${esc(p.name)}</span>
+      <span class="sub" style="display:flex;align-items:center;gap:4px">${icon(c.dir === 'out' ? 'out' : 'in', 'i" style="width:16px;height:16px')}${label} · ${hhmm(c.t)}</span></div>
+      <button class="ib" data-act="call" data-id="${p.id}" aria-label="להתקשר ל${esc(p.name)}">${icon('phone')}</button></div>`;
+  }).join('');
+  return head('שיחות') + `<div class="scroll">${rows || '<div class="empty">עוד לא היו שיחות</div>'}</div>`;
+}
+
+function chatsHTML() {
+  const ids = Object.keys(S.chats).filter(id => friend(id) && S.chats[id].length)
+    .sort((a, b) => S.chats[b].at(-1).t - S.chats[a].at(-1).t);
+  const rows = ids.map(id => {
+    const p = friend(id), last = S.chats[id].at(-1);
+    const unread = S.chats[id].filter(m => m.from === 'them' && !m.seen).length;
+    return `<button class="row" data-act="chat" data-id="${id}">${av(p)}<div class="txt"><span class="nm">${esc(p.name)}</span>
+      <span class="sub">${last.from === 'me' ? tickHTML(last.s) + ' ' : ''}${esc(last.text)}</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="meta">${hhmm(last.t)}</span>${unread ? `<span class="badge">${unread}</span>` : ''}</div></button>`;
+  }).join('');
+  return head('הודעות') + `<div class="scroll">${rows || '<div class="empty">עוד אין הודעות. בחרי חבר מאנשי הקשר והתחילי לכתוב</div>'}</div>`;
+}
+
+function settingsHTML() {
+  const t = S.theme;
+  return head('הגדרות') + `<div class="scroll">
+    <div class="card" style="display:flex;align-items:center;gap:14px">${av({name:S.me})}<div><b style="font-size:18px">${esc(S.me)}</b><div style="color:var(--muted);font-size:14px">${esc(S.status)}</div></div></div>
+    <div class="card"><label for="st">הסטטוס שלי</label><input class="field" id="st" maxlength="40" value="${esc(S.status)}"></div>
+    <div class="card"><label>צבעים</label><div class="seg">
+      <button data-act="theme" data-t="auto" aria-pressed="${t === 'auto'}">לפי השעה</button>
+      <button data-act="theme" data-t="day" aria-pressed="${t === 'day'}">תמיד בהיר</button>
+      <button data-act="theme" data-t="night" aria-pressed="${t === 'night'}">תמיד כהה</button></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">לפי השעה: בהיר מ-6 בבוקר, כהה מ-7 בערב</div></div>
+    <div class="card"><button class="wide" data-act="testcall">${icon('phone')}לנסות שיחה נכנסת</button></div>
+    <div class="card"><button class="wide out" data-act="logout">יציאה</button></div>
+  </div>`;
+}
+
+/* add friend */
+function openAdd() {
+  filter = '';
+  $('#layer').innerHTML = `<div class="layer">
+    <div class="bar"><button class="back" data-act="close">ביטול</button><div class="who"><b>הוספת חבר</b></div></div>
+    <label class="search">${icon('search')}<input id="q2" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם"></label>
+    <div class="note">אפשר לכתוב ולהתקשר רק אחרי ששניכם מאשרים</div>
+    <div class="scroll" id="list2">${addListHTML()}</div></div>`;
+  const q = $('#q2'); q.oninput = () => { filter = q.value; $('#list2').innerHTML = addListHTML(); };
+}
+function addListHTML() {
+  const f = filter.trim();
+  const list = S.others.filter(p => p.name.includes(f));
+  return `<div class="sec">אנשים באתר</div>` + (list.length ? list.map(p => {
+    const sent = S.sent.includes(p.id);
+    return `<div class="row">${av(p)}<div class="txt"><span class="nm">${esc(p.name)}</span><span class="sub">${sent ? 'מחכה לאישור' : 'עוד לא חברים'}</span></div>
+      <button class="add ${sent ? 'sent' : ''}" data-act="request" data-id="${p.id}" ${sent ? 'disabled' : ''}>${sent ? 'נשלחה בקשה' : icon('add') + 'הוספה'}</button></div>`;
+  }).join('') : '<div class="empty">לא מצאנו אף אחד בשם הזה</div>');
+}
+
+/* chat */
+let openId = null;
+const tickHTML = s => s === 0
+  ? `<span class="tick" aria-label="נשלחה">${icon('tick')}</span>`
+  : `<span class="tick ${s === 2 ? 'read' : ''}" aria-label="${s === 2 ? 'נקראה' : 'הגיעה'}">${icon('ticks')}</span>`;
+
+function openChat(id) {
+  openId = id;
+  const p = friend(id);
+  S.chats[id] = S.chats[id] || [];
+  S.chats[id].forEach(m => { if (m.from === 'them') m.seen = true; });
+  save();
+  $('#layer').innerHTML = `<div class="layer">
+    <div class="bar"><button class="ib" data-act="close" aria-label="חזרה">${icon('back')}</button>
+      ${av(p, 'sm')}<div class="who"><b>${esc(p.name)}</b><span>${p.online ? 'מחובר/ת' : esc(p.status)}</span></div>
+      <button class="ib" data-act="call" data-id="${id}" aria-label="להתקשר">${icon('phone')}</button></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="compose"><textarea id="txt" rows="1" placeholder="הודעה" aria-label="הודעה"></textarea>
+      <button class="send" id="send" aria-label="שליחה. החזקה של 3 שניות פותחת אנימציות">${icon('send')}</button></div>
+    <div class="hint">החזיקי את כפתור השליחה 3 שניות כדי לבחור אנימציה</div></div>`;
+  drawMsgs();
+  bindSend();
+}
+function drawMsgs(typing) {
+  const box = $('#msgs'); if (!box || !openId) return;
+  box.innerHTML = `<div class="day">היום</div>` + S.chats[openId].map(m =>
+    `<div class="b ${m.from}">${esc(m.text)}<div class="t">${m.fx ? `<span class="fx">${EFFECTS.find(x => x.id === m.fx).e}</span>` : ''}${hhmm(m.t)}${m.from === 'me' ? tickHTML(m.s) : ''}</div></div>`).join('') +
+    (typing ? `<div class="typing" aria-label="מקליד"><i></i><i></i><i></i></div>` : '');
+  box.scrollTop = box.scrollHeight;
+}
+
+function bindSend() {
+  const btn = $('#send'), txt = $('#txt');
+  let timer = null, opened = false;
+  txt.addEventListener('input', () => { txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, 120) + 'px'; });
+  txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('pointerdown', e => {
+    if (!txt.value.trim()) return;
+    audio();
+    opened = false;
+    btn.classList.add('hold');
+    timer = setTimeout(() => { opened = true; btn.classList.remove('hold'); openFx(); }, 3000);
+  });
+  const end = () => {
+    if (!timer) return;
+    clearTimeout(timer); timer = null; btn.classList.remove('hold');
+    if (!opened) send();
+  };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointerleave', () => { if (timer) { clearTimeout(timer); timer = null; btn.classList.remove('hold'); } });
+  btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); send(); } });
+}
+
+function openFx() {
+  const d = document.createElement('div');
+  d.className = 'dim'; d.id = 'fxmenu';
+  d.innerHTML = `<div class="sheet" role="dialog" aria-label="בחירת אנימציה"><h3>בחרי אנימציה</h3>
+    <p>החבר יראה אותה על המסך כשהוא יפתח את ההודעה</p>
+    <div class="fxgrid">${EFFECTS.map(f => `<button data-act="fx" data-fx="${f.id}"><span>${f.e}</span>${f.name}</button>`).join('')}</div>
+    <button class="cancel" data-act="fxclose">ביטול</button></div>`;
+  $('#app').appendChild(d);
+}
+
+function send(fx) {
+  const txt = $('#txt'); const text = txt.value.trim(); if (!text || !openId) return;
+  const id = openId, p = friend(id);
+  const m = {from:'me', text, t: now(), s:0, fx: fx || null};
+  S.chats[id].push(m); txt.value = ''; txt.style.height = 'auto'; save(); drawMsgs();
+  setTimeout(() => { m.s = 1; save(); if (openId === id) drawMsgs(); }, 700);
+  if (!p.online) return;
+  setTimeout(() => {
+    m.s = 2; save(); if (openId === id) drawMsgs();
+    if (m.fx && openId === id) { play(m.fx); toast('ככה זה נראה אצל ' + p.name); }
+  }, 2200);
+  setTimeout(() => { if (openId === id) drawMsgs(true); }, 3200);
+  setTimeout(() => {
+    const r = {from:'them', text: REPLIES[Math.floor(Math.random() * REPLIES.length)], t: now(), s:2, seen: openId === id};
+    if (Math.random() < .25) r.fx = EFFECTS[Math.floor(Math.random() * EFFECTS.length)].id;
+    S.chats[id].push(r); save();
+    if (openId === id) { drawMsgs(); if (r.fx) play(r.fx); }
+    else toast(p.name + ': ' + r.text);
+  }, 5600);
+}
+
+/* calls */
+let callTimer = null, callStart = 0;
+function openCall(id, incoming) {
+  const p = friend(id); audio();
+  $('#layer').insertAdjacentHTML('beforeend', `<div class="call" id="call">
+    <div><div class="ring">${av({name:p.name}, 'lg')}</div><h2>${esc(p.name)}</h2>
+      <div class="st" id="cst">${incoming ? 'מתקשר/ת אלייך...' : 'מצלצל...'}</div></div>
+    <div class="demo">דוגמה בלבד: הקול עצמו יעבור אחרי שנחבר את האתר לחשבון</div>
+    <div class="cbtns" id="cbtns">${incoming
+      ? `<button class="cb red" data-act="hang">${'<i>' + icon('phone') + '</i>'}דחייה</button><button class="cb green" data-act="answer" data-id="${id}"><i>${icon('phone')}</i>מענה</button>`
+      : liveBtns()}</div></div>`);
+  if (incoming) startRing(true);
+  else {
+    startRing(false);
+    callTimer = setTimeout(() => p.online ? connect(id, 'out') : missed(id), 4000);
+  }
+}
+const liveBtns = () => `<button class="cb" data-act="mute"><i>${icon('mic')}</i>השתקה</button>
+  <button class="cb red" data-act="hang"><i>${icon('phone')}</i>ניתוק</button>
+  <button class="cb" data-act="spk"><i>${icon('speaker')}</i>רמקול</button>`;
+function connect(id, dir) {
+  stopRing(); clearTimeout(callTimer);
+  S.calls.push({fid:id, dir, t: now()}); save();
+  const c = $('#call'); if (!c) return;
+  c.classList.add('live'); $('#cbtns').innerHTML = liveBtns();
+  callStart = now();
+  const tick = () => { const s = Math.floor((now() - callStart) / 1000); const st = $('#cst'); if (st) st.textContent = 'בשיחה ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  tick(); callTimer = setInterval(tick, 1000);
+}
+function missed(id) {
+  stopRing();
+  S.calls.push({fid:id, dir:'out', t: now()}); save();
+  const st = $('#cst'); if (st) st.textContent = 'לא עונה כרגע';
+  callTimer = setTimeout(endCall, 1800);
+}
+function endCall() {
+  stopRing(); clearTimeout(callTimer); clearInterval(callTimer);
+  const c = $('#call'); if (c) c.remove();
+  if (view === 'calls' && !openId) draw();
+}
+
+/* clicks */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.act;
+  if (a === 'addview') openAdd();
+  if (a === 'close') { $('#layer').innerHTML = ''; openId = null; filter = ''; draw(); }
+  if (a === 'tab') { S.tab = b.dataset.tab; save(); draw(); }
+  if (a === 'chat') openChat(id);
+  if (a === 'call') openCall(id, false);
+  if (a === 'request') {
+    S.sent.push(id); save(); $('#list2').innerHTML = addListHTML();
+    const p = S.others.find(o => o.id === id);
+    toast('נשלחה בקשת חברות ל' + p.name);
+    setTimeout(() => {
+      if (!S.sent.includes(id)) return;
+      S.sent = S.sent.filter(x => x !== id); S.others = S.others.filter(o => o.id !== id);
+      S.friends.push({id, name:p.name, status:'זמין/ה', online:true}); save();
+      toast(p.name + ' אישר/ה את הבקשה. עכשיו אפשר לדבר!');
+      if ($('#list2')) $('#list2').innerHTML = addListHTML(); else if (!openId) draw();
+    }, 5000);
+  }
+  if (a === 'accept' || a === 'decline') {
+    const r = S.incoming.find(x => x.id === id);
+    S.incoming = S.incoming.filter(x => x.id !== id);
+    if (a === 'accept') { S.friends.unshift({id, name:r.name, status:'זמין/ה', online:true}); toast('עכשיו את ו' + r.name + ' חברים'); }
+    save(); draw();
+  }
+  if (a === 'theme') { S.theme = b.dataset.t; save(); applyTheme(); draw(); }
+  if (a === 'testcall') {
+    audio(); toast('עוד 2 שניות מישהו מתקשר...');
+    const on = S.friends.filter(f => f.online), p = on[Math.floor(Math.random() * on.length)] || S.friends[0];
+    setTimeout(() => openCall(p.id, true), 2000);
+  }
+  if (a === 'answer') connect(id, 'in');
+  if (a === 'hang') endCall();
+  if (a === 'mute' || a === 'spk') b.classList.toggle('on');
+  if (a === 'fx') { $('#fxmenu').remove(); send(b.dataset.fx); }
+  if (a === 'fxclose') $('#fxmenu').remove();
+  if (a === 'logout') { S.me = null; save(); start(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'st') { S.status = e.target.value.trim() || 'זמין/ה'; save(); draw(); } });
+
+/* effects */
+const cv = $('#fx'), cx = cv.getContext('2d');
+let parts = [], raf = null;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play(kind) {
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = r.width, H = r.height, n = calm ? 12 : 90, rnd = (a, b) => a + Math.random() * (b - a);
+  const pal = ['#8f5cff','#ff5fa2','#ffc83d','#22c55e','#38bdf8','#ff7a45'];
+  parts = [];
+  for (let i = 0; i < n; i++) {
+    const p = {x: rnd(0, W), y: rnd(-H, 0), vx: rnd(-1, 1), vy: rnd(2, 5), r: rnd(0, 6.28), vr: rnd(-.2, .2), c: pal[i % pal.length], s: rnd(6, 12), life: 1};
+    if (kind === 'hearts') Object.assign(p, {ch:'❤️', y: rnd(H, H * 1.6), vy: rnd(-4, -2), s: rnd(22, 38)});
+    if (kind === 'balloons') Object.assign(p, {ch:'🎈', y: rnd(H, H * 1.8), vy: rnd(-3.5, -1.8), s: rnd(30, 48)});
+    if (kind === 'stars') Object.assign(p, {ch: i % 2 ? '⭐' : '✨', vy: rnd(1.5, 3.5), s: rnd(18, 32)});
+    if (kind === 'snow') Object.assign(p, {ch:'❄️', vy: rnd(1, 2.5), s: rnd(14, 26)});
+    if (kind === 'burst') { const a = rnd(0, 6.28), sp = rnd(3, 11); Object.assign(p, {x: W / 2, y: H / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rnd(5, 11), burst:true}); }
+    parts.push(p);
+  }
+  const t0 = performance.now();
+  cancelAnimationFrame(raf);
+  const step = t => {
+    const age = (t - t0) / 1000;
+    cx.clearRect(0, 0, W, H);
+    cx.globalAlpha = age > 3 ? Math.max(0, 1 - (age - 3)) : 1;
+    for (const p of parts) {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.burst) { p.vx *= .97; p.vy = p.vy * .97 + .12; }
+      if (kind === 'snow' || kind === 'stars') p.x += Math.sin(age * 2 + p.s) * .6;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.ch ? 0 : p.r);
+      if (p.ch) { cx.font = p.s + 'px serif'; cx.textAlign = 'center'; cx.fillText(p.ch, 0, 0); }
+      else if (p.burst) { cx.fillStyle = p.c; cx.beginPath(); cx.arc(0, 0, p.s / 2, 0, 6.28); cx.fill(); }
+      else { cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); }
+      cx.restore();
+    }
+    if (age < 4) raf = requestAnimationFrame(step); else cx.clearRect(0, 0, W, H);
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function start() {
+  const logged = !!S.me;
+  $('#login').classList.toggle('hidden', logged);
+  $('#main').classList.toggle('hidden', !logged);
+  $('#layer').innerHTML = ''; openId = null;
+  if (logged) { view = 'contacts'; draw(); }
+}
+start();
+}
+</script>
+</body>
+</html>
