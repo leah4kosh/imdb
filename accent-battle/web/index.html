@@ -631,7 +631,7 @@ function render(){
   const log=$('chatLog');
   const top=S.cid||0;
   if(top!==lastChatN||!log.childElementCount){
-    S.chat.forEach(m=>{if(m.roast&&m.to===myId&&m.id>lastChatN&&lastChatN>0)showRoast(m.name+' קנה/תה עקיצה עלייך:',m.text)});
+    S.chat.forEach(m=>{if(m.roast&&m.to===myId&&m.id>lastChatN&&lastChatN>0)showRoast(m.name+' קנה/תה עקיצה עליך:',m.text)});
     log.textContent='';S.chat.forEach(m=>{const d=el('div','msg'+(m.sys?' sys':'')+(m.roast?' roast':'')+(m.from===myId&&!m.roast?' me':''));if(m.roast)d.append(el('b','',m.name+' ➜ עקיצה:'));else if(!m.sys&&m.from!==myId)d.append(el('b','',m.name));d.append(document.createTextNode(m.text));log.append(d)});
     lastChatN=top||-1;log.scrollTop=log.scrollHeight;
   }
