@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MateCall</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6a2bd9">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MateCall">
 <meta name="claude:search" content="MateCall: אתר צ'אט ושיחות קוליות בין שני חברים. נכנסים עם שם אמיתי, שולחים בקשת חברות, וכשהחבר מאשר אפשר לכתוב ולהתקשר. יש נקודות הקלדה, וי של נשלח ונקרא, ואנימציות כמו קונפטי ולבבות כשמחזיקים את כפתור השליחה. עיצוב סגול, בהיר ביום וכהה בלילה. Messenger-style chat app prototype.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -213,6 +220,20 @@ body.noanim .b.new{animation:none}
 .call.vid video#remote{opacity:1;pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0}
 .call.vid video#local{opacity:1;position:absolute;top:16px;left:16px;width:96px;height:136px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.7);z-index:3;transform:scaleX(-1);background:#2a1760}
 .call.vid video#local.back{transform:none}
+.call.vid video#local{pointer-events:auto;cursor:grab;touch-action:none;transition:box-shadow .2s}
+.call.vid video#local:active{cursor:grabbing;box-shadow:0 0 0 3px var(--brand2)}
+.call.vid.swap video#local{inset:0!important;width:100%;height:100%;border-radius:0;border:0;z-index:0;cursor:default}
+.call.vid.swap video#remote{inset:auto!important;top:16px!important;left:16px!important;width:96px;height:136px;border-radius:16px;border:2px solid rgba(255,255,255,.7);z-index:3;cursor:pointer}
+.call.vid.remoteoff:not(.swap) video#remote{opacity:0!important}
+.call.vid.live.remoteoff:not(.swap) .ring,.call.vid.live.remoteoff:not(.swap) h2{display:grid}
+.call.vid.live.remoteoff:not(.swap) h2{display:block}
+.camnote{display:none;font-size:15px;color:#cdb8ff;margin-top:6px}
+.call.vid.live.remoteoff .camnote{display:block}
+.call .ctop{position:absolute;top:14px;right:14px;z-index:4;display:none;gap:8px}
+.call.vid.live .ctop{display:flex}
+.call .ctop button{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.4);color:#fff;display:grid;place-items:center}
+.call .ctop .i{width:22px;height:22px}
+.cb.sharing i{background:#22c55e}
 .call.vid.live .ring,.call.vid.live h2{display:none}
 .call.vid.live .st{background:rgba(0,0,0,.45);padding:4px 12px;border-radius:20px}
 .call.vid.live::after{content:"";position:absolute;inset:auto 0 0;height:220px;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:1}
@@ -346,6 +367,7 @@ body.noanim .b.new{animation:none}
 .card label.mt{margin-top:16px}
 .photonote{font-size:13px;color:var(--muted);margin-top:8px}
 .photobtns{display:flex;gap:8px;margin-top:10px}
+.appcard{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 18%,var(--soft)),var(--soft))}
 .sgroup{margin:18px 20px 2px;font-size:14px;font-weight:700;color:var(--brand)}
 .card .srow{display:flex;align-items:center;gap:12px;padding:6px 0}
 .card .srow+.srow{border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
@@ -499,6 +521,9 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
     <symbol id="i-videooff" viewBox="0 0 24 24"><path d="M16 10l6-3v10l-6-3M2 8a2 2 0 0 1 2-2h7M16 13v2a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9M3 3l18 18"/></symbol>
     <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5-2l1 1M15 13a3 3 0 0 1-5 2l-1-1M15 10v2h-2M9 16v-2h2"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9 10l3-3 3 3"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   </defs>
 </svg>
@@ -801,10 +826,18 @@ function keySound(kind = P.keys.kind, vol = P.keys.vol) {
 }
 function sendSound() { if (!P.snd.send || dndActive() || !audio()) return; const t = ac.currentTime; noise(t, .18, .12 * P.vol, 1200); tone('sine', 300, 900, t, .16, .12 * P.vol); }
 
+let swReg = null;
+if ('serviceWorker' in navigator && !EMU) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
 function notify(title, body) {
   if (!P.notify || !document.hidden || dndActive() || !('Notification' in window) || Notification.permission !== 'granted') return;
-  try { new Notification(title, {body, icon: undefined, tag: 'matecall-' + title}); } catch {}
+  const o = {body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'matecall-' + title};
+  if (swReg) swReg.showNotification(title, o).catch(() => {}); else try { new Notification(title, o); } catch {}
 }
+/* install as an app */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (view === 'settings') keepScroll(); });
+addEventListener('appinstalled', () => { installEvt = null; toast('MateCall הותקן! 🎉'); if (view === 'settings') keepScroll(); });
+const isApp = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone;
 /* ---------- start: sign in, then show login or the app ---------- */
 function show(which) {
   $('#boot').classList.toggle('hidden', which !== 'boot');
@@ -1045,6 +1078,8 @@ function settingsHTML() {
       <div class="photobtns"><button data-act="photo">${icon('camera')}${isPhoto(ME.photo) ? 'החלפת תמונה' : 'הוספת תמונה'}</button>${isPhoto(ME.photo) ? '<button data-act="nophoto">הסרת התמונה</button>' : ''}</div>
       <input type="file" id="photoIn" accept="image/*" hidden>
       <label for="st" style="margin-top:14px">הסטטוס שלי</label><input class="field" id="st" maxlength="40" value="${esc(ME.status)}"></div>
+
+    ${isApp() ? '' : `<div class="card appcard"><div class="srow"><svg viewBox="0 0 120 120" style="width:48px;height:48px;flex:none" aria-hidden="true"><use href="#logo"/></svg><div><b>להתקין את MateCall</b><div class="dndsub">${installEvt ? 'נפתח בחלון משלו, עם אייקון, כמו תוכנה' : /iPhone|iPad/.test(navigator.userAgent) ? 'בספארי: לחצי על כפתור השיתוף ואז "הוספה למסך הבית"' : 'בכרום או באדג\': לחצי על סמל ההתקנה בשורת הכתובת (מסך עם חץ), או בתפריט ⋮ על "התקנת MateCall"'}</div></div>${installEvt ? '<button class="pill" data-act="install">התקנה</button>' : ''}</div></div>`}
 
     <div class="sgroup">העיצוב של התמונה שלי</div>
     <div class="card">${(() => {
@@ -1551,21 +1586,59 @@ function logCall(u, dir) { P.calls.push({uid: u, dir, t: now()}); P.calls = P.ca
 function callUI(other, incoming, video) {
   const p = person(other);
   $('#layer').insertAdjacentHTML('beforeend', `<div class="call${video ? ' vid' : ''}" id="call"><video id="local" autoplay playsinline muted></video>
+    <div class="ctop"><button data-act="vswap" aria-label="החלפה בין התמונות">${icon('swap')}</button>${document.fullscreenEnabled ? `<button data-act="vfull" aria-label="מסך מלא">${icon('full')}</button>` : ''}</div>
     <div><div class="ring">${av({name: p.name, photo: p.photo, av: p.av}, 'lg')}</div><h2>${esc(p.name)}</h2>
-      <div class="st" id="cst">${incoming ? (video ? 'שיחת וידאו נכנסת...' : 'מתקשר/ת אלייך...') : 'מתקשרת...'}</div>${incoming && dndActive() ? `<div class="quiet">${icon('moon')}בשקט, כי מצב לא להפריע פעיל</div>` : ''}</div>
+      <div class="st" id="cst">${incoming ? (video ? 'שיחת וידאו נכנסת...' : 'מתקשר/ת אלייך...') : 'מתקשרת...'}</div><div class="camnote">המצלמה של ${esc(p.name)} כבויה</div>${incoming && dndActive() ? `<div class="quiet">${icon('moon')}בשקט, כי מצב לא להפריע פעיל</div>` : ''}</div>
     <div></div>
     <div class="cbtns" id="cbtns">${incoming
       ? `<button class="cb red" data-act="decline-call"><i>${icon('phone')}</i>דחייה</button><button class="cb green" data-act="answer"><i>${icon('phone')}</i>מענה</button>`
       : liveBtns(video)}</div><video id="remote" autoplay playsinline></video></div>`);
 }
 const liveBtns = video => `<button class="cb" data-act="mute"><i>${icon('mic')}</i>השתקה</button>
-  ${video ? `<button class="cb" data-act="cam"><i>${icon('videooff')}</i>מצלמה</button><button class="cb" data-act="flip"><i>${icon('flip')}</i>החלפה</button>` : ''}
+  ${video ? `<button class="cb" data-act="cam"><i>${icon('videooff')}</i>מצלמה</button>${canShare() ? `<button class="cb" data-act="share"><i>${icon('screen')}</i>שיתוף מסך</button>` : `<button class="cb" data-act="flip"><i>${icon('flip')}</i>החלפה</button>`}` : ''}
   <button class="cb red" data-act="hang"><i>${icon('phone')}</i>ניתוק</button>`;
 function showLocal() { const v = $('#local'); if (v && cur?.stream) { v.srcObject = cur.stream; v.play().catch(() => {}); } }
+const canShare = () => !!navigator.mediaDevices?.getDisplayMedia && !/Android|iPhone|iPad/.test(navigator.userAgent);
+function camState(off) { if (cur) updateDoc(doc(db, 'chats', cur.chatId), {['call.off_' + me]: !!off}).catch(() => {}); }
 function toggleCam(b) {
   const t = cur?.stream?.getVideoTracks()[0]; if (!t) return;
-  t.enabled = !t.enabled; b.classList.toggle('on', !t.enabled);
+  t.enabled = !t.enabled; b.classList.toggle('on', !t.enabled); camState(!t.enabled);
 }
+async function shareScreen(b) {
+  if (!cur?.pc) return;
+  const sender = cur.pc.getSenders().find(x => x.track && x.track.kind === 'video');
+  if (!sender) { toast('אפשר לשתף מסך רק בשיחת וידאו'); return; }
+  if (cur.screen) { stopShare(); return; }
+  try {
+    const ds = await navigator.mediaDevices.getDisplayMedia({video: true});
+    const st = ds.getVideoTracks()[0];
+    await sender.replaceTrack(st);
+    cur.screen = st; b.classList.add('sharing');
+    const lv = $('#local'); if (lv) { lv.srcObject = ds; lv.classList.add('back'); }
+    st.onended = () => stopShare();
+    camState(false);
+    toast('את משתפת את המסך');
+  } catch { /* cancelled */ }
+}
+async function stopShare() {
+  if (!cur?.screen) return;
+  const cam = cur.stream?.getVideoTracks()[0];
+  await cur.pc.getSenders().find(x => x.track && x.track.kind === 'video')?.replaceTrack(cam || null).catch(() => {});
+  cur.screen.stop(); cur.screen = null;
+  $('[data-act=share]')?.classList.remove('sharing'); $('#local')?.classList.remove('back'); showLocal();
+  camState(cam && !cam.enabled);
+}
+/* drag the small picture around */
+document.addEventListener('click', e => { if (e.target.closest?.('.call.vid.swap video#remote')) $('#call').classList.remove('swap'); });
+document.addEventListener('pointerdown', e => {
+  const v = e.target.closest?.('.call.vid:not(.swap) video#local'); if (!v) return;
+  const box = $('#call').getBoundingClientRect(), r0 = v.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
+  let moved = false;
+  v.setPointerCapture(e.pointerId);
+  const mv = ev => { moved = true; v.style.left = Math.max(8, Math.min(box.width - r0.width - 8, ev.clientX - box.left - dx)) + 'px'; v.style.top = Math.max(8, Math.min(box.height - r0.height - 8, ev.clientY - box.top - dy)) + 'px'; };
+  const up = () => { v.removeEventListener('pointermove', mv); v.removeEventListener('pointerup', up); if (!moved) $('#call')?.classList.toggle('swap'); };
+  v.addEventListener('pointermove', mv); v.addEventListener('pointerup', up);
+});
 async function flipCam() {
   if (!cur?.stream || !cur.pc) return;
   cur.facing = cur.facing === 'environment' ? 'user' : 'environment';
@@ -1652,10 +1725,11 @@ function callChanged(c) {
     callUI(c.other, true, !!call.video);
     if (!dndActive() && P.snd.ring) startRing(true);
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-      if (P.notify) try { new Notification('MateCall', {body: person(c.other).name + (call.video ? ' בשיחת וידאו' : ' מתקשר/ת אלייך')}); } catch {}
+      if (P.notify) { const o = {body: person(c.other).name + (call.video ? ' בשיחת וידאו' : ' מתקשר/ת אלייך'), icon: 'icons/icon-192.png', tag: 'matecall-call', requireInteraction: true}; if (swReg) swReg.showNotification('MateCall', o).catch(() => {}); else try { new Notification('MateCall', o); } catch {} }
     }
     return;
   }
+  if (cur && cur.id === call.id) $('#call')?.classList.toggle('remoteoff', !!call['off_' + cur.other]);
   if (cur && cur.id === call.id && cur.incoming && !cur.here && call.state === 'answered') {
     // answered on another device of mine
     endLocal(); return;
@@ -1712,7 +1786,9 @@ function endLocal() {
   stopRing();
   const c = cur; cur = null;
   if (c && !c.incoming && !c.noted && c.pc) { c.noted = true; noteCall(c); }
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (c) {
+    c.screen?.stop();
     clearTimeout(c.timeout); clearTimeout(c.lost); clearInterval(c.clock);
     c.unsubs.forEach(u => u());
     c.pc?.close();
@@ -1747,6 +1823,9 @@ document.addEventListener('click', e => {
   if (a === 'vcall') startCall(id, true);
   if (a === 'cam') toggleCam(b);
   if (a === 'flip') flipCam();
+  if (a === 'share') shareScreen(b);
+  if (a === 'vswap') $('#call')?.classList.toggle('swap');
+  if (a === 'vfull') { const c = $('#call'); if (document.fullscreenElement) document.exitFullscreen(); else c?.requestFullscreen?.().catch(() => {}); }
   if (a === 'request') sendRequest(id);
   if (a === 'accept') accept(id);
   if (a === 'decline') deleteDoc(doc(db, 'requests', id)).catch(() => toast('משהו השתבש'));
@@ -1783,6 +1862,7 @@ document.addEventListener('click', e => {
     updateDoc(doc(db, 'users', me), {av: ME.av}).catch(() => toast('לא הצלחתי לשמור'));
   }
   if (a === 'avreset') { ME.av = {}; keepScroll(); updateDoc(doc(db, 'users', me), {av: deleteField()}).catch(() => toast('לא הצלחתי לשמור')); }
+  if (a === 'install' && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; keepScroll(); }); }
   if (a === 'clearyes') { P.calls = []; savePrefs(); closeSheet(); toast('רשימת השיחות נמחקה'); }
   if (a === 'answer') answer();
   if (a === 'decline-call') hangUp('declined');
