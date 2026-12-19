@@ -1125,8 +1125,13 @@ function newPC(callRef, mine, theirs) {
     if (pc.connectionState === 'connected') liveTimer();
     if (pc.connectionState === 'failed') { toast('השיחה לא הצליחה להתחבר. אולי הרשת חוסמת שיחות'); hangUp('ended'); }
   };
+  // candidates can arrive before the other side's description: keep them until it is set
+  pc.waiting = [];
+  pc.setRemote = async d => { await pc.setRemoteDescription(d); for (const c of pc.waiting.splice(0)) pc.addIceCandidate(c).catch(() => {}); };
   cur.unsubs.push(onSnapshot(collection(callRef, theirs), s => s.docChanges().forEach(ch => {
-    if (ch.type === 'added') pc.addIceCandidate(ch.doc.data()).catch(() => {});
+    if (ch.type !== 'added') return;
+    const c = ch.doc.data();
+    if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else pc.waiting.push(c);
   })));
   return pc;
 }
@@ -1156,7 +1161,7 @@ async function startCall(other) {
   setSt(person(other).on ? 'מצלצל...' : 'מתקשרת... (החבר/ה לא מחובר/ת כרגע)');
   cur.unsubs.push(onSnapshot(callRef, s => {
     const d = s.data();
-    if (d?.answer && cur && !pc.currentRemoteDescription) pc.setRemoteDescription(d.answer).catch(e => console.error(e));
+    if (d?.answer && cur && !pc.remoteDescription && !pc.gotAnswer) { pc.gotAnswer = true; pc.setRemote(d.answer).catch(e => console.error(e)); }
   }));
   cur.timeout = setTimeout(() => { if (cur && !cur.live) { setSt('אין תשובה'); logCall(other, 'out'); hangUp('missed'); } }, 45e3);
 }
@@ -1197,7 +1202,7 @@ async function answer() {
   stream.getTracks().forEach(t => pc.addTrack(t, stream));
   try {
     const s = await getDoc(callRef);
-    await pc.setRemoteDescription(s.data().offer);
+    await pc.setRemote(s.data().offer);
     const ans = await pc.createAnswer();
     await pc.setLocalDescription(ans);
     await updateDoc(callRef, {answer: {type: ans.type, sdp: ans.sdp}});
