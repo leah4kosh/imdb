@@ -275,6 +275,15 @@ nav button{position:relative}
 .stkgrid button{font-size:40px;height:68px;background:var(--soft)}
 .stkgrid span{display:inline-block}
 .bggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bgcat{font-weight:700;font-size:15px;margin:14px 0 8px;color:var(--ink)}
+.bgcat:first-child{margin-top:4px}
+.bgset .bggrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bgset .bggrid i{height:76px}
+.bgset .bggrid button{font-size:12px;font-weight:500;color:var(--muted)}
+.sheet{max-height:86vh;overflow-y:auto}
+.bgdark .day{background:rgba(255,255,255,.88);color:#17121f}
+.bgdark .empty{color:#eee}
+.bg-pic .day{backdrop-filter:blur(4px)}
 .bggrid button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:0;font-size:14px;font-weight:600}
 .bggrid i{display:block;width:100%;height:64px;border-radius:14px;border:2px solid var(--line)}
 .bggrid button[aria-pressed=true] i{border-color:var(--brand);border-width:3px}
@@ -533,6 +542,73 @@ const EFFECTS = [
 const REACTS = ['❤️','😂','👍','😮','😢','🙏'];
 const STICKERS = [['🥳','bounce'],['😂','shake'],['❤️','pulse'],['🔥','wiggle'],['👋','wave'],['🤩','spin'],['😎','bounce'],['🐱','wiggle'],['🎂','pulse'],['💯','pulse'],['😭','shake'],['🙈','wave']];
 const BGS = [['none','רגיל'],['lav','לבנדר'],['mint','מנטה'],['peach','אפרסק'],['sky','שמיים'],['sunset','שקיעה'],['ocean','ים'],['candy','ממתקים'],['forest','יער'],['galaxy','גלקסיה'],['dots','נקודות'],['hearts','לבבות'],['stars','כוכבים'],['bubbles','בועות'],['confetti','קונפטי'],['paws','כפות'],['waves','גלים'],['grid','משבצות'],['stripes','פסים']];
+/* ---------- picture backgrounds, drawn here (no files) ---------- */
+const SVG = (w, h, body, extra = '') => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' ${extra}>${body}</svg>`)}")`;
+const tile = (w, h, body, bg) => ({css: `${SVG(w, h, body)} 0 0/${w}px ${h}px, ${bg}`, thumb: `${SVG(w, h, body)} 0 0/${Math.round(w / 2)}px ${Math.round(h / 2)}px, ${bg}`});
+const scene = (body, bg, pos = 'center bottom') => { const u = SVG(400, 700, body, "preserveAspectRatio='xMidYMax slice'"); return {css: `${u} ${pos}/cover no-repeat, ${bg}`, thumb: `${u} ${pos}/cover no-repeat, ${bg}`}; };
+const heartP = (x, y, s, fill, extra = '') => `<path transform='translate(${x} ${y}) scale(${s})' d='M0 3C0-1 6-1 6 3C6-1 12-1 12 3C12 8 6 11 6 12C6 11 0 8 0 3Z' fill='${fill}' ${extra}/>`;
+const heartL = (x, y, s, stroke, w = 1) => `<path transform='translate(${x} ${y}) scale(${s})' d='M0 3C0-1 6-1 6 3C6-1 12-1 12 3C12 8 6 11 6 12C6 11 0 8 0 3Z' fill='none' stroke='${stroke}' stroke-width='${w / s}'/>`;
+const daisy = (x, y, r, petal, mid, n = 8) => `<g transform='translate(${x} ${y})'>${Array.from({length: n}, (_, i) => `<ellipse rx='${r * .38}' ry='${r}' cy='${-r * .9}' fill='${petal}' transform='rotate(${i * 360 / n})'/>`).join('')}<circle r='${r * .55}' fill='${mid}'/></g>`;
+const star = (x, y, r, fill, stroke = 'none') => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1); } return `<path d='${d}Z' fill='${fill}' stroke='${stroke}' stroke-linejoin='round'/>`; };
+const strawberry = (x, y, s) => `<g transform='translate(${x} ${y}) scale(${s})'><path d='M0 4C-9 4-12 12-9 20C-6 28 0 32 0 32C0 32 6 28 9 20C12 12 9 4 0 4Z' fill='#e8606f'/><path d='M-7 4L-3 0L0 3L3 0L7 4L3 6L0 4L-3 6Z' fill='#6fa86b'/>${[[-4, 11], [3, 10], [-1, 17], [5, 18], [-5, 20], [1, 25]].map(([a, b]) => `<ellipse cx='${a}' cy='${b}' rx='.9' ry='1.3' fill='#ffe3a8'/>`).join('')}</g>`;
+const bow = (x, y, s, c) => `<g transform='translate(${x} ${y}) scale(${s})' fill='none' stroke='${c}' stroke-width='${1.6 / s}' stroke-linejoin='round'><path d='M0 0C-6-7-14-6-13 0C-14 6-6 7 0 0Z'/><path d='M0 0C6-7 14-6 13 0C14 6 6 7 0 0Z'/><path d='M-1 1L-6 12M1 1L6 12'/><circle r='1.6' fill='${c}'/></g>`;
+const cat = (x, y, s) => `<g transform='translate(${x} ${y}) scale(${s})'><path d='M-10-4L-9-14L-3-8H3L9-14L10-4C11 6 5 10 0 10C-5 10-11 6-10-4Z' fill='#fffaf2' stroke='#c9b79b' stroke-width='1'/><circle cx='-4' cy='0' r='1.2' fill='#6b5a48'/><circle cx='4' cy='0' r='1.2' fill='#6b5a48'/><path d='M-1 3L0 4L1 3' stroke='#6b5a48' fill='none' stroke-width='.8'/><ellipse cx='-6' cy='4' rx='2' ry='1.2' fill='#f6b8b8' opacity='.7'/><ellipse cx='6' cy='4' rx='2' ry='1.2' fill='#f6b8b8' opacity='.7'/><path d='M-6 10C-6 13 6 13 6 10' fill='#f08a9c'/></g>`;
+const peach = (x, y, s, face) => `<g transform='translate(${x} ${y}) scale(${s})'><circle r='10' fill='#ffb27a'/><path d='M0-9C-3-3-3 4 0 9' stroke='#f0935a' fill='none' stroke-width='1.2'/><path d='M0-10C3-16 9-15 10-12C6-10 3-10 0-10Z' fill='#8cc56b'/>${face ? `<circle cx='-4' cy='1' r='1' fill='#6b3b26'/><circle cx='4' cy='1' r='1' fill='#6b3b26'/><path d='M-2 4C-1 5.5 1 5.5 2 4' stroke='#6b3b26' fill='none' stroke-width='.8'/><ellipse cx='-6' cy='4' rx='2' ry='1' fill='#ff8a8a' opacity='.6'/><ellipse cx='6' cy='4' rx='2' ry='1' fill='#ff8a8a' opacity='.6'/>` : ''}</g>`;
+const bunny = (x, y, s) => `<g transform='translate(${x} ${y}) scale(${s})' stroke='#b9b0c9' stroke-width='.8'><ellipse cx='-4' cy='-12' rx='2.4' ry='7' fill='#fff'/><ellipse cx='4' cy='-12' rx='2.4' ry='7' fill='#fff'/><ellipse rx='10' ry='8' fill='#fff'/><circle cx='-3.5' cy='-1' r='.9' fill='#4a4458' stroke='none'/><circle cx='3.5' cy='-1' r='.9' fill='#4a4458' stroke='none'/><ellipse cx='-6' cy='2' rx='1.8' ry='1' fill='#f7b9c8' stroke='none'/><ellipse cx='6' cy='2' rx='1.8' ry='1' fill='#f7b9c8' stroke='none'/></g>`;
+const rose = (x, y, s) => `<g transform='translate(${x} ${y}) scale(${s})'><circle r='7' fill='#6f86d6'/><path d='M-4-1C-2-5 3-5 4-1M-3 2C-1 5 2 5 4 2' stroke='#3e56a8' fill='none' stroke-width='1'/><path d='M6 5C12 6 14 10 12 13C8 12 6 9 6 5Z' fill='#7fb07a'/></g>`;
+const doodles = (c, w = 1.4) => `<g fill='none' stroke='${c}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round'>
+  <path d='M18 20a8 8 0 1 1 8 8v4h-8v-4z M20 36h4'/><path d='M60 10l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z'/><path d='M100 14h16v22h-16z M104 20h8 M104 26h8'/>
+  <path d='M14 64c6-10 18-10 24 0 M20 58v-4 M32 58v-4'/><circle cx='70' cy='64' r='9'/><path d='M66 62h.1 M74 62h.1 M66 68c2 2 6 2 8 0'/><path d='M100 56l14 14 M114 56l-14 14'/>
+  <path d='M20 98l10-12 10 12-10 12z'/><path d='M60 100c0-8 14-8 14 0s-14 10-14 0z M67 92v-6'/><path d='M100 96h18 M109 87v18 M103 90l12 12 M115 90l-12 12'/></g>`;
+const BGX = [
+  // calm
+  {id: 'x-catline', cat: 'רגוע', name: 'חתול', ...scene(`<path d='M0 600 H110 C120 600 118 585 108 585 C96 585 98 610 115 605 C135 598 150 560 190 562 C215 563 232 575 240 590 L250 568 L258 585 L266 568 L272 592 C282 610 262 622 240 620 L150 620 C130 620 125 608 138 604 M272 600 H400' fill='none' stroke='#a8968a' stroke-width='2.4' stroke-linecap='round'/>`, '#ead9cf')},
+  {id: 'x-rainbow', cat: 'רגוע', name: 'קשת', ...scene(`<g fill='none' stroke-width='26'><path d='M40 720 A160 160 0 0 1 360 720' stroke='#d9a77f'/><path d='M80 720 A120 120 0 0 1 320 720' stroke='#d4b0a8'/><path d='M120 720 A80 80 0 0 1 280 720' stroke='#b9a3a0'/></g>`, '#efe0d4')},
+  {id: 'x-blob', cat: 'רגוע', name: 'צורות', ...scene(`<path d='M30 120C10 40 160 0 230 60C300 120 260 260 160 290C70 315 50 200 30 120Z' fill='#c0b8b0'/><path d='M0 90C120 40 300 0 330 120C360 230 160 260 200 380C230 470 380 450 400 560' fill='none' stroke='#a8967f' stroke-width='1.6'/><path d='M260 700C280 640 340 620 400 640' fill='none' stroke='#a8967f' stroke-width='1.6'/>`, '#e4dfda', 'center top')},
+  {id: 'x-heartline', cat: 'רגוע', name: 'לב', ...scene(`<path d='M120 140C150 150 170 150 192 134C178 118 186 104 200 112C214 104 222 118 208 134C230 150 250 150 280 140' fill='none' stroke='#5b4452' stroke-width='1.8' stroke-linecap='round'/>`, '#cfa6bd', 'center top')},
+  // dark
+  {id: 'x-wave', cat: 'כהה', name: 'גל סגול', dark: true, ...scene(`<defs><linearGradient id='w' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#3b1f63'/><stop offset='.5' stop-color='#8a5cc7'/><stop offset='1' stop-color='#2a1548'/></linearGradient></defs><path d='M0 380C90 300 180 280 260 330C320 370 360 360 400 320V400C360 450 300 470 240 420C170 360 90 380 0 470Z' fill='url(#w)' opacity='.9'/><path d='M0 400C90 330 180 310 260 355' fill='none' stroke='#c9a8ff' stroke-opacity='.35' stroke-width='2'/>`, '#0b0910', 'center')},
+  {id: 'x-darkdoodle', cat: 'כהה', name: 'ציורים', dark: true, ...tile(130, 120, doodles('#55555f'), '#34343b')},
+  {id: 'x-neon', cat: 'כהה', name: 'ניאון', dark: true, ...tile(130, 120, doodles('#22d3b4', 1.6), '#07141a')},
+  {id: 'x-smoke', cat: 'כהה', name: 'עשן', dark: true, css: 'radial-gradient(ellipse 60% 40% at 30% 30%,#5a5a5a99,transparent),radial-gradient(ellipse 50% 50% at 75% 60%,#77777766,transparent),radial-gradient(ellipse 70% 30% at 40% 85%,#4a4a4a88,transparent),#0d0d0f'},
+  {id: 'x-space', cat: 'כהה', name: 'כוכבים', dark: true, ...tile(140, 140, [[20, 30, 1.4], [80, 14, 1], [120, 60, 1.8], [50, 90, 1.1], [100, 120, 1.3], [10, 120, .9], [70, 60, .8]].map(([x, y, r]) => `<circle cx='${x}' cy='${y}' r='${r}' fill='#fff' opacity='.8'/>`).join('') + star(30, 70, 5, '#c9a8ff') + star(110, 100, 4, '#ffe08a'), 'linear-gradient(180deg,#120a2a,#2a1550)')},
+  // cute
+  {id: 'x-lavdoodle', cat: 'חמוד', name: 'סגלגל', ...tile(130, 120, doodles('#b48ae0', 1.5), '#dccbf3')},
+  {id: 'x-strawberry', cat: 'חמוד', name: 'תותים', ...tile(120, 120, strawberry(30, 14, 1) + strawberry(88, 64, .8) + bow(90, 22, .9, '#f09aac') + bow(30, 86, .8, '#f09aac') + daisy(64, 46, 4, '#fff', '#ffd36b', 6) + daisy(14, 60, 3, '#fff', '#ffd36b', 6) + daisy(110, 108, 3.4, '#fff', '#ffd36b', 6), '#fbe3e6')},
+  {id: 'x-catflower', cat: 'חמוד', name: 'חתולים', ...tile(130, 130, cat(30, 30, 1.2) + cat(95, 95, 1.1) + daisy(95, 30, 4, '#c8b8f0', '#f6d36b', 5) + daisy(30, 98, 4, '#c8b8f0', '#f6d36b', 5) + `<circle cx='62' cy='62' r='3' fill='#e8606f'/><circle cx='67' cy='60' r='3' fill='#e8606f'/><path d='M62 59C63 54 66 53 68 52' stroke='#6fa86b' fill='none'/>`, '#f3efdc')},
+  {id: 'x-holo', cat: 'חמוד', name: 'הולוגרמה', ...scene(star(200, 330, 150, '#fff6', 'none') + star(330, 560, 14, '#ff9ad5') + star(70, 140, 10, '#fff'), 'radial-gradient(circle at 50% 45%,#ffe7f3,transparent 45%),linear-gradient(135deg,#9be7ff,#f4b6ff 50%,#ffd6a5)', 'center')},
+  {id: 'x-pinkhearts', cat: 'חמוד', name: 'לבבות', ...tile(80, 80, heartP(8, 8, 2, '#e88db3') + heartP(48, 48, 2, '#e88db3'), '#efb1ca')},
+  {id: 'x-bows', cat: 'חמוד', name: 'פפיונים', ...tile(120, 110, bow(32, 28, 1.1, '#e7a3b9') + bow(90, 80, 1, '#e7a3b9') + star(92, 22, 5, 'none', '#e7a3b9') + star(26, 84, 4, 'none', '#e7a3b9') + heartL(56, 50, 1, '#e7a3b9', 1.2), '#f6ecef')},
+  // nature
+  {id: 'x-lake', cat: 'טבע', name: 'אגם', ...scene(`<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9fb7c9'/><stop offset='.5' stop-color='#f3d9a8'/><stop offset='1' stop-color='#c9a77a'/></linearGradient></defs><rect width='400' height='420' fill='url(#s)'/><circle cx='200' cy='330' r='26' fill='#fff3c8'/><rect y='420' width='400' height='280' fill='#5f6f6a'/><ellipse cx='200' cy='450' rx='40' ry='6' fill='#fff3c8' opacity='.6'/>${Array.from({length: 14}, (_, i) => { const x = i * 30 - 10, h = 120 + (i * 37 % 90); return `<path d='M${x} 420L${x + 14} ${420 - h}L${x + 28} 420Z' fill='#2f3d36'/><path d='M${x} 420L${x + 14} ${420 + h * .6}L${x + 28} 420Z' fill='#2f3d36' opacity='.35'/>`; }).join('')}`, '#5f6f6a', 'center')},
+  {id: 'x-mountains', cat: 'טבע', name: 'הרים', ...scene(`<rect width='400' height='700' fill='#cfe6dd'/><path d='M0 330L90 220L170 300L260 180L400 320V700H0Z' fill='#8fb9a0'/><path d='M0 420L110 320L210 400L310 300L400 380V700H0Z' fill='#5f9a6e'/><ellipse cx='200' cy='420' rx='260' ry='30' fill='#fff' opacity='.55'/><path d='M0 520L120 440L240 520L400 450V700H0Z' fill='#3f7a4e'/><path d='M0 620L150 560L300 630L400 600V700H0Z' fill='#2c5e3a'/>`, '#2c5e3a', 'center')},
+  {id: 'x-sakura', cat: 'טבע', name: 'דובדבן', dark: true, ...scene(`<rect width='400' height='700' fill='#1b1f3f'/>${[[40, 60], [330, 90], [220, 40], [120, 150], [370, 200], [60, 240]].map(([x, y]) => `<circle cx='${x}' cy='${y}' r='1.4' fill='#fff'/>`).join('')}<path d='M200 700C196 600 206 520 196 450M198 520C170 490 140 480 110 470M200 500C230 470 270 460 300 440' stroke='#3a2a33' stroke-width='12' fill='none' stroke-linecap='round'/>${[[200, 400, 90], [110, 440, 60], [300, 410, 70], [160, 340, 60], [250, 330, 60]].map(([x, y, r]) => `<circle cx='${x}' cy='${y}' r='${r}' fill='#e59bd0' opacity='.75'/>`).join('')}<ellipse cx='200' cy='690' rx='200' ry='30' fill='#2b2550'/>${[[140, 460], [260, 470], [210, 430]].map(([x, y]) => `<circle cx='${x}' cy='${y}' r='5' fill='#ffd58a'/>`).join('')}`, '#1b1f3f', 'center')},
+  // green
+  {id: 'x-sage', cat: 'ירוק', name: 'עלים', ...tile(110, 120, `<g fill='#eef0e2' opacity='.85'><path d='M30 100C30 60 34 30 40 10'  stroke='#eef0e2' stroke-width='1.4' fill='none'/>${[20, 40, 60, 80].map((y, i) => `<ellipse cx='${i % 2 ? 44 : 26}' cy='${y}' rx='9' ry='4' transform='rotate(${i % 2 ? -30 : 30} ${i % 2 ? 44 : 26} ${y})'/>`).join('')}<path d='M85 50C85 30 88 15 92 2' stroke='#eef0e2' stroke-width='1.2' fill='none'/><ellipse cx='94' cy='20' rx='7' ry='3' transform='rotate(-30 94 20)'/><ellipse cx='80' cy='34' rx='7' ry='3' transform='rotate(30 80 34)'/></g>`, '#7e927c')},
+  {id: 'x-greenhearts', cat: 'ירוק', name: 'לבבות ירוקים', ...tile(100, 100, heartP(10, 14, 2.4, '#8fae7a', "opacity='.55'") + heartP(60, 60, 2, '#8fae7a', "opacity='.45'") + `<circle cx='80' cy='20' r='2' fill='#8fae7a' opacity='.4'/><circle cx='30' cy='80' r='1.6' fill='#8fae7a' opacity='.4'/>`, '#e3ecd6')},
+  {id: 'x-wildflower', cat: 'ירוק', name: 'פרחי בר', ...scene(`<g stroke='#5d7553' stroke-width='2' fill='none'>${[30, 80, 130, 175, 230, 280, 330, 375].map((x, i) => `<path d='M${x} 700C${x + 6} 640 ${x - 6} 580 ${x + (i % 2 ? 10 : -8)} ${500 + (i * 41 % 90)}'/>`).join('')}</g>${[30, 80, 130, 175, 230, 280, 330, 375].map((x, i) => daisy(x + (i % 2 ? 10 : -8), 500 + (i * 41 % 90), 8, i % 3 ? '#fff' : '#c9c4f2', '#f4d67a', 7)).join('')}`, '#b7c2a6')},
+  // peach
+  {id: 'x-peaches', cat: 'אפרסק', name: 'אפרסקים', ...tile(110, 110, peach(28, 30, 1.1, true) + peach(82, 82, 1, true) + heartP(78, 22, 1.2, '#ff9a8a') + heartP(20, 80, 1, '#ff9a8a'), '#f8dcc4')},
+  {id: 'x-peachdots', cat: 'אפרסק', name: 'נקודות', ...tile(70, 70, peach(18, 20, .55) + peach(52, 54, .55), '#f6e2cf')},
+  {id: 'x-bigflower', cat: 'אפרסק', name: 'פרח', ...tile(160, 160, `<circle cx='40' cy='40' r='34' fill='#ffd69a' opacity='.7'/><circle cx='120' cy='120' r='28' fill='#ffc8a0' opacity='.7'/>` + daisy(80, 80, 14, '#fff', '#ffcf6b', 6), '#fbe6c8')},
+  // pink
+  {id: 'x-daisies', cat: 'ורוד', name: 'חיננית', ...tile(100, 100, daisy(25, 25, 8, '#fff6ee', '#f6b39a', 7) + daisy(75, 75, 7, '#fff6ee', '#f6b39a', 7) + `<circle cx='78' cy='22' r='2' fill='#e8806a'/><circle cx='22' cy='78' r='2' fill='#e8806a'/>`, '#f2ad9d')},
+  {id: 'x-tinyflowers', cat: 'ורוד', name: 'פרחונים', ...tile(70, 70, daisy(15, 15, 3.4, '#fff', '#ffe08a', 6) + daisy(50, 45, 3, '#fff', '#ffe08a', 6) + heartP(40, 10, .7, '#f08aa8') + `<circle cx='20' cy='55' r='1.4' fill='#fff'/>`, '#f5d2d8')},
+  // blue
+  {id: 'x-bubbles2', cat: 'תכלת', name: 'בועות', ...tile(120, 120, [[24, 30, 12], [86, 20, 6], [70, 74, 16], [20, 96, 7], [108, 104, 9]].map(([x, y, r]) => `<circle cx='${x}' cy='${y}' r='${r}' fill='none' stroke='#fff' stroke-width='1.2' opacity='.85'/><path d='M${x - r * .5} ${y - r * .3}a${r * .5} ${r * .5} 0 0 1 ${r * .3} ${-r * .3}' stroke='#fff' fill='none' stroke-width='1.2'/>`).join(''), '#c9d3e8')},
+  {id: 'x-heartrow', cat: 'תכלת', name: 'שורת לבבות', ...scene([140, 165, 190, 215, 240].map(x => heartL(x - 6, 300, 1.6, '#3d4a66', 1.3)).join(''), '#a6c3e2', 'center')},
+  {id: 'x-bluedaisy', cat: 'תכלת', name: 'פרחים', ...tile(90, 90, daisy(22, 22, 6, '#fff', '#ffe08a', 6) + daisy(68, 66, 5, '#fff', '#ffe08a', 6), '#cfe2ee')},
+  {id: 'x-bunny', cat: 'תכלת', name: 'ארנבים', ...tile(130, 130, bunny(34, 40, 1.3) + bunny(98, 104, 1.2) + rose(98, 34, 1.1) + rose(30, 100, 1), '#dfe3f0')},
+];
+const BG_OLD = BGS.map(([id, name]) => ({id, name, cat: 'פשוט', cls: true}));
+const ALLBG = [...BG_OLD, ...BGX];
+const bgOf = id => ALLBG.find(b => b.id === id) || BG_OLD[0];
+function bgStyle(id, thumb) { const b = bgOf(id); return b.cls ? '' : `background:${thumb ? (b.thumb || b.css) : b.css}`; }
+function bgCls(id) { const b = bgOf(id); return b.cls ? 'bg-' + b.id : 'bg-pic' + (b.dark ? ' bgdark' : ''); }
+function bgPicker(act, cur) {
+  const cats = [...new Set(ALLBG.map(b => b.cat))];
+  return cats.map(c => `<div class="bgcat">${c}</div><div class="bggrid">${ALLBG.filter(b => b.cat === c).map(b => `<button data-act="${act}" data-bg="${b.id}" aria-pressed="${cur === b.id}"><i class="${b.cls ? 'bg-' + b.id : ''}" style="${bgStyle(b.id, true)}"></i>${b.name}</button>`).join('')}</div>`).join('');
+}
 const MAX_DOC = 900000;
 
 /* ---------- things kept only on this device ---------- */
@@ -917,7 +993,7 @@ function settingsHTML() {
       <div style="font-size:13px;color:var(--muted);margin-top:8px">לפי השעה: בהיר מ-6 בבוקר, כהה מ-7 בערב</div></div>
     <div class="card"><label>צבע האתר</label><div class="accents">${accents.map(([k, c, n]) => `<button data-act="accent" data-a="${k}" aria-pressed="${P.accent === k}" aria-label="${n}" style="background:${c}">${P.accent === k ? icon('check') : ''}</button>`).join('')}</div></div>
     <div class="card"><label>גודל הכתב בצ'אט</label>${seg('size', 's', P.size, [['s', 'קטן'], ['m', 'רגיל'], ['l', 'גדול'], ['xl', 'ענק']])}</div>
-    <div class="card"><label>רקע לכל הצ'אטים</label><div class="bgpick">${BGS.map(([k, n]) => `<button data-act="bgall" data-bg="${k}" aria-pressed="${(P.bgAll || 'none') === k}"><i class="bg-${k}"></i>${n}</button>`).join('')}</div>
+    <div class="card"><label>רקע לכל הצ'אטים</label><div class="bgset">${bgPicker('bgall', P.bgAll || 'none')}</div>
       <div style="font-size:13px;color:var(--muted);margin-top:6px">בצ'אט מסוים אפשר לבחור רקע אחר, משלוש הנקודות למעלה</div></div>
 
     <div class="sgroup">צלילים והתראות</div>
@@ -1108,7 +1184,8 @@ function drawMsgs() {
   const box = $('#msgs'), c = chats[openId]; if (!box || !c) return;
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   const typing = !!$('#typing');
-  box.className = 'msgs bg-' + (P.bg[openId] || P.bgAll || 'none');
+  const bgId = P.bg[openId] || P.bgAll || 'none';
+  box.className = 'msgs ' + bgCls(bgId); box.style.cssText = bgStyle(bgId);
   let last = '';
   box.innerHTML = (msgs.length ? '' : '<div class="empty">עוד אין הודעות. תכתבי משהו!</div>') + msgs.map(m => {
     const d = dayLabel(m.t || now()), sep = d !== last ? `<div class="day">${d}</div>` : '';
@@ -1631,7 +1708,7 @@ document.addEventListener('click', e => {
   if (a === 'viewpic') viewPic(b.dataset.mid);
   if (a === 'closeview') $('#viewer')?.remove();
   if (a === 'vplay') vplay(b.dataset.k);
-  if (a === 'bgmenu') { const cb = P.bg[openId] || P.bgAll || 'none'; sheet(`<h3>רקע לצ'אט</h3><p>הרקע ישתנה רק בשיחה הזאת, ורק אצלך</p><div class="bggrid">${BGS.map(([k, n]) => `<button data-act="bg" data-bg="${k}" aria-pressed="${cb === k}"><i class="bg-${k}"></i>${n}</button>`).join('')}</div>`, 'רקע לצ\'אט'); }
+  if (a === 'bgmenu') { const cb = P.bg[openId] || P.bgAll || 'none'; sheet(`<h3>רקע לצ'אט</h3><p>הרקע ישתנה רק בשיחה הזאת, ורק אצלך</p>${bgPicker('bg', cb)}`, 'רקע לצ\'אט'); }
   if (a === 'bg') { P.bg[openId] = b.dataset.bg; savePrefs(); closeSheet(); drawMsgs(); }
   if (a === 'react') {
     const m = msgOf(sel);
