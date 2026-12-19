@@ -637,7 +637,7 @@ const BGX = [
 ];
 const BG_OLD = BGS.map(([id, name]) => ({id, name, cat: 'פשוט', cls: true}));
 const ALLBG = [...BG_OLD, ...BGX];
-const PICKBG = BG_OLD; // drawn backgrounds are hidden from the picker (still shown where already chosen)
+const PICKBG = [...BG_OLD, ...BGX.filter(b => !['x-bunny', 'x-catflower'].includes(b.id))];
 const bgOf = id => ALLBG.find(b => b.id === id) || BG_OLD[0];
 let myBgs; try { myBgs = JSON.parse(localStorage.getItem('matecall-mybg')) || []; } catch { myBgs = []; }
 const saveMyBgs = () => { try { localStorage.setItem('matecall-mybg', JSON.stringify(myBgs)); return true; } catch { return false; } };
