@@ -483,6 +483,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div id="welcome"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><h2>MateCall</h2><p>בחרי חבר מהרשימה כדי לכתוב, להתקשר או לעשות שיחת וידאו</p>
     <div class="chips"><span>🔒 רק חברים שאישרו</span><span>🎥 שיחות וידאו</span><span>🎉 אנימציות בהודעות</span></div></div>
   <input type="file" id="bgIn" accept="image/*" hidden>
+  <input type="file" id="nickPicIn" accept="image/*" hidden>
   <div id="layer"></div>
   <div id="toast" class="toast" role="status"></div>
   <canvas id="fx"></canvas>
@@ -705,9 +706,11 @@ let incoming = [], sent = [];
 let allUsers = [];
 
 const online = p => !!p && p.online !== false && now() - ms(p.lastActive) < 100e3;
+let nickPics = {}; try { nickPics = JSON.parse(localStorage.getItem('matecall-nickpic')) || {}; } catch {}
+const saveNickPics = () => { try { localStorage.setItem('matecall-nickpic', JSON.stringify(nickPics)); return true; } catch { return false; } };
 function person(id) {
-  const u = users[id] || {};
-  return {id, name: u.name || '...', status: u.status || '', photo: u.photo, av: u.av, lastActive: u.lastActive, on: online(u), fav: !!P.fav[id]};
+  const u = users[id] || {}, nick = P.nick?.[id];
+  return {id, name: nick || u.name || '...', real: u.name || '', nick: nick || '', mypic: nickPics[id] || '', photo: nickPics[id] || u.photo, status: u.status || '', av: u.av, lastActive: u.lastActive, on: online(u), fav: !!P.fav[id]};
 }
 const chatOf = other => Object.values(chats).find(c => c.other === other);
 const friends = () => [...new Set(Object.values(chats).map(c => c.other))].map(person);
@@ -823,7 +826,7 @@ const EN = {
 "שפה":"Language","עברית":"Hebrew","יורד שורה, ושולחים בכפתור":"makes a new line, and the button sends","החלפה":"Switch","החלפה בין התמונות":"Swap pictures",
 "המצלמה של":"Camera off:","הקלטה":"Recording","הקלטה...":"Recording...","להחליק לביטול":"Slide to cancel","הודעה חדשה":"New message",
 "בספארי: לחצי על כפתור השיתוף ואז":"In Safari: tap the share button, then","הוספה למסך הבית":"Add to Home Screen",
-"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","החזיקי את המיקרופון כדי להקליט":"Hold the microphone to record a","החזקה כדי להקליט":"Hold to record a","ב-":" at "
+"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","החזיקי את המיקרופון כדי להקליט":"Hold the microphone to record a","החזקה כדי להקליט":"Hold to record a","שינוי שם ותמונה":"Rename and picture","רק את רואה את השם והתמונה האלה.":"Only you see this name and picture.","לא יודע/ת עליהם.":"doesn't know about them.","החלפת התמונה":"Change picture","בחירת תמונה":"Choose picture","השם שאת רואה":"The name you see","שמירה":"Save","חזרה לשם האמיתי":"Back to the real name","חזר השם האמיתי":"Real name is back","נשמר":"Saved","אין מספיק מקום":"Not enough space","ב-":" at "
 };
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
 const HEB = '\u05d0-\u05ea';
@@ -1137,7 +1140,7 @@ function listHTML() {
       <div class="req"><button class="yes" data-act="accept" data-id="${esc(r.id)}">אישור</button><button class="no" data-act="decline" data-id="${esc(r.id)}">דחייה</button></div></div>`).join('');
   }
   const lastT = p => ms(chatOf(p.id)?.d.last?.t);
-  const list = friends().filter(p => (P.tab === 'all' || (P.tab === 'fav' ? p.fav : p.on)) && p.name.includes(f))
+  const list = friends().filter(p => (P.tab === 'all' || (P.tab === 'fav' ? p.fav : p.on)) && (p.name.includes(f) || p.real.includes(f)))
     .sort((a, b) => (lastT(b) - lastT(a)) || (b.on - a.on) || a.name.localeCompare(b.name, 'he'));
   out += `<div class="sec">החברים שלי</div>`;
   out += list.length ? list.map(p =>
@@ -2007,6 +2010,7 @@ document.addEventListener('click', e => {
   if (a === 'more') {
     const p = person(chats[openId]?.other);
     sheet(`<button class="mi" data-act="fav">${icon('star')}${p.fav ? 'הסרה מהמועדפים' : 'הוספה למועדפים'}</button>
+      <button class="mi" data-act="nickmenu">${icon('edit')}שינוי שם ותמונה</button>
       <button class="mi" data-act="bgmenu">${icon('palette')}רקע לצ'אט</button>`, 'עוד אפשרויות');
   }
   if (a === 'fav') {
@@ -2022,6 +2026,17 @@ document.addEventListener('click', e => {
   if (a === 'viewpic') viewPic(b.dataset.mid);
   if (a === 'closeview') $('#viewer')?.remove();
   if (a === 'vplay') vplay(b.dataset.k);
+  if (a === 'nickmenu') nickSheet();
+  if (a === 'nickpic') $('#nickPicIn').click();
+  if (a === 'nickpicdel') { delete nickPics[chats[openId]?.other]; saveNickPics(); nickSheet(); }
+  if (a === 'nicksave' || a === 'nickreset') {
+    const id = chats[openId]?.other; if (!id) return;
+    P.nick = P.nick || {};
+    const v = a === 'nickreset' ? '' : ($('#nickIn')?.value || '').trim().slice(0, 40);
+    if (v && v !== users[id]?.name) P.nick[id] = v; else delete P.nick[id];
+    if (a === 'nickreset') { delete nickPics[id]; saveNickPics(); }
+    savePrefs(); closeSheet(); closeLayer(); openChat(id); toast(a === 'nickreset' ? 'חזר השם האמיתי' : 'נשמר');
+  }
   if (a === 'bgmenu') { const cb = P.bg[openId] || P.bgAll || 'none'; sheet(`<h3>רקע לצ'אט</h3><p>הרקע ישתנה רק בשיחה הזאת, ורק אצלך</p>${bgPicker('bg', cb)}`, 'רקע לצ\'אט'); }
   if (a === 'bgdel') { e.stopPropagation(); myBgs = myBgs.filter(x => x.id !== b.dataset.bg); saveMyBgs(); for (const k in P.bg) if (P.bg[k] === b.dataset.bg) delete P.bg[k]; if (P.bgAll === b.dataset.bg) P.bgAll = 'none'; savePrefs(); closeSheet(); if (openId) drawMsgs(); if (view === 'settings') keepScroll(); toast('התמונה נמחקה'); return; }
   if (a === 'bgupload') { bgFor = b.dataset.for; $('#bgIn').click(); }
@@ -2066,9 +2081,23 @@ async function addMyBg(e) {
   else if (openId) { P.bg[openId] = id; savePrefs(); closeSheet(); drawMsgs(); }
   toast('הרקע עודכן');
 }
+function nickSheet() {
+  const p = person(chats[openId]?.other);
+  sheet(`<h3>שינוי שם ותמונה</h3><p>רק את רואה את השם והתמונה האלה. ${esc(p.real)} לא יודע/ת עליהם.</p>
+    <div style="display:flex;align-items:center;gap:14px;margin:6px 0 14px">${av(p, 'lg')}<div class="photobtns" style="margin:0"><button data-act="nickpic">${icon('image')}${p.mypic ? 'החלפת התמונה' : 'בחירת תמונה'}</button>${p.mypic ? '<button data-act="nickpicdel">הסרת התמונה</button>' : ''}</div></div>
+    <label for="nickIn">השם שאת רואה</label><input class="field" id="nickIn" maxlength="40" value="${esc(p.nick)}" placeholder="${esc(p.real)}">
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="pri" data-act="nicksave" style="flex:1">שמירה</button></div>${p.nick || p.mypic ? '<div class="photobtns"><button data-act="nickreset">חזרה לשם האמיתי</button></div>' : ''}`, 'שינוי שם ותמונה');
+}
+async function setNickPic(e) {
+  const f = e.target.files[0]; e.target.value = ''; const id = chats[openId]?.other; if (!f || !id || !f.type.startsWith('image/')) return;
+  try { nickPics[id] = await shrink(f, 256, true, .8); } catch { toast('לא הצלחתי לפתוח את התמונה'); return; }
+  if (!saveNickPics()) { delete nickPics[id]; toast('אין מספיק מקום'); return; }
+  nickSheet();
+}
 function closeLayer() { stopRec(true); stopAll(); closeSheet(); closeChatSub(); hideTyping(); $('#layer').innerHTML = ''; openId = null; editing = null; sq = ''; filter = ''; draw(); }
 document.addEventListener('change', e => {
   if (e.target.id === 'photoIn') setPhoto(e);
+  if (e.target.id === 'nickPicIn') setNickPic(e);
   if (e.target.id === 'bgIn') addMyBg(e);
   if (e.target.id === 'keyvol') { P.keys.vol = +e.target.value; savePrefs(); keySound(); }
   if (e.target.id === 'vol') { P.vol = +e.target.value; savePrefs(); msgSound(false); }
