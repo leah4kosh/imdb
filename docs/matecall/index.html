@@ -435,6 +435,14 @@ mark.cur{background:#ff9f1c}
 .quiet{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;color:#e5dcff;font-size:15px;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px}
 .quiet svg{width:18px;height:18px}
 @media(prefers-reduced-motion:reduce){.sw,.sw i{transition:none}}
+:root[dir=ltr] [data-act=close] svg{transform:scaleX(-1)}
+:root[dir=ltr] .sw i{right:auto;left:3px;transition:left .2s}
+:root[dir=ltr] .sw[aria-checked=true] i{left:27px}
+:root[dir=ltr] .av .dot{left:auto;right:1px}
+:root[dir=ltr] .bgdel{left:auto;right:-6px}
+@media(min-width:900px){
+  :root[dir=ltr] #layer>.layer,:root[dir=ltr] #welcome{right:0;left:452px}
+}
 .toast{position:absolute;bottom:110px;left:50%;transform:translate(-50%,12px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;transition:transform .3s,opacity .3s,visibility .3s;max-width:90%;width:max-content;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
@@ -564,7 +572,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const icon = (n, cls = 'i') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 const now = () => Date.now();
 const ms = t => t && t.toMillis ? t.toMillis() : (typeof t === 'number' ? t : 0);
-const hhmm = t => new Date(t).toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'});
+const LOC = () => { try { return P.lang === 'en' ? 'en-US' : 'he-IL'; } catch { return 'he-IL'; } };
+const hhmm = t => new Date(t).toLocaleTimeString(LOC(), {hour:'2-digit', minute:'2-digit'});
 const colors = ['#7b3cf0','#d6409f','#0f9d8a','#e8833a','#2f6fe4','#c2410c','#7c3aed','#0891b2'];
 const colorOf = name => colors[[...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
 const initials = name => String(name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('');
@@ -712,7 +721,7 @@ function dayLabel(t) {
   const d = new Date(t), today = new Date(), y = new Date(); y.setDate(today.getDate() - 1);
   if (d.toDateString() === today.toDateString()) return 'היום';
   if (d.toDateString() === y.toDateString()) return 'אתמול';
-  return d.toLocaleDateString('he-IL', {day:'numeric', month:'long'});
+  return d.toLocaleDateString(LOC(), {day:'numeric', month:'long'});
 }
 function watchUser(id) {
   if (userSubs[id]) return;
@@ -724,7 +733,126 @@ function watchUser(id) {
 }
 
 /* ---------- theme, do not disturb ---------- */
+/* ---------- English: translate the page on the fly ---------- */
+const EN = {
+"אגם":"Lake","אחר":"Other","אישור":"OK","אימוג'י":"Emoji","אימוג'י גדולים":"Big emoji",
+"אין גישה למצלמה, ממשיכים רק בקול":"No camera access, continuing with voice only",
+"אין חבר בשם הזה":"No friend with that name","אין מספיק מקום. מחקי תמונה ישנה ונסי שוב":"Not enough space. Delete an old picture and try again",
+"אין תוצאות":"No results","אין תשובה":"No answer",
+"אם תכבי, גם את לא תראי וי סגול אצל אחרים":"If you turn this off, you won't see purple ticks from others either",
+"אם תכבי, גם את לא תראי מתי אחרים היו מחוברים":"If you turn this off, you won't see when others were online either",
+"אנימציה להודעות":"Message animation","אנימציות בהודעות":"Message animations","אנשי קשר":"Contacts","אנשים באתר":"People on the site",
+"אף חבר לא מחובר כרגע":"No friends online right now","עוד אין לך חברים כאן. לחצי על":"No friends here yet. Tap","כדי למצוא אותם":"to find them",
+"אפקט לאותיות":"Letter effect","אפרסק":"Peach","אפרסקים":"Peaches",
+"אפשר לכתוב ולהתקשר רק אחרי ששניכם מאשרים":"You can chat and call only after you both approve",
+"אפשר לנסות להקליד כאן...":"Try typing here...","אפשר לשלוח רק תמונות":"You can only send pictures",
+"אפשר לשתף מסך רק בשיחת וידאו":"Screen sharing works only in a video call","אפשרויות להודעה":"Message options","ארנבים":"Bunnies",
+"את משתפת את המסך":"You are sharing your screen","אתמול":"Yesterday","היום":"Today",
+"בועה":"Bubble","בועות":"Bubbles","בחירת אנימציה":"Choose animation","בחרי אימוג'י":"Choose emoji","בחרי אנימציה":"Choose animation",
+"בחרי חבר מהרשימה כדי לכתוב, להתקשר או לעשות שיחת וידאו":"Pick a friend from the list to chat, call or video call",
+"ביטול":"Cancel","ביטול עריכה":"Cancel edit","בלונים":"Balloons","בלי":"None","בלי מדבקה":"No sticker",
+"בצ'אט מסוים אפשר לבחור רקע אחר, משלוש הנקודות למעלה":"In a chat you can pick a different background from the three dots at the top",
+"בקשות חברות":"Friend requests","ברק":"Shine","בשיחה":"In a call","בשיחת וידאו":"In a video call","מתקשר/ת אלייך":"is calling you",
+"בשקט, כי מצב לא להפריע פעיל":"Silent, because do not disturb is on","גדול":"Large","גדול מדי. אפשר עד בערך חצי מגה":"Too big. Up to about half a megabyte",
+"גודל הכתב בצ'אט":"Chat text size","גל סגול":"Purple wave","גלים":"Waves","גלקסיה":"Galaxy","דובדבן":"Cherry","דחייה":"Decline",
+"הגדרות":"Settings","הדפדפן הזה לא יכול להקליט":"This browser can't record","הדפדפן הזה לא תומך בהתראות":"This browser doesn't support notifications",
+"הדפדפן חוסם התראות. אפשר לשנות בהגדרות הדפדפן":"The browser blocks notifications. You can change it in the browser settings",
+"הודעה קופצת כשהאתר פתוח ברקע":"A pop-up when the site is open in the background",
+"ההודעה לא נשלחה. בדקי את האינטרנט":"The message wasn't sent. Check the internet","ההודעה נמחקה":"This message was deleted","ההקלטה בוטלה":"Recording cancelled",
+"הודעה":"Message","הודעה עם אימוג'י בלבד מופיעה בגדול":"A message with only emoji shows big","הודעה קולית":"Voice message","הודעות":"Messages",
+"הודעות ושיחות קוליות, רק עם החברים שלך":"Messages and voice calls, only with your friends","הודעות חדשות קופצות פנימה":"New messages pop in",
+"הולוגרמה":"Hologram","הוספה":"Add","הוספה למועדפים":"Add to favorites","הסרה מהמועדפים":"Remove from favorites",
+"המצלמה של":"Camera off:","כבויה":"","הסטטוס שלי":"My status","הסרת התמונה":"Remove picture","העיצוב של התמונה שלי":"My picture design",
+"הרים":"Mountains","הרקע ישתנה רק בשיחה הזאת, ורק אצלך":"The background changes only in this chat, and only for you","הרקע עודכן":"Background updated",
+"השיחה הסתיימה":"Call ended","השיחה התנתקה":"Call disconnected","השיחה לא הצליחה להתחבר. אולי הרשת חוסמת שיחות":"The call couldn't connect. The network may be blocking calls",
+"השיחה נדחתה":"Call declined","השיחות יימחקו רק מהרשימה אצלך. ההודעות בצ'אט יישארו":"Calls are removed only from your list. Chat messages stay",
+"השם האמיתי שלך":"Your real name",
+"השם הזה כבר רשום. כדי להיכנס ממכשיר חדש, פתחי קודם את האתר פעם אחת במכשיר הראשון, ואז נסי שוב כאן":"This name is already taken. To sign in on a new device, first open the site once on your first device, then try again here",
+"השתקה":"Mute","התמונה לא נמצאה":"Picture not found","התמונה נמחקה":"Picture deleted","התמונה עודכנה":"Picture updated","התמונות שלי":"My pictures",
+"התקנה":"Install","התראות על המסך":"On-screen notifications","ווש":"Whoosh","וי סגול כשקראתי":"Purple ticks when I've read","ורוד":"Pink",
+"זה גדול מדי לשליחה":"That's too big to send","זהב":"Gold","זוהר":"Glow","זמין/ה":"Available","חברים":"Friends","חזרה":"Back","חיננית":"Daisy",
+"חיפוש":"Search","חיפוש בצ'אט":"Search in chat","חיפוש חברים":"Search friends","חיפוש לפי שם":"Search by name","חמוד":"Cute","חתול":"Cat","חתולים":"Cats",
+"טבע":"Nature","טוען...":"Loading...","טיפה":"Drop","יום ולילה":"Day and night","ים":"Sea","יער":"Forest","ירוק":"Green",
+"יש לך תמונה, ולכן החברים רואים אותה. כדי שיראו את העיצוב, צריך להסיר את התמונה.":"You have a photo, so friends see it. To show the design, remove the photo.",
+"כבוי":"Off","כדי להיכנס מטלפון או ממחשב אחר, פשוט כותבים שם את אותו שם בדיוק.":"To sign in from another phone or computer, just type the exact same name there.",
+"כהה":"Dark","כוכבים":"Stars","כחול":"Blue","ככה זה ייראה אצל":"This is how it looks for","כל אות שמקלידים בהודעה משמיעה צליל":"Every letter you type makes a sound",
+"כן, למחוק":"Yes, delete","כניסה":"Sign in","כפות":"Paws","כשמישהו מתקשר אלייך":"When someone calls you","כתב יד":"Handwriting","כתום":"Orange",
+"לא הצלחתי":"That didn't work","לא הצלחתי להחליף מצלמה":"Couldn't switch camera","לא הצלחתי להתחבר. בדקי את האינטרנט ונסי לרענן את הדף.":"Couldn't connect. Check the internet and try refreshing the page.",
+"לא הצלחתי להתקשר":"Couldn't call","לא הצלחתי לטעון את ההודעות":"Couldn't load messages","לא הצלחתי למחוק":"Couldn't delete","לא הצלחתי לנגן":"Couldn't play",
+"לא הצלחתי לענות":"Couldn't answer","לא הצלחתי לפתוח את התמונה":"Couldn't open the picture","לא הצלחתי לשלוח. נסי שוב":"Couldn't send. Try again",
+"לא הצלחתי לשמור":"Couldn't save","לא הצלחתי לשמור את התמונה":"Couldn't save the picture","לא להפריע":"Do not disturb","לא להפריע פעיל עד":"Do not disturb until",
+"לא מצאנו אף אחד בשם הזה":"We didn't find anyone with that name","עוד אין כאן אנשים אחרים. שלחי לחברים את הקישור לאתר":"No one else here yet. Send your friends the link",
+"לא נענתה":"Missed","לב":"Heart","לבבות":"Hearts","לבבות ירוקים":"Green hearts","לבן":"White","לבנדר":"Lavender","לבנה":"White",
+"להראות מתי הייתי מחוברת":"Show when I was online","להתקין את":"Install","להתקשר ל":"Call ","להתקשר שוב":"Call again","לחזור לעיצוב הרגיל":"Back to the default design",
+"לחצי כדי להתקשר שוב":"Tap to call again","לחצי על סמל ההתקנה בשורת הכתובת":"Click the install icon in the address bar",
+"לחצי על שליחה כדי לשמור את השינוי":"Tap send to save the change","למחוק את ההודעה?":"Delete this message?","למחוק את רשימת השיחות?":"Delete the call list?",
+"לפי השעה":"By the time","לפי השעה: בהיר מ-6 בבוקר, כהה מ-7 בערב":"By the time: light from 6 am, dark from 7 pm","לשמוע את הצלצול":"Hear the ringtone",
+"מדבקה":"Sticker","מדבקה בפינה":"Corner sticker","מה כתוב בעיגול":"What's in the circle","מועדף":"Favorite","מועדפים":"Favorites",
+"מחובר":"Online","מחובר/ת עכשיו":"Online now","מחוברים":"Online","מחיקה":"Delete","מחיקת הודעה":"Delete message","מחיקת התמונה":"Delete picture",
+"מחיקת רשימת השיחות":"Delete call list","מחכה לאישור":"Waiting for approval","עוד לא חברים":"Not friends yet","מכונת כתיבה":"Typewriter","ממתקים":"Candy","מנטה":"Mint",
+"מסגרת":"Frame","מסך מלא":"Full screen","מסך עם חץ":"screen with an arrow","מענה":"Answer","מצב לא להפריע הופעל":"Do not disturb is on","מצב לא להפריע כבוי":"Do not disturb is off",
+"מצלמה":"Camera","מצלצל...":"Ringing...","מתקשרת...":"Calling...","מקליד/ה...":"typing...","מקליד":"typing","מראה":"Look","מרובעות":"Square","משבצות":"Checks",
+"משהו השתבש":"Something went wrong","משהו השתבש. נסי שוב":"Something went wrong. Try again","מתוך":"of","מתחברת...":"Connecting...","ניאון":"Neon",
+"ניגון":"Play","עצירה":"Stop","ניסיון צלילי מקלדת":"Try keyboard sounds","ניתוק":"Hang up","נכנסים רק עם השם האמיתי, בלי כינויים":"Sign in with your real name only, no nicknames",
+"נערכה":"edited","נפתח בחלון משלו, עם אייקון, כמו תוכנה":"Opens in its own window, with an icon, like a program","נצנצים":"Sparkles","נקודות":"Dots",
+"נקראה":"Read","הגיעה":"Delivered","נשלחה":"Sent","נשלחה בקשה":"Request sent","נשלחה בקשת חברות ל":"Friend request sent to ","נוסף למועדפים":"Added to favorites","הוסר מהמועדפים":"Removed from favorites",
+"סגול":"Purple","סגירה":"Close","סגירת החיפוש":"Close search","סגלגל":"Oval","סוג הכתב":"Font","סטיקר":"Sticker","סטיקרים ו-GIF":"Stickers and GIF",
+"עבה":"Bold","עגולות":"Round","עד":"to","עוד אין הודעות. בחרי חבר מאנשי הקשר והתחילי לכתוב":"No messages yet. Pick a friend from contacts and start writing",
+"עוד אין הודעות. תכתבי משהו!":"No messages yet. Write something!","עוד אין מועדפים. בצ'אט, לחצי על שלוש הנקודות למעלה ובחרי":"No favorites yet. In a chat, tap the three dots at the top and choose",
+"עוד אפשרויות":"More options","עוד לא היו שיחות":"No calls yet","עוצמה":"Volume","עוצמת הצלילים":"Sound volume","עוצמת צלילי המקלדת":"Keyboard sound volume",
+"עיגול":"Circle","עיטור":"Pattern","עכשיו אפשר להקליט: החזיקי את המיקרופון":"Now you can record: hold the microphone","עכשיו את ו":"You and ","חברים!":"are friends!",
+"על":"on","עלה":"Leaf","עלים":"Leaves","עם זנב":"With tail","ענן":"Cloud","ענק":"Huge","עריכה":"Edit","עריכת הודעה":"Edit message","עשן":"Smoke",
+"פופ":"Pop","פיצוץ צבעים":"Color burst","פסים":"Stripes","פסנתר":"Piano","פעיל עכשיו: שיחות והודעות לא יצלצלו":"On now: calls and messages won't ring",
+"בשעות האלה שיחות והודעות מגיעות בלי צלצול":"During these hours calls and messages arrive without ringing","פעילות אחרונה":"Last seen","פעמון":"Bell","פפיונים":"Bows",
+"פרח":"Flower","פרחונים":"Florals","פרחי בר":"Wildflowers","פרחים":"Flowers","פרטיות":"Privacy","פשוט":"Simple","פתיחת תמונה":"Open picture",
+"צ'אט עם":"Chat with","צ'אטים":"Chats","צבע":"Color","צבע האותיות":"Letter color","צבע האתר":"Site color","צבעונית":"Colorful","צורה":"Shape","צורות":"Shapes",
+"צורת הבועות":"Bubble shape","ציורים":"Doodles","צל":"Shadow","צליל כששולחים":"Sound when sending","צליל להודעות":"Message sound","צליל לכל מקש":"Sound for each key",
+"צלילי מקלדת":"Keyboard sounds","צלילים והתראות":"Sounds and notifications","צלצול לשיחות":"Call ringtone","צריך לאשר גישה למיקרופון":"Microphone access is needed",
+"צריך לאשר גישה למיקרופון כדי לדבר":"Allow microphone access to talk","צריך לאשר התראות בדפדפן":"Allow notifications in the browser",
+"צריך להחזיק את המיקרופון בזמן שמדברים":"Hold the microphone while you talk","צריך לכתוב שם פרטי ושם משפחה אמיתיים, רק באותיות":"Write a real first and last name, letters only",
+"קו מתאר":"Outline","קונפטי":"Confetti","קטן":"Small","קטן כשהודעה יוצאת":"A small one when a message goes out","קיבלת בקשת חברות חדשה":"You got a new friend request",
+"קלאסי":"Classic","קליק":"Click","קצר כשמגיעה הודעה":"A short one when a message arrives","קשת":"Rainbow","רגוע":"Calm","רגיל":"Regular",
+"רגע, עוד מתחבר... נסי שוב בעוד שנייה":"One moment, still connecting... try again in a second","רוצה להיות חבר שלך":"wants to be your friend","ריבוע":"Square","רך":"Soft",
+"רק חברים שאישרו":"Only approved friends","רקע לכל הצ'אטים":"Background for all chats","רקע לצ'אט":"Chat background","רשימת השיחות נמחקה":"Call list deleted",
+"שולח הודעה":"sends the message","שורת לבבות":"Heart line","שחור":"Black","שיחה":"Call","שיחה יוצאת":"Outgoing call","שיחה נכנסת":"Incoming call","שיחה קולית":"Voice call",
+"שיחה שלא נענתה":"Missed call","שיחות":"Calls","שיחות וידאו":"Video calls","שיחת וידאו":"Video call","שיחת וידאו נכנסת...":"Incoming video call...","מתקשר/ת אלייך...":"is calling you...",
+"שיחת וידאו עם":"Video call with","שיתוף מסך":"Share screen","שלג":"Snow","שלח/ה לך בקשה":"sent you a request","שליחת תמונה":"Send picture","שם פרטי ושם משפחה":"First and last name",
+"שמיים":"Sky","שמרי במכשיר תמונה שאת אוהבת, ובחרי אותה כאן":"Save a picture you like on your device, and choose it here","שקיעה":"Sunset","תגובה":"Reaction",
+"תוצאה הבאה":"Next result","תוצאה קודמת":"Previous result","תותים":"Strawberries","תכלת":"Light blue","תמונה":"Picture","תמונה מהמכשיר":"Picture from device",
+"תמיד בהיר":"Always light","תמיד כהה":"Always dark","הוספת חבר":"Add friend","בכרום או באדג'":"In Chrome or Edge","באינטרנט יתווסף בהמשך":"online will be added later",
+"שפה":"Language","עברית":"Hebrew","יורד שורה, ושולחים בכפתור":"makes a new line, and the button sends","החלפה":"Switch","החלפה בין התמונות":"Swap pictures",
+"המצלמה של":"Camera off:","הקלטה":"Recording","הקלטה...":"Recording...","להחליק לביטול":"Slide to cancel","הודעה חדשה":"New message",
+"בספארי: לחצי על כפתור השיתוף ואז":"In Safari: tap the share button, then","הוספה למסך הבית":"Add to Home Screen",
+"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","ב-":" at "
+};
+const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
+const HEB = '\u05d0-\u05ea';
+const EN_RE = new RegExp(EN_KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).map(k => /^[\u05d0-\u05ea]/.test(k) ? `(?<![${HEB}])${k}` : k).map(k => /[\u05d0-\u05ea]$/.test(k) ? `${k}(?![${HEB}])` : k).join('|'), 'g');
+const isEN = () => P.lang === 'en';
+const tr = s => (isEN() && s && /[\u05d0-\u05ea]/.test(s)) ? s.replace(EN_RE, m => EN[m]).replace(/\s{2,}/g, ' ').replace(/ ([,.!?])/g, '$1') : s;
+const SKIP = '.b,.nm,.who>b,.call h2,.sub,.av,#st,.stk,.bigemo,.myname,textarea,input';
+function trNode(n) {
+  if (n.nodeType === 3) {
+    const p = n.parentElement; if (!p || (p.closest(SKIP) && !p.closest('.typ,.del,.callmsg,.edited,.tk'))) return;
+    const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return;
+  }
+  if (n.nodeType !== 1) return;
+  for (const a of ['placeholder', 'aria-label', 'title']) { const v = n.getAttribute?.(a); if (v && /[\u05d0-\u05ea]/.test(v) && !n.closest('.nm')) n.setAttribute(a, tr(v)); }
+  for (const c of n.childNodes) trNode(c);
+}
+let trObs;
+function applyLang() {
+  const en = isEN();
+  document.documentElement.lang = en ? 'en' : 'he'; document.documentElement.dir = en ? 'ltr' : 'rtl';
+  if (en && !trObs) {
+    trObs = new MutationObserver(ms2 => { if (!isEN()) return; for (const m of ms2) { if (m.type === 'characterData') trNode(m.target); else if (m.type === 'attributes') trNode(m.target); else m.addedNodes.forEach(trNode); } });
+    trObs.observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title']});
+  }
+  if (en) trNode(document.body);
+}
+
 function applyLook() {
+  applyLang();
   const c = document.body.classList;
   [...c].filter(x => x.startsWith('acc-') || x.startsWith('size-') || x.startsWith('bub-')).forEach(x => c.remove(x));
   c.add('bub-' + P.bub); c.toggle('noanim', !P.anim);
@@ -830,6 +958,7 @@ let swReg = null;
 if ('serviceWorker' in navigator && !EMU) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
 function notify(title, body) {
   if (!P.notify || !document.hidden || dndActive() || !('Notification' in window) || Notification.permission !== 'granted') return;
+  title = tr(title); body = tr(body);
   const o = {body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'matecall-' + title};
   if (swReg) swReg.showNotification(title, o).catch(() => {}); else try { new Notification(title, o); } catch {}
 }
@@ -1033,7 +1162,7 @@ function shortTime(t) {
   if (d.toDateString() === today.toDateString()) return hhmm(t);
   const y = new Date(); y.setDate(today.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'אתמול';
-  return d.toLocaleDateString('he-IL', {day: 'numeric', month: 'numeric'});
+  return d.toLocaleDateString(LOC(), {day: 'numeric', month: 'numeric'});
 }
 function drawList() { const l = $('#list'); if (l) l.innerHTML = listHTML(); }
 
@@ -1104,6 +1233,7 @@ function settingsHTML() {
     <div class="sgroup">מראה</div>
     <div class="card"><label>יום ולילה</label>${seg('theme', 't', t, [['auto', 'לפי השעה'], ['day', 'תמיד בהיר'], ['night', 'תמיד כהה']])}
       <div style="font-size:13px;color:var(--muted);margin-top:8px">לפי השעה: בהיר מ-6 בבוקר, כהה מ-7 בערב</div></div>
+    <div class="card"><label>שפה</label><div class="seg"><button data-act="lang" data-l="he" aria-pressed="${!isEN()}">עברית</button><button data-act="lang" data-l="en" aria-pressed="${isEN()}">English</button></div></div>
     <div class="card"><label>צבע האתר</label><div class="accents">${accents.map(([k, c, n]) => `<button data-act="accent" data-a="${k}" aria-pressed="${P.accent === k}" aria-label="${n}" style="background:${c}">${P.accent === k ? icon('check') : ''}</button>`).join('')}</div></div>
     <div class="card"><label>גודל הכתב בצ'אט</label>${seg('size', 's', P.size, [['s', 'קטן'], ['m', 'רגיל'], ['l', 'גדול'], ['xl', 'ענק']])}</div>
     <div class="card"><label>רקע לכל הצ'אטים</label><div class="bgset">${bgPicker('bgall', P.bgAll || 'none')}</div>
@@ -1833,6 +1963,7 @@ document.addEventListener('click', e => {
   if (a === 'dnd') { P.dnd.on = !P.dnd.on; savePrefs(); keepScroll(); toast(P.dnd.on ? 'מצב לא להפריע הופעל' : 'מצב לא להפריע כבוי'); }
   if (a === 'go-settings') go('settings');
   if (a === 'testring') { startRing(true); setTimeout(stopRing, 3500); }
+  if (a === 'lang') { if ((P.lang || 'he') !== b.dataset.l) { P.lang = b.dataset.l; savePrefs(); location.reload(); } return; }
   if (a === 'accent') { P.accent = b.dataset.a; savePrefs(); applyLook(); keepScroll(); }
   if (a === 'size') { P.size = b.dataset.s; savePrefs(); applyLook(); keepScroll(); }
   if (a === 'bgall') { P.bgAll = b.dataset.bg; savePrefs(); keepScroll(); }
