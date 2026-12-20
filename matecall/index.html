@@ -823,11 +823,11 @@ const EN = {
 "שפה":"Language","עברית":"Hebrew","יורד שורה, ושולחים בכפתור":"makes a new line, and the button sends","החלפה":"Switch","החלפה בין התמונות":"Swap pictures",
 "המצלמה של":"Camera off:","הקלטה":"Recording","הקלטה...":"Recording...","להחליק לביטול":"Slide to cancel","הודעה חדשה":"New message",
 "בספארי: לחצי על כפתור השיתוף ואז":"In Safari: tap the share button, then","הוספה למסך הבית":"Add to Home Screen",
-"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","ב-":" at "
+"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","החזיקי את המיקרופון כדי להקליט":"Hold the microphone to record a","החזקה כדי להקליט":"Hold to record a","ב-":" at "
 };
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
 const HEB = '\u05d0-\u05ea';
-const EN_RE = new RegExp(EN_KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).map(k => /^[\u05d0-\u05ea]/.test(k) ? `(?<![${HEB}])${k}` : k).map(k => /[\u05d0-\u05ea]$/.test(k) ? `${k}(?![${HEB}])` : k).join('|'), 'g');
+const EN_RE = new RegExp(EN_KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).map(k => /^[\u05d0-\u05ea]/.test(k) ? `(?<![${HEB}])${k}` : k).map(k => /[\u05d0-\u05ea]$/.test(k) && !/ [\u05d0-\u05ea]$/.test(k) ? `${k}(?![${HEB}])` : k).join('|'), 'g');
 const isEN = () => P.lang === 'en';
 const tr = s => (isEN() && s && /[\u05d0-\u05ea]/.test(s)) ? s.replace(EN_RE, m => EN[m]).replace(/\s{2,}/g, ' ').replace(/ ([,.!?])/g, '$1') : s;
 const SKIP = '.b,.nm,.who>b,.call h2,.sub,.av,#st,.stk,.bigemo,.myname,textarea,input';
@@ -837,7 +837,7 @@ function trNode(n) {
     const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return;
   }
   if (n.nodeType !== 1) return;
-  for (const a of ['placeholder', 'aria-label', 'title']) { const v = n.getAttribute?.(a); if (v && /[\u05d0-\u05ea]/.test(v) && !n.closest('.nm')) n.setAttribute(a, tr(v)); }
+  for (const a of ['placeholder', 'aria-label', 'title']) { const v = n.getAttribute?.(a); if (v && /[\u05d0-\u05ea]/.test(v) && !n.closest('.nm')) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } }
   for (const c of n.childNodes) trNode(c);
 }
 let trObs;
