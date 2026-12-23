@@ -367,6 +367,7 @@ body.noanim .b.new{animation:none}
 .card label.mt{margin-top:16px}
 .photonote{font-size:13px;color:var(--muted);margin-top:8px}
 .photobtns{display:flex;gap:8px;margin-top:10px}
+.photobtns button.recon{background:var(--danger);color:#fff}
 .appcard{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 18%,var(--soft)),var(--soft))}
 .sgroup{margin:18px 20px 2px;font-size:14px;font-weight:700;color:var(--brand)}
 .card .srow{display:flex;align-items:center;gap:12px;padding:6px 0}
@@ -826,7 +827,7 @@ const EN = {
 "שפה":"Language","עברית":"Hebrew","יורד שורה, ושולחים בכפתור":"makes a new line, and the button sends","החלפה":"Switch","החלפה בין התמונות":"Swap pictures",
 "המצלמה של":"Camera off:","הקלטה":"Recording","הקלטה...":"Recording...","להחליק לביטול":"Slide to cancel","הודעה חדשה":"New message",
 "בספארי: לחצי על כפתור השיתוף ואז":"In Safari: tap the share button, then","הוספה למסך הבית":"Add to Home Screen",
-"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","החזיקי את המיקרופון כדי להקליט":"Hold the microphone to record a","החזקה כדי להקליט":"Hold to record a","שינוי שם ותמונה":"Rename and picture","רק את רואה את השם והתמונה האלה.":"Only you see this name and picture.","לא יודע/ת עליהם.":"doesn't know about them.","החלפת התמונה":"Change picture","בחירת תמונה":"Choose picture","השם שאת רואה":"The name you see","שמירה":"Save","חזרה לשם האמיתי":"Back to the real name","חזר השם האמיתי":"Real name is back","נשמר":"Saved","אין מספיק מקום":"Not enough space","ב-":" at "
+"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","החזיקי את המיקרופון כדי להקליט":"Hold the microphone to record a","החזקה כדי להקליט":"Hold to record a","שינוי שם ותמונה":"Rename and picture","רק את רואה את השם והתמונה האלה.":"Only you see this name and picture.","לא יודע/ת עליהם.":"doesn't know about them.","החלפת התמונה":"Change picture","בחירת תמונה":"Choose picture","השם שאת רואה":"The name you see","שמירה":"Save","חזרה לשם האמיתי":"Back to the real name","חזר השם האמיתי":"Real name is back","נשמר":"Saved","אין מספיק מקום":"Not enough space","הודעה כשלא עונים":"Message when I don't answer","מי שמתקשר אלייך כשאת לא מחוברת או לא עונה, ישמע את ההודעה הזאת":"Whoever calls you when you're offline or don't answer hears this message","הקלטה מחדש":"Record again","הקלטת הודעה":"Record a message","השמעה":"Play","ההקלטה קצרה מדי":"The recording is too short","ההודעה נשמרה":"Message saved","ההודעה של":"Message from","ב-":" at "
 };
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
 const HEB = '\u05d0-\u05ea';
@@ -1209,7 +1210,7 @@ function settingsHTML() {
     <div class="card"><div style="display:flex;align-items:center;gap:14px">${av({name: ME.name, photo: ME.photo, av: ME.av}, 'lg')}<div><b style="font-size:20px">${esc(ME.name)}</b><div style="color:var(--muted);font-size:14px">${esc(ME.status)}</div></div></div>
       <div class="photobtns"><button data-act="photo">${icon('camera')}${isPhoto(ME.photo) ? 'החלפת תמונה' : 'הוספת תמונה'}</button>${isPhoto(ME.photo) ? '<button data-act="nophoto">הסרת התמונה</button>' : ''}</div>
       <input type="file" id="photoIn" accept="image/*" hidden>
-      <label for="st" style="margin-top:14px">הסטטוס שלי</label><input class="field" id="st" maxlength="40" value="${esc(ME.status)}"></div>
+      <label for="st" style="margin-top:14px">הסטטוס שלי</label><input class="field" id="st" maxlength="140" value="${esc(ME.status)}"></div>
 
     ${isApp() ? '' : `<div class="card appcard"><div class="srow"><svg viewBox="0 0 120 120" style="width:48px;height:48px;flex:none" aria-hidden="true"><use href="#logo"/></svg><div><b>להתקין את MateCall</b><div class="dndsub">${installEvt ? 'נפתח בחלון משלו, עם אייקון, כמו תוכנה' : /iPhone|iPad/.test(navigator.userAgent) ? 'בספארי: לחצי על כפתור השיתוף ואז "הוספה למסך הבית"' : 'בכרום או באדג\': לחצי על סמל ההתקנה בשורת הכתובת (מסך עם חץ), או בתפריט ⋮ על "התקנת MateCall"'}</div></div>${installEvt ? '<button class="pill" data-act="install">התקנה</button>' : ''}</div></div>`}
 
@@ -1251,6 +1252,7 @@ function settingsHTML() {
       <div class="srow"><button class="wide" data-act="testring">${icon('phone')}לשמוע את הצלצול</button></div>
       <div class="srow"><div><b>התראות על המסך</b><div class="dndsub">${perm === 'denied' ? 'הדפדפן חוסם התראות. אפשר לשנות בהגדרות הדפדפן' : 'הודעה קופצת כשהאתר פתוח ברקע'}</div></div>${sw('notify', P.notify && perm === 'granted', 'התראות על המסך')}</div>
     </div>
+    <div class="card" id="greetCard">${greetHTML()}</div>
     <div class="card"><div class="dndrow"><div><b>לא להפריע</b><div class="dndsub">${dndActive() ? 'פעיל עכשיו: שיחות והודעות לא יצלצלו' : 'בשעות האלה שיחות והודעות מגיעות בלי צלצול'}</div></div>
       ${sw('dnd', P.dnd.on, 'לא להפריע')}</div>
       <div class="dndtimes${P.dnd.on ? '' : ' off'}"><label>מ-<input type="time" id="dndFrom" value="${P.dnd.from}"></label><label>עד<input type="time" id="dndTo" value="${P.dnd.to}"></label></div></div>
@@ -1631,6 +1633,52 @@ async function startRec() {
   };
   mr.start(); recUI(true);
 }
+/* answering message: plays to the caller when you don't answer */
+let grec = null, gplay = null;
+const hasGreet = () => typeof ME?.greet === 'string' && ME.greet.startsWith('data:audio');
+function greetHTML() {
+  return `<div><b>הודעה כשלא עונים</b><div class="dndsub">מי שמתקשר אלייך כשאת לא מחוברת או לא עונה, ישמע את ההודעה הזאת</div></div>
+    <div class="photobtns">${grec ? `<button data-act="greetrec" class="recon">${icon('mic')}עצירה (${grec.left})</button>`
+      : `<button data-act="greetrec">${icon('mic')}${hasGreet() ? 'הקלטה מחדש' : 'הקלטת הודעה'}</button>`}${hasGreet() && !grec ? `<button data-act="greetplay">${icon(gplay ? 'pause' : 'play')}${gplay ? 'עצירה' : 'השמעה'}</button><button data-act="greetdel">מחיקה</button>` : ''}</div>`;
+}
+const drawGreet = () => { const c = $('#greetCard'); if (c) c.innerHTML = greetHTML(); };
+async function greetRec() {
+  if (grec) { grec.mr.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { toast('הדפדפן הזה לא יכול להקליט'); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch { toast('צריך לאשר גישה למיקרופון'); return; }
+  let mr; try { mr = new MediaRecorder(stream, {audioBitsPerSecond: 32000}); } catch { mr = new MediaRecorder(stream); }
+  const chunks = [], t0 = now();
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  grec = {mr, left: 20, tick: setInterval(() => { if (!grec) return; grec.left--; if (grec.left <= 0) mr.stop(); else drawGreet(); }, 1000)};
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); clearInterval(grec?.tick); grec = null;
+    if (now() - t0 < 1000) { drawGreet(); toast('ההקלטה קצרה מדי'); return; }
+    const url = await blobURL(new Blob(chunks, {type: mr.mimeType || 'audio/webm'}));
+    try { await updateDoc(doc(db, 'users', me), {greet: url}); ME.greet = url; toast('ההודעה נשמרה'); } catch { toast('לא הצלחתי לשמור'); }
+    drawGreet();
+  };
+  mr.start(); drawGreet();
+}
+function greetPlay() {
+  if (gplay) { gplay.pause(); gplay = null; drawGreet(); return; }
+  gplay = new Audio(ME.greet); gplay.onended = () => { gplay = null; drawGreet(); };
+  gplay.play().catch(() => { gplay = null; toast('לא הצלחתי לנגן'); }); drawGreet();
+}
+async function greetDel() {
+  try { await updateDoc(doc(db, 'users', me), {greet: deleteField()}); ME.greet = null; toast('ההודעה נמחקה'); } catch { toast('לא הצלחתי למחוק'); }
+  drawGreet();
+}
+/* caller side: play the friend's message instead of ringing on and on */
+function playTheirGreet(other) {
+  const g = users[other]?.greet;
+  if (!cur || cur.live || cur.greeting || typeof g !== 'string' || !g.startsWith('data:audio')) return false;
+  cur.greeting = new Audio(g);
+  setSt('🔊 ההודעה של ' + person(other).name);
+  const done = () => { if (cur && !cur.live) { logCall(other, 'out'); hangUp('missed'); } };
+  cur.greeting.onended = () => setTimeout(done, 600);
+  cur.greeting.play().catch(done);
+  return true;
+}
 function stopRec(cancel) { if (rec && rec.mr.state !== 'inactive') { rec.cancel = cancel; rec.mr.stop(); } }
 function recUI(on) {
   $('#recbar')?.classList.toggle('hidden', !on);
@@ -1846,7 +1894,10 @@ async function startCall(other, video) {
     const d = s.data();
     if (d?.answer && cur && !pc.remoteDescription && !pc.gotAnswer) { pc.gotAnswer = true; pc.setRemote(d.answer).catch(e => console.error(e)); }
   }));
-  cur.timeout = setTimeout(() => { if (cur && !cur.live) { setSt('אין תשובה'); logCall(other, 'out'); hangUp('missed'); } }, 45e3);
+  const mine = cur;
+  setTimeout(() => { if (cur === mine && !cur.live && !person(other).on) playTheirGreet(other); }, 5e3);
+  setTimeout(() => { if (cur === mine && !cur.live) playTheirGreet(other); }, 30e3);
+  cur.timeout = setTimeout(() => { if (cur && !cur.live && !cur.greeting) { setSt('אין תשובה'); logCall(other, 'out'); hangUp('missed'); } }, 45e3);
 }
 function callChanged(c) {
   const call = c.d.call;
@@ -1911,6 +1962,7 @@ function liveTimer() {
 function hangUp(state) {
   if (!cur) return;
   const c = cur;
+  c.greeting?.pause();
   if (c.incoming && !c.live && state === 'declined') logCall(c.other, 'missed');
   updateDoc(doc(db, 'chats', c.chatId), {'call.state': state}).catch(() => {});
   endLocal();
@@ -2026,6 +2078,9 @@ document.addEventListener('click', e => {
   if (a === 'viewpic') viewPic(b.dataset.mid);
   if (a === 'closeview') $('#viewer')?.remove();
   if (a === 'vplay') vplay(b.dataset.k);
+  if (a === 'greetrec') greetRec();
+  if (a === 'greetplay') greetPlay();
+  if (a === 'greetdel') greetDel();
   if (a === 'nickmenu') nickSheet();
   if (a === 'nickpic') $('#nickPicIn').click();
   if (a === 'nickpicdel') { delete nickPics[chats[openId]?.other]; saveNickPics(); nickSheet(); }
@@ -2101,7 +2156,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'bgIn') addMyBg(e);
   if (e.target.id === 'keyvol') { P.keys.vol = +e.target.value; savePrefs(); keySound(); }
   if (e.target.id === 'vol') { P.vol = +e.target.value; savePrefs(); msgSound(false); }
-  if (e.target.id === 'st') { const v = e.target.value.trim().slice(0, 40) || 'זמין/ה'; updateDoc(doc(db, 'users', me), {status: v}).catch(() => {}); }
+  if (e.target.id === 'st') { const v = e.target.value.trim().slice(0, 140) || 'זמין/ה'; if (ME) ME.status = v; updateDoc(doc(db, 'users', me), {status: v}).catch(() => {}); }
   if ((e.target.id === 'dndFrom' || e.target.id === 'dndTo') && /^\d\d:\d\d$/.test(e.target.value)) {
     P.dnd[e.target.id === 'dndFrom' ? 'from' : 'to'] = e.target.value; savePrefs(); keepScroll();
   }
