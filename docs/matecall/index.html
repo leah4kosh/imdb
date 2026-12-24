@@ -446,6 +446,23 @@ mark.cur{background:#ff9f1c}
 @media(min-width:900px){
   :root[dir=ltr] #layer>.layer,:root[dir=ltr] #welcome{right:0;left:452px}
 }
+.b .from{display:block;font-size:12.5px;font-weight:700;margin-bottom:2px}
+.newgroup .av.ng{background:var(--soft);color:var(--brand);display:grid;place-items:center}
+.newgroup .nm2{font-weight:700;color:var(--brand)}
+.gpicks{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.gp{width:100%;text-align:start;border-radius:14px}
+.gp .gchk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;flex:none}
+.gp[aria-pressed=true]{background:var(--soft)}
+.gp[aria-pressed=true] .gchk{background:var(--brand);border-color:var(--brand);color:#fff}
+.gmembers{max-height:30vh;overflow:auto;margin-bottom:8px}
+.mi.danger,.pri.danger{color:var(--danger)}.pri.danger{background:var(--danger);color:#fff}
+.installbar{display:flex;align-items:stretch;gap:6px;margin:4px 16px 10px}
+.ibig{flex:1;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;text-align:start;box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 35%,transparent)}
+.ibig svg{width:44px;height:44px;flex:none;border-radius:12px;background:#fff}
+.ibig span{flex:1;display:flex;flex-direction:column;gap:2px}.ibig b{font-size:17px}.ibig small{font-size:13px;opacity:.9}
+.ibig i{font-style:normal;font-weight:800;background:#fff;color:var(--brand);padding:8px 14px;border-radius:999px;flex:none}
+.installbar .ix{width:36px;border-radius:12px;color:var(--muted);display:grid;place-items:center}
+.isteps{padding-inline-start:22px;line-height:1.9;font-size:16px}
 .toast{position:absolute;bottom:110px;left:50%;transform:translate(-50%,12px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;transition:transform .3s,opacity .3s,visibility .3s;max-width:90%;width:max-content;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
@@ -546,7 +563,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged, connectAuthEmulator, Em
 import {
   initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator,
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, orderBy, limitToLast,
-  onSnapshot, writeBatch, serverTimestamp, increment, deleteField
+  onSnapshot, writeBatch, serverTimestamp, increment, deleteField, arrayRemove
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 /* ---------- connection to Firebase ---------- */
@@ -741,13 +758,24 @@ let allUsers = [];
 
 const online = p => !!p && p.online !== false && now() - ms(p.lastActive) < 100e3;
 const saveNickPics = () => { try { localStorage.setItem('matecall-nickpic', JSON.stringify(nickPics)); cloudSave(); return true; } catch { return false; } };
+const isGroupId = id => typeof id === 'string' && id.startsWith('g_');
+const firstName = id => (person(id).name || '').split(' ')[0];
+function groupPerson(id) {
+  const c = chats[id], d = c?.d || {}, others = (d.members || []).filter(x => x !== me);
+  return {id, group: true, name: d.name || 'קבוצה', real: d.name || '', nick: '', mypic: '', photo: d.photo,
+    status: ['את', ...others.map(firstName)].join(', '), av: d.av || {kind: 'emoji', emoji: '👥', color: 'purple'},
+    members: d.members || [], admin: d.admin, on: others.some(x => online(users[x])), fav: !!P.fav[id], lastActive: 0};
+}
 function person(id) {
+  if (isGroupId(id)) return groupPerson(id);
   const u = users[id] || {}, nick = P.nick?.[id];
   return {id, name: nick || u.name || '...', real: u.name || '', nick: nick || '', mypic: nickPics[id] || '', photo: nickPics[id] || u.photo, status: u.status || '', av: u.av, lastActive: u.lastActive, on: online(u), fav: !!P.fav[id]};
 }
 const chatOf = other => Object.values(chats).find(c => c.other === other);
-const friends = () => [...new Set(Object.values(chats).map(c => c.other))].map(person);
+const friends = () => [...new Set(Object.values(chats).filter(c => !c.group).map(c => c.other))].map(person);
+const groups = () => Object.values(chats).filter(c => c.group).map(c => person(c.id));
 const seenText = p => {
+  if (p.group) return p.status;
   if (p.on) return 'מחובר/ת עכשיו';
   if (ME?.hideSeen || users[p.id]?.hideSeen) return '';
   const t = ms(p.lastActive);
@@ -859,7 +887,7 @@ const EN = {
 "שפה":"Language","עברית":"Hebrew","יורד שורה, ושולחים בכפתור":"makes a new line, and the button sends","החלפה":"Switch","החלפה בין התמונות":"Swap pictures",
 "המצלמה של":"Camera off:","הקלטה":"Recording","הקלטה...":"Recording...","להחליק לביטול":"Slide to cancel","הודעה חדשה":"New message",
 "בספארי: לחצי על כפתור השיתוף ואז":"In Safari: tap the share button, then","הוספה למסך הבית":"Add to Home Screen",
-"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","החזיקי את המיקרופון כדי להקליט":"Hold the microphone to record a","החזקה כדי להקליט":"Hold to record a","שינוי שם ותמונה":"Rename and picture","רק את רואה את השם והתמונה האלה.":"Only you see this name and picture.","לא יודע/ת עליהם.":"doesn't know about them.","החלפת התמונה":"Change picture","בחירת תמונה":"Choose picture","השם שאת רואה":"The name you see","שמירה":"Save","חזרה לשם האמיתי":"Back to the real name","חזר השם האמיתי":"Real name is back","נשמר":"Saved","אין מספיק מקום":"Not enough space","הודעה כשלא עונים":"Message when I don't answer","מי שמתקשר אלייך כשאת לא מחוברת או לא עונה, ישמע את ההודעה הזאת":"Whoever calls you when you're offline or don't answer hears this message","הקלטה מחדש":"Record again","הקלטת הודעה":"Record a message","השמעה":"Play","ההקלטה קצרה מדי":"The recording is too short","ההודעה נשמרה":"Message saved","ההודעה של":"Message from","ב-":" at "
+"הכול":"All","החברים שלי":"My friends","הוספת":"Add","או בתפריט":"or in the menu","התקנת":"Install","איזה צליל":"Which sound","מ-":"from ","החזיקי את המיקרופון כדי להקליט":"Hold the microphone to record a","החזקה כדי להקליט":"Hold to record a","שינוי שם ותמונה":"Rename and picture","רק את רואה את השם והתמונה האלה.":"Only you see this name and picture.","לא יודע/ת עליהם.":"doesn't know about them.","החלפת התמונה":"Change picture","בחירת תמונה":"Choose picture","השם שאת רואה":"The name you see","שמירה":"Save","חזרה לשם האמיתי":"Back to the real name","חזר השם האמיתי":"Real name is back","נשמר":"Saved","אין מספיק מקום":"Not enough space","הודעה כשלא עונים":"Message when I don't answer","מי שמתקשר אלייך כשאת לא מחוברת או לא עונה, ישמע את ההודעה הזאת":"Whoever calls you when you're offline or don't answer hears this message","הקלטה מחדש":"Record again","הקלטת הודעה":"Record a message","השמעה":"Play","ההקלטה קצרה מדי":"The recording is too short","ההודעה נשמרה":"Message saved","ההודעה של":"Message from","קבוצה חדשה":"New group","הקבוצות שלי":"My groups","קבוצה":"Group","הוספה לקבוצה":"Add to group","שם הקבוצה":"Group name","למשל: המשפחה":"e.g. The family","בחרי חברים להוסיף":"Choose friends to add","בחרי מי יהיה בקבוצה (עד 7 חברים)":"Choose who is in the group (up to 7 friends)","אין עוד חברים להוסיף":"No more friends to add","יצירת הקבוצה":"Create group","צריך לתת שם לקבוצה":"Give the group a name","צריך לבחור לפחות חבר אחד":"Choose at least one friend","אפשר עד 7 חברים בקבוצה":"Up to 7 friends in a group","אפשר עד 8 אנשים בקבוצה":"Up to 8 people in a group","לא הצלחתי ליצור את הקבוצה":"Couldn't create the group","הקבוצה נוצרה 🎉":"Group created 🎉","נוספו לקבוצה":"Added to the group","רק מי שפתח את הקבוצה יכול להוסיף אנשים":"Only the group's creator can add people","פתח/ה את הקבוצה":"Created the group","הוספת חברים":"Add friends","שינוי שם הקבוצה":"Rename group","יציאה מהקבוצה":"Leave group","לצאת מהקבוצה?":"Leave the group?","לא תקבלי יותר הודעות מהקבוצה הזאת":"You won't get messages from this group anymore","כן, לצאת":"Yes, leave","יצאת מהקבוצה":"You left the group","כולם":"everyone","אפליקציה עם אייקון משלה, בלחיצה אחת":"An app with its own icon, in one tap","לא עכשיו":"Not now","ב-":" at "
 };
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
 const HEB = '\u05d0-\u05ea';
@@ -1079,10 +1107,11 @@ function startApp() {
       const id = ch.doc.id;
       if (ch.type === 'removed') { delete chats[id]; return; }
       const d = data(ch.doc);
-      const other = d.members.find(x => x !== me);
+      const group = !!d.group;
+      const other = group ? id : d.members.find(x => x !== me);
       const prev = chats[id];
-      chats[id] = {id, other, d};
-      watchUser(other);
+      chats[id] = {id, other, d, group};
+      if (group) d.members.forEach(x => x !== me && watchUser(x)); else watchUser(other);
       onChat(chats[id], prev);
     });
     refresh();
@@ -1112,12 +1141,13 @@ function onChat(c, prev) {
     updateDoc(doc(db, 'chats', c.id), {['deliveredAt.' + me]: serverTimestamp()}).catch(() => {});
     if (prev && ms(prev.d.last?.t) !== ms(last.t) && openId !== c.id) {
       ding();
-      toast((users[c.other]?.name || '') + ': ' + (last.text || ''));
-      notify((users[c.other]?.name || 'MateCall'), last.text || '');
+      const who = c.group ? person(c.id).name + ' · ' + firstName(last.from) : (person(c.other).name || '');
+      toast(who + ': ' + (last.text || ''));
+      notify(who || 'MateCall', last.text || '');
     }
   }
   if (openId === c.id) {
-    const tv = ms(d.typing?.[c.other]);
+    const tv = c.group ? Math.max(0, ...Object.entries(d.typing || {}).filter(([k]) => k !== me).map(([, v]) => ms(v))) : ms(d.typing?.[c.other]);
     if (tv && tv !== lastTyping) { lastTyping = tv; showTyping(); }
     drawHead(); drawMsgs();
   }
@@ -1156,6 +1186,7 @@ const head = (title, extra = '') => `<div class="top"><svg class="logo" viewBox=
 
 function contactsHTML() {
   return head('אנשי קשר', `<button class="pill" data-act="addview">${icon('add')}הוספת חבר</button>`) +
+    (!isApp() && !P.hideInstall ? `<div class="installbar"><button class="ibig" data-act="installbig"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo"/></svg><span><b>להתקין את MateCall</b><small>אפליקציה עם אייקון משלה, בלחיצה אחת</small></span><i>התקנה</i></button><button class="ix" data-act="hideinstall" aria-label="לא עכשיו">${icon('close')}</button></div>` : '') +
     (dndActive() ? `<button class="dndbar" data-act="go-settings">${icon('moon')}לא להפריע פעיל עד ${P.dnd.to}</button>` : '') +
     `<label class="search">${icon('search')}<input id="q" placeholder="חיפוש" aria-label="חיפוש חברים"></label>
     <div class="tabs" role="tablist">
@@ -1176,6 +1207,9 @@ function listHTML() {
   const lastT = p => ms(chatOf(p.id)?.d.last?.t);
   const list = friends().filter(p => (P.tab === 'all' || (P.tab === 'fav' ? p.fav : p.on)) && (p.name.includes(f) || p.real.includes(f)))
     .sort((a, b) => (lastT(b) - lastT(a)) || (b.on - a.on) || a.name.localeCompare(b.name, 'he'));
+  const gl = groups().filter(g => (P.tab === 'all' || (P.tab === 'fav' ? g.fav : g.on)) && g.name.includes(f)).sort((a, b) => lastT(b) - lastT(a));
+  if (!f && P.tab === 'all') out += `<button class="row newgroup" data-act="newgroup"><span class="av ng">${icon('add')}</span><div class="txt"><span class="nm2">קבוצה חדשה</span></div></button>`;
+  if (gl.length) out += `<div class="sec">הקבוצות שלי</div>` + gl.map(friendRow).join('');
   out += `<div class="sec">החברים שלי</div>`;
   out += list.length ? list.map(p =>
     friendRow(p)).join('')
@@ -1192,7 +1226,7 @@ function friendRow(p) {
   return `<div class="row fr${c && openId === c.id ? ' sel' : ''}${unread ? ' unread' : ''}" data-act="chat" data-id="${p.id}" role="button" tabindex="0" aria-label="צ'אט עם ${esc(p.name)}">${av(p)}
     <div class="txt"><span class="nm">${esc(p.name)}${p.fav ? `<span class="star" aria-label="מועדף">${icon('star')}</span>` : ''}</span><span class="sub">${sub}</span></div>
     <div class="side"><span class="meta">${last ? shortTime(ms(last.t)) : ''}</span>${unread ? `<span class="badge">${unread}</span>` : ''}</div>
-    <div class="quick"><button class="ib" data-act="vcall" data-id="${p.id}" aria-label="שיחת וידאו עם ${esc(p.name)}">${icon('video')}</button><button class="ib" data-act="call" data-id="${p.id}" aria-label="להתקשר ל${esc(p.name)}">${icon('phone')}</button></div></div>`;
+    ${p.group ? '' : `<div class="quick"><button class="ib" data-act="vcall" data-id="${p.id}" aria-label="שיחת וידאו עם ${esc(p.name)}">${icon('video')}</button><button class="ib" data-act="call" data-id="${p.id}" aria-label="להתקשר ל${esc(p.name)}">${icon('phone')}</button></div>`}</div>`;
 }
 function shortTime(t) {
   const d = new Date(t), today = new Date();
@@ -1370,7 +1404,12 @@ async function accept(id) {
 /* ---------- chat ---------- */
 let openId = null, keepFocus = false, editing = null, sel = null, msgs = [], msgUnsub = null, lastTyping = 0, typingTimer = null, typingSent = 0;
 let sq = '', si = 0, prevRead = 0, firstSnap = true;
-const tickOf = (c, t) => !ME?.noReceipts && !users[c.other]?.noReceipts && ms(c.d.readAt?.[c.other]) >= t ? 2 : ms(c.d.deliveredAt?.[c.other]) >= t ? 1 : 0;
+const tickOf = (c, t) => {
+  const ws = c.group ? c.d.members.filter(x => x !== me) : [c.other];
+  if (!ws.length) return 0;
+  if (!ME?.noReceipts && ws.every(w => !users[w]?.noReceipts && ms(c.d.readAt?.[w]) >= t)) return 2;
+  return ws.every(w => ms(c.d.deliveredAt?.[w]) >= t) ? 1 : 0;
+};
 const tickHTML = s => s === 0
   ? `<span class="tick" aria-label="נשלחה">${icon('tick')}</span>`
   : `<span class="tick ${s === 2 ? 'read' : ''}" aria-label="${s === 2 ? 'נקראה' : 'הגיעה'}">${icon('ticks')}</span>`;
@@ -1395,8 +1434,8 @@ function openChat(other) {
     <div class="bar"><button class="ib" data-act="close" aria-label="חזרה">${icon('back')}</button>
       <span id="hav">${av(p, 'sm')}</span><div class="who"><b>${esc(p.name)}</b><span id="hseen">${seenText(p)}</span></div>
       <button class="ib" data-act="search" aria-label="חיפוש בצ'אט">${icon('search')}</button>
-      <button class="ib" data-act="vcall" data-id="${other}" aria-label="שיחת וידאו">${icon('video')}</button>
-      <button class="ib" data-act="call" data-id="${other}" aria-label="שיחה קולית">${icon('phone')}</button>
+      ${p.group ? '' : `<button class="ib" data-act="vcall" data-id="${other}" aria-label="שיחת וידאו">${icon('video')}</button>
+      <button class="ib" data-act="call" data-id="${other}" aria-label="שיחה קולית">${icon('phone')}</button>`}
       <button class="ib" data-act="more" aria-label="עוד אפשרויות">${icon('more')}</button></div>
     <div class="sbar hidden" id="sbar"><input id="sq" placeholder="חיפוש בצ'אט" aria-label="חיפוש בצ'אט"><span id="scount"></span>
       <button class="ib" data-act="sprev" aria-label="תוצאה קודמת">${icon('up')}</button><button class="ib" data-act="snext" aria-label="תוצאה הבאה">${icon('down')}</button>
@@ -1492,7 +1531,7 @@ function drawMsgs() {
     const plain = m.type === 'sticker' && !m.deleted;
     const fx = m.fx && !m.deleted ? EFFECTS.find(x => x.id === m.fx) : null;
     const fresh = !firstDraw && !drawnIds.has(m.id); drawnIds.add(m.id);
-    return sep + `<div class="b ${mine ? 'me' : 'them'}${plain ? ' sk' : ''}${m.type === 'image' && !m.deleted ? ' im' : ''}${fresh ? ' new' : ''}" data-mid="${m.id}">${bodyHTML(m)}
+    return sep + `<div class="b ${mine ? 'me' : 'them'}${plain ? ' sk' : ''}${m.type === 'image' && !m.deleted ? ' im' : ''}${fresh ? ' new' : ''}" data-mid="${m.id}">${c.group && !mine && m.type !== 'call' ? `<span class="from" style="color:${colorOf(person(m.from).name)}">${esc(person(m.from).name)}</span>` : ''}${bodyHTML(m)}
       <div class="t">${m.edited && !m.deleted ? '<span>נערכה</span>' : ''}${fx ? `<span class="fx">${fx.e}</span>` : ''}${hhmm(m.t || now())}${mine && !m.deleted ? tickHTML(m.pending ? 0 : tickOf(c, m.t)) : ''}</div>
       ${rx.length ? `<div class="rx">${rx.join('')}</div>` : ''}</div>`;
   }).join('') + (typing ? `<div class="typing" id="typing" aria-label="מקליד"><i></i><i></i><i></i></div>` : '');
@@ -1612,11 +1651,13 @@ async function push(extra, fx) {
   if (JSON.stringify(m).length > MAX_DOC) { toast('זה גדול מדי לשליחה'); return; }
   const b = writeBatch(db);
   b.set(doc(collection(db, 'chats', c.id, 'messages')), m);
-  b.update(doc(db, 'chats', c.id), {last: {text: preview(m), from: me, t: serverTimestamp(), type: m.type}, ['unread.' + c.other]: increment(1), ['typing.' + me]: deleteField()});
+  const up = {last: {text: preview(m), from: me, t: serverTimestamp(), type: m.type}, ['typing.' + me]: deleteField()};
+  (c.group ? c.d.members.filter(x => x !== me) : [c.other]).forEach(w => up['unread.' + w] = increment(1));
+  b.update(doc(db, 'chats', c.id), up);
   typingSent = 0;
   b.commit().catch(e => { console.error(e); toast('ההודעה לא נשלחה. בדקי את האינטרנט'); });
   sendSound();
-  if (fx) { play(fx); toast('ככה זה ייראה אצל ' + person(c.other).name); }
+  if (fx) { play(fx); toast('ככה זה ייראה אצל ' + (c.group ? 'כולם' : person(c.other).name)); }
 }
 function send(fx) {
   const txt = $('#txt'); const text = txt.value.trim(); if (!text || !openId) return;
@@ -2081,6 +2122,15 @@ document.addEventListener('click', e => {
     updateDoc(doc(db, 'users', me), {av: ME.av}).catch(() => toast('לא הצלחתי לשמור'));
   }
   if (a === 'avreset') { ME.av = {}; keepScroll(); updateDoc(doc(db, 'users', me), {av: deleteField()}).catch(() => toast('לא הצלחתי לשמור')); }
+  if (a === 'hideinstall') { P.hideInstall = true; savePrefs(); draw(); }
+  if (a === 'installbig') {
+    if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(ch => { installEvt = null; if (ch.outcome === 'accepted') { P.hideInstall = true; savePrefs(); } draw(); }); }
+    else sheet(`<h3>להתקין את MateCall</h3>${/iPhone|iPad/.test(navigator.userAgent)
+      ? '<ol class="isteps"><li>לחצי על כפתור <b>השיתוף</b> למטה (ריבוע עם חץ למעלה)</li><li>גללי ובחרי <b>"הוספה למסך הבית"</b></li><li>לחצי <b>"הוספה"</b></li></ol>'
+      : /Android/.test(navigator.userAgent)
+      ? '<ol class="isteps"><li>לחצי על <b>שלוש הנקודות</b> למעלה בכרום</li><li>בחרי <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b></li><li>לחצי <b>"התקנה"</b></li></ol>'
+      : '<ol class="isteps"><li>בכרום או באדג\', למעלה בשורת הכתובת, לחצי על סמל <b>המסך עם החץ</b></li><li>או: שלוש הנקודות ⋮ ← <b>"התקנת MateCall"</b></li><li>לחצי <b>"התקנה"</b></li></ol>'}`, 'להתקין את MateCall');
+  }
   if (a === 'install' && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; keepScroll(); }); }
   if (a === 'clearyes') { P.calls = []; savePrefs(); closeSheet(); toast('רשימת השיחות נמחקה'); }
   if (a === 'answer') answer();
@@ -2094,6 +2144,7 @@ document.addEventListener('click', e => {
   if (a === 'snext') { si++; markHit(); }
   if (a === 'more') {
     const p = person(chats[openId]?.other);
+    if (p.group) { groupMenu(); return; }
     sheet(`<button class="mi" data-act="fav">${icon('star')}${p.fav ? 'הסרה מהמועדפים' : 'הוספה למועדפים'}</button>
       <button class="mi onlysmall" data-act="search">${icon('search')}חיפוש בצ'אט</button>
       <button class="mi" data-act="nickmenu">${icon('edit')}שינוי שם ותמונה</button>
@@ -2116,6 +2167,15 @@ document.addEventListener('click', e => {
   if (a === 'greetplay') greetPlay();
   if (a === 'greetdel') greetDel();
   if (a === 'nickmenu') nickSheet();
+  if (a === 'newgroup') groupSheet();
+  if (a === 'gpick') b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+  if (a === 'gcreate') createGroup();
+  if (a === 'gadd') groupSheet(openId);
+  if (a === 'gsave') addToGroup();
+  if (a === 'gleave') leaveGroup();
+  if (a === 'gleaveyes') leaveGroup(true);
+  if (a === 'grename') renameGroup();
+  if (a === 'gsavename') { const v = ($('#gname')?.value || '').trim().slice(0, 40); if (v) updateDoc(doc(db, 'chats', openId), {name: v}).then(() => { closeSheet(); const id = openId; closeLayer(); openChat(id); }).catch(() => toast('לא הצלחתי לשמור')); }
   if (a === 'nickpic') $('#nickPicIn').click();
   if (a === 'nickpicdel') { delete nickPics[chats[openId]?.other]; saveNickPics(); nickSheet(); }
   if (a === 'nicksave' || a === 'nickreset') {
@@ -2169,6 +2229,59 @@ async function addMyBg(e) {
   if (bgFor === 'bgall') { P.bgAll = id; savePrefs(); keepScroll(); }
   else if (openId) { P.bg[openId] = id; savePrefs(); closeSheet(); drawMsgs(); }
   toast('הרקע עודכן');
+}
+/* ---------- groups ---------- */
+function groupSheet(gid) {
+  const g = gid ? chats[gid] : null, inside = new Set(g?.d.members || []);
+  const fl = friends().filter(p => !inside.has(p.id)).sort((a, b) => a.name.localeCompare(b.name, 'he'));
+  sheet(`<h3>${g ? 'הוספה לקבוצה' : 'קבוצה חדשה'}</h3>
+    ${g ? '' : `<label for="gname">שם הקבוצה</label><input class="field" id="gname" maxlength="40" placeholder="למשל: המשפחה">`}
+    <p style="margin:12px 0 6px">${g ? 'בחרי חברים להוסיף' : 'בחרי מי יהיה בקבוצה (עד 7 חברים)'}</p>
+    <div class="gpicks">${fl.length ? fl.map(p => `<button class="row gp" data-act="gpick" data-id="${p.id}" aria-pressed="false">${av(p)}<div class="txt"><span class="nm">${esc(p.name)}</span></div><span class="gchk">${icon('check')}</span></button>`).join('')
+      : '<div class="empty">אין עוד חברים להוסיף</div>'}</div>
+    <button class="pri" data-act="${g ? 'gsave' : 'gcreate'}" style="width:100%;margin-top:12px">${g ? 'הוספה' : 'יצירת הקבוצה'}</button>`, g ? 'הוספה לקבוצה' : 'קבוצה חדשה');
+}
+const picked = () => [...document.querySelectorAll('.gp[aria-pressed=true]')].map(x => x.dataset.id);
+async function createGroup() {
+  const name = ($('#gname')?.value || '').trim().slice(0, 40), mem = picked();
+  if (!name) { toast('צריך לתת שם לקבוצה'); $('#gname')?.focus(); return; }
+  if (!mem.length) { toast('צריך לבחור לפחות חבר אחד'); return; }
+  if (mem.length > 7) { toast('אפשר עד 7 חברים בקבוצה'); return; }
+  const gid = 'g_' + uid().replace(/[^A-Za-z0-9]/g, '');
+  try {
+    await setDoc(doc(db, 'chats', gid), {group: true, name, admin: me, members: [me, ...mem], created: serverTimestamp(), unread: {}});
+  } catch (e) { console.error(e); toast('לא הצלחתי ליצור את הקבוצה'); return; }
+  closeSheet();
+  const t0 = now(); const wait = () => chats[gid] ? (closeLayer(), openChat(gid)) : now() - t0 < 5000 && setTimeout(wait, 150); wait();
+  toast('הקבוצה נוצרה 🎉');
+}
+async function addToGroup() {
+  const c = chats[openId], mem = picked(); if (!c || !mem.length) { closeSheet(); return; }
+  const all = [...new Set([...c.d.members, ...mem])];
+  if (all.length > 8) { toast('אפשר עד 8 אנשים בקבוצה'); return; }
+  try { await updateDoc(doc(db, 'chats', c.id), {members: all}); toast('נוספו לקבוצה'); } catch { toast('רק מי שפתח את הקבוצה יכול להוסיף אנשים'); }
+  closeSheet();
+}
+function groupMenu() {
+  const c = chats[openId], p = person(c.id);
+  sheet(`<h3>${esc(p.name)}</h3>
+    <div class="gmembers">${c.d.members.map(x => { const q = x === me ? {...ME, id: me, name: ME.name} : person(x); return `<div class="row">${av(q, 'sm')}<div class="txt"><span class="nm">${esc(x === me ? 'את' : q.name)}</span><span class="sub">${x === c.d.admin ? 'פתח/ה את הקבוצה' : ''}</span></div></div>`; }).join('')}</div>
+    <button class="mi onlysmall" data-act="search">${icon('search')}חיפוש בצ'אט</button>
+    ${c.d.admin === me ? `<button class="mi" data-act="gadd">${icon('add')}הוספת חברים</button>` : ''}
+    <button class="mi" data-act="grename">${icon('edit')}שינוי שם הקבוצה</button>
+    <button class="mi" data-act="fav">${icon('star')}${p.fav ? 'הסרה מהמועדפים' : 'הוספה למועדפים'}</button>
+    <button class="mi" data-act="bgmenu">${icon('palette')}רקע לצ'אט</button>
+    <button class="mi danger" data-act="gleave">${icon('trash')}יציאה מהקבוצה</button>`, p.name);
+}
+function renameGroup() {
+  const c = chats[openId];
+  sheet(`<h3>שינוי שם הקבוצה</h3><input class="field" id="gname" maxlength="40" value="${esc(c.d.name || '')}"><button class="pri" data-act="gsavename" style="width:100%;margin-top:12px">שמירה</button>`, 'שינוי שם הקבוצה');
+}
+async function leaveGroup(yes) {
+  const c = chats[openId]; if (!c) return;
+  if (!yes) { sheet(`<h3>לצאת מהקבוצה?</h3><p>לא תקבלי יותר הודעות מהקבוצה הזאת</p><button class="pri danger" data-act="gleaveyes" style="width:100%">כן, לצאת</button>`, 'יציאה מהקבוצה'); return; }
+  try { await updateDoc(doc(db, 'chats', c.id), {members: arrayRemove(me)}); } catch { toast('לא הצלחתי'); return; }
+  closeSheet(); closeLayer(); delete chats[c.id]; refresh(); toast('יצאת מהקבוצה');
 }
 function nickSheet() {
   const p = person(chats[openId]?.other);
