@@ -153,9 +153,11 @@ nav button{position:relative}
 /* sheets that cover the app */
 .layer{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
 .bar{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}
-.bar .who{flex:1;display:flex;flex-direction:column;line-height:1.2}
-.bar .who b{font-size:17px}
-.bar .who span{font-size:13px;color:var(--muted)}
+.bar .who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.bar .who b{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bar .who span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){.bar{gap:4px;padding:8px 6px}.bar .ib{width:36px}.bar [data-act=search]{display:none}.bar .who b{font-size:16px}}
+@media(min-width:421px){.mi.onlysmall{display:none}}
 .back{color:var(--brand);font-weight:600;padding:0 8px}
 
 /* chat */
@@ -692,10 +694,41 @@ const MAX_DOC = 900000;
 
 /* ---------- things kept only on this device ---------- */
 let P;
+let nickPics = {}; try { nickPics = JSON.parse(localStorage.getItem('matecall-nickpic')) || {}; } catch {}
 try { P = JSON.parse(localStorage.getItem('matecall-prefs')) || {}; } catch { P = {}; }
 P = {theme:'auto', tab:'all', dnd:{on:false, from:'22:00', to:'07:00'}, fav:{}, bg:{}, calls:[], snd:{msg:true, ring:true, send:true}, keys:{on:false, kind:'click', vol:.6}, bub:'round', bigEmoji:true, anim:true, vol:.8, size:'m', accent:'purple', enter:true, notify:false, bgAll:'none', ...P};
 P.snd = {msg: true, ring: true, send: true, ...P.snd}; P.keys = {on: false, kind: 'click', vol: .6, ...P.keys};
-const savePrefs = () => { try { localStorage.setItem('matecall-prefs', JSON.stringify(P)); } catch {} };
+const savePrefs = () => { try { localStorage.setItem('matecall-prefs', JSON.stringify(P)); } catch {} cloudSave(); };
+/* settings, nicknames and their pictures follow you to every device (a private doc only you can read) */
+const DEV = Math.random().toString(36).slice(2);
+let syncReady = false, syncTimer = null;
+function cloudSave() {
+  if (!syncReady || !me) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    const prefs = JSON.stringify(P); let pics = nickPics;
+    if (prefs.length + JSON.stringify(pics).length > 900000) pics = {};
+    setDoc(doc(db, 'private', me), {prefs, pics, dev: DEV, t: serverTimestamp()}).catch(e => console.warn('sync', e.code));
+  }, 800);
+}
+function applyRemote(d) {
+  let remote = {}; try { remote = JSON.parse(d.prefs || '{}'); } catch {}
+  const oldLang = P.lang || 'he';
+  P = {...P, ...remote, snd: {...P.snd, ...remote.snd}, keys: {...P.keys, ...remote.keys}, dnd: {...P.dnd, ...remote.dnd}};
+  nickPics = d.pics || {};
+  try { localStorage.setItem('matecall-prefs', JSON.stringify(P)); localStorage.setItem('matecall-nickpic', JSON.stringify(nickPics)); } catch {}
+  if ((P.lang || 'he') !== oldLang) { location.reload(); return; }
+  applyLook(); if (typeof applyTheme === 'function') applyTheme();
+  if (!document.activeElement?.closest?.('.card,.sheet,#txt')) { draw(); if (openId && !$('#call')) { const o = chats[openId]?.other; if (o) { closeLayer(); openChat(o); } } }
+}
+function startSync() {
+  onSnapshot(doc(db, 'private', me), s => {
+    if (s.metadata.hasPendingWrites) return;
+    const d = s.data();
+    if (!syncReady) { syncReady = true; if (d) applyRemote(d); else cloudSave(); return; }
+    if (d && d.dev !== DEV) applyRemote(d);
+  }, e => console.warn('sync off', e.code));
+}
 
 /* ---------- live data from Firebase ---------- */
 let me = null;            // my uid
@@ -707,8 +740,7 @@ let incoming = [], sent = [];
 let allUsers = [];
 
 const online = p => !!p && p.online !== false && now() - ms(p.lastActive) < 100e3;
-let nickPics = {}; try { nickPics = JSON.parse(localStorage.getItem('matecall-nickpic')) || {}; } catch {}
-const saveNickPics = () => { try { localStorage.setItem('matecall-nickpic', JSON.stringify(nickPics)); return true; } catch { return false; } };
+const saveNickPics = () => { try { localStorage.setItem('matecall-nickpic', JSON.stringify(nickPics)); cloudSave(); return true; } catch { return false; } };
 function person(id) {
   const u = users[id] || {}, nick = P.nick?.[id];
   return {id, name: nick || u.name || '...', real: u.name || '', nick: nick || '', mypic: nickPics[id] || '', photo: nickPics[id] || u.photo, status: u.status || '', av: u.av, lastActive: u.lastActive, on: online(u), fav: !!P.fav[id]};
@@ -1035,6 +1067,7 @@ function startApp() {
   if (started) return; started = true;
   show('main');
   users[me] = ME;
+  startSync();
   onSnapshot(doc(db, 'users', me), s => { if (s.exists()) { ME = users[me] = data(s); if (view === 'settings' && !document.activeElement?.closest?.('.card')) draw(); } });
   heartbeat(true);
   setInterval(() => { if (!document.hidden) heartbeat(true); }, 45e3);
@@ -1896,7 +1929,7 @@ async function startCall(other, video) {
   }));
   const mine = cur;
   setTimeout(() => { if (cur === mine && !cur.live && !person(other).on) playTheirGreet(other); }, 5e3);
-  setTimeout(() => { if (cur === mine && !cur.live) playTheirGreet(other); }, 30e3);
+  setTimeout(() => { if (cur === mine && !cur.live) playTheirGreet(other); }, 8500);
   cur.timeout = setTimeout(() => { if (cur && !cur.live && !cur.greeting) { setSt('אין תשובה'); logCall(other, 'out'); hangUp('missed'); } }, 45e3);
 }
 function callChanged(c) {
@@ -2055,13 +2088,14 @@ document.addEventListener('click', e => {
   if (a === 'hang') { if (cur && !cur.live && !cur.incoming) logCall(cur.other, 'out'); hangUp('ended'); }
   if (a === 'mute') { b.classList.toggle('on'); cur?.stream?.getAudioTracks().forEach(t => { t.enabled = !b.classList.contains('on'); }); }
   if (a === 'fx') { closeSheet(); send(b.dataset.fx); }
-  if (a === 'search') openSearch();
+  if (a === 'search') { closeSheet(); openSearch(); }
   if (a === 'sclose') closeSearch();
   if (a === 'sprev') { si--; markHit(); }
   if (a === 'snext') { si++; markHit(); }
   if (a === 'more') {
     const p = person(chats[openId]?.other);
     sheet(`<button class="mi" data-act="fav">${icon('star')}${p.fav ? 'הסרה מהמועדפים' : 'הוספה למועדפים'}</button>
+      <button class="mi onlysmall" data-act="search">${icon('search')}חיפוש בצ'אט</button>
       <button class="mi" data-act="nickmenu">${icon('edit')}שינוי שם ותמונה</button>
       <button class="mi" data-act="bgmenu">${icon('palette')}רקע לצ'אט</button>`, 'עוד אפשרויות');
   }
