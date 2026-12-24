@@ -34,15 +34,29 @@ service cloud.firestore {
         return signedIn() && me() in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
       }
       allow read: if signedIn() && (resource == null || me() in resource.data.members);
-      allow create: if signedIn()
-        && request.resource.data.members.size() == 2
-        && me() == request.resource.data.members[1]
-        && chatId == request.resource.data.members[0] + '_' + request.resource.data.members[1]
-        && getAfter(/databases/$(database)/documents/requests/$(chatId)).data.status == 'accepted';
+      allow create: if signedIn() && (
+        (request.resource.data.members.size() == 2
+          && me() == request.resource.data.members[1]
+          && chatId == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+          && getAfter(/databases/$(database)/documents/requests/$(chatId)).data.status == 'accepted')
+        || (chatId.matches('g_[A-Za-z0-9]+')
+          && request.resource.data.group == true
+          && request.resource.data.admin == me()
+          && me() in request.resource.data.members
+          && request.resource.data.members.size() >= 2
+          && request.resource.data.members.size() <= 8)
+      );
       allow update: if signedIn() && me() in resource.data.members
-        && request.resource.data.members == resource.data.members;
+        && request.resource.data.get('group', false) == resource.data.get('group', false)
+        && request.resource.data.get('admin', '') == resource.data.get('admin', '')
+        && (request.resource.data.members == resource.data.members
+          || (resource.data.get('group', false) == true
+            && request.resource.data.members == resource.data.members.removeAll([me()]))
+          || (resource.data.get('group', false) == true && resource.data.admin == me()
+            && me() in request.resource.data.members
+            && request.resource.data.members.size() <= 8));
 
-      match /{rest=**} {
+      match /{sub}/{rest=**} {
         allow read, write: if isMember();
       }
     }
