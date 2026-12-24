@@ -476,9 +476,12 @@ mark.cur{background:#ff9f1c}
 .gtile.hasvid .av{display:none}
 .gtile .gname{position:absolute;bottom:8px;inset-inline-start:10px;font-size:14px;font-weight:700;background:rgba(0,0,0,.35);padding:2px 10px;border-radius:999px}
 .gtile .gst{position:absolute;top:8px;font-size:12.5px;color:#e5dcff}
+.gjoinpill{display:inline-flex;align-items:center;gap:4px;background:#22c55e;color:#fff;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;flex:none;cursor:pointer}
+.gjoinpill svg{width:15px;height:15px}
 .gbanner{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;background:#22c55e;color:#fff;font-weight:600}
 .gbanner span{flex:1;text-align:start}.gbanner b{background:#fff;color:#15803d;padding:5px 14px;border-radius:999px}
 .b{position:relative}
+.mw{display:contents}
 .bmenu{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--card,#fff) 85%,transparent);color:var(--muted);opacity:0;transition:opacity .15s;z-index:2}
 .bmenu svg{width:16px;height:16px}
 .b:hover .bmenu,.bmenu:focus-visible{opacity:1}
@@ -811,7 +814,12 @@ function watchUser(id) {
   if (userSubs[id]) return;
   userSubs[id] = onSnapshot(doc(db, 'users', id), s => {
     if (!s.exists()) return;
-    users[id] = data(s);
+    const prev = users[id], nu = data(s);
+    users[id] = nu;
+    if (prev && id !== me) {
+      const strip = u => { const {lastActive, ...rest} = u; return JSON.stringify(rest); };
+      if (strip(prev) === strip(nu) && online(prev) === online(nu)) { if (openId) drawHead(); return; }
+    }
     refresh();
   }, () => {});
 }
@@ -1231,7 +1239,7 @@ function listHTML() {
     .sort((a, b) => (lastT(b) - lastT(a)) || (b.on - a.on) || a.name.localeCompare(b.name, 'he'));
   const gl = groups().filter(g => (P.tab === 'all' || (P.tab === 'fav' ? g.fav : g.on)) && g.name.includes(f)).sort((a, b) => lastT(b) - lastT(a));
   if (!f && P.tab === 'all') out += `<button class="row newgroup" data-act="newgroup"><span class="av ng">${icon('add')}</span><div class="txt"><span class="nm2">קבוצה חדשה</span></div></button>`;
-  if (gl.length) out += `<div class="sec">הקבוצות שלי</div>` + gl.map(friendRow).join('');
+  if (gl.length) out += `<div class="sec">הקבוצות שלי</div>` + gl.map(g => gcallActive(chats[g.id]) && !gc ? friendRow(g).replace(/<\/button>\s*$|<\/div>\s*$/, m => `<span class="gjoinpill" data-act="gjoin" data-id="${g.id}">${icon('phone')}הצטרפות</span>` + m) : friendRow(g)).join('');
   out += `<div class="sec">החברים שלי</div>`;
   out += list.length ? list.map(p =>
     friendRow(p)).join('')
@@ -1551,21 +1559,42 @@ function drawMsgs() {
   box.className = 'msgs ' + bgCls(bgId); box.style.cssText = bgStyle(bgId);
   let last = '';
   const hid = new Set(P.hidden?.[openId] || []), shown = msgs.filter(m => !hid.has(m.id));
-  box.innerHTML = (shown.length ? '' : '<div class="empty">עוד אין הודעות. תכתבי משהו!</div>') + shown.map(m => {
-    const d = dayLabel(m.t || now()), sep = d !== last ? `<div class="day">${d}</div>` : '';
-    last = d;
+  // build only the messages that changed since the last draw; keep the rest (and their pictures) as they are
+  const items = shown.map(m => {
+    const d = dayLabel(m.t || now()), sep = d !== last ? d : ''; last = d;
     const mine = m.from === me;
-    const rx = m.rx && !m.deleted ? Object.values(m.rx).filter(Boolean).map(esc) : [];
-    const plain = m.type === 'sticker' && !m.deleted;
-    const fx = m.fx && !m.deleted ? EFFECTS.find(x => x.id === m.fx) : null;
-    const fresh = !firstDraw && !drawnIds.has(m.id); drawnIds.add(m.id);
-    return sep + `<div class="b ${mine ? 'me' : 'them'}${plain ? ' sk' : ''}${m.type === 'image' && !m.deleted ? ' im' : ''}${fresh ? ' new' : ''}" data-mid="${m.id}">${m.deleted ? '' : `<button class="bmenu" data-act="bmenu" data-id="${m.id}" aria-label="אפשרויות להודעה">${icon('down')}</button>`}${c.group && !mine && m.type !== 'call' ? `<span class="from" style="color:${colorOf(person(m.from).name)}">${esc(person(m.from).name)}</span>` : ''}${bodyHTML(m)}
-      <div class="t">${m.edited && !m.deleted ? '<span>נערכה</span>' : ''}${fx ? `<span class="fx">${fx.e}</span>` : ''}${hhmm(m.t || now())}${mine && !m.deleted ? tickHTML(m.pending ? 0 : tickOf(c, m.t)) : ''}</div>
+    const tk = mine && !m.deleted ? (m.pending ? 0 : tickOf(c, m.t)) : -1;
+    const sig = [sep, m.deleted, m.edited, m.text, m.type, m.fx, JSON.stringify(m.rx || {}), tk, (m.media || '').length, m.dur, m.video, c.group ? person(m.from).name : '', sq, m.type === 'gcall' ? !!gcallActive(c) : '', P.lang].join('\u0001');
+    return {m, sep, mine, tk, sig};
+  });
+  const old = new Map([...box.querySelectorAll(':scope > .mw')].map(el => [el.dataset.k, el]));
+  box.querySelector(':scope > .empty')?.remove();
+  const typEl = $('#typing'); typEl?.remove();
+  let prevEl = null;
+  for (const {m, sep, mine, tk, sig} of items) {
+    let el = old.get(m.id);
+    if (el && el._sig === sig) old.delete(m.id);
+    else {
+      if (el) { old.delete(m.id); el.remove(); }
+      const rx = m.rx && !m.deleted ? Object.values(m.rx).filter(Boolean).map(esc) : [];
+      const plain = m.type === 'sticker' && !m.deleted;
+      const fx = m.fx && !m.deleted ? EFFECTS.find(x => x.id === m.fx) : null;
+      const fresh = !firstDraw && !drawnIds.has(m.id); drawnIds.add(m.id);
+      el = document.createElement('div'); el.className = 'mw'; el.dataset.k = m.id; el._sig = sig;
+      el.innerHTML = (sep ? `<div class="day">${sep}</div>` : '') + `<div class="b ${mine ? 'me' : 'them'}${plain ? ' sk' : ''}${m.type === 'image' && !m.deleted ? ' im' : ''}${fresh ? ' new' : ''}" data-mid="${m.id}">${m.deleted ? '' : `<button class="bmenu" data-act="bmenu" data-id="${m.id}" aria-label="אפשרויות להודעה">${icon('down')}</button>`}${c.group && !mine && m.type !== 'call' ? `<span class="from" style="color:${colorOf(person(m.from).name)}">${esc(person(m.from).name)}</span>` : ''}${bodyHTML(m)}
+      <div class="t">${m.edited && !m.deleted ? '<span>נערכה</span>' : ''}${fx ? `<span class="fx">${fx.e}</span>` : ''}${hhmm(m.t || now())}${tk >= 0 ? tickHTML(tk) : ''}</div>
       ${rx.length ? `<div class="rx">${rx.join('')}</div>` : ''}</div>`;
-  }).join('') + (typing ? `<div class="typing" id="typing" aria-label="מקליד"><i></i><i></i><i></i></div>` : '');
+      el.querySelectorAll('img').forEach(img => img.addEventListener('load', () => { if (!sq && box.scrollHeight - box.scrollTop - box.clientHeight < 400) box.scrollTop = box.scrollHeight; }, {once: true}));
+    }
+    const want = prevEl ? prevEl.nextSibling : box.firstChild;
+    if (want !== el) box.insertBefore(el, want);
+    prevEl = el;
+  }
+  old.forEach(el => el.remove());
+  if (!shown.length) box.insertAdjacentHTML('afterbegin', '<div class="empty">עוד אין הודעות. תכתבי משהו!</div>');
+  if (typing) box.insertAdjacentHTML('beforeend', `<div class="typing" id="typing" aria-label="מקליד"><i></i><i></i><i></i></div>`);
   if (sq) markHit(); else if (near || firstDraw) box.scrollTop = box.scrollHeight;
   firstDraw = false;
-  box.querySelectorAll('img').forEach(img => img.addEventListener('load', () => { if (!sq) box.scrollTop = box.scrollHeight; }, {once: true}));
 }
 let firstDraw = true; const drawnIds = new Set();
 
@@ -2011,11 +2040,14 @@ const GMAX = 4;
 function gcallActive(c) { const g = c?.d.gcall; return g && g.state === 'on' && now() - ms(g.t) < 6 * 3600e3 ? g : null; }
 function groupCallChanged(c) {
   const g = gcallActive(c);
+  const was = groupCallChanged.on?.[c.id]; (groupCallChanged.on ||= {})[c.id] = !!g;
+  if (was !== !!g && !openId && view === 'contacts') drawList();
   if (openId === c.id) drawGBanner();
   if (!g || gc || cur || g.by === me || gHandled.has(g.id)) return;
   gHandled.add(g.id);
-  if (now() - ms(g.t) > 60e3) return;
+  if (now() - ms(g.t) > 180e3) return;
   gRingUI(c, g);
+  notify(person(c.id).name, firstName(g.by) + ' ' + (g.video ? 'פתח/ה שיחת וידאו קבוצתית' : 'פתח/ה שיחה קבוצתית'));
 }
 function gRingUI(c, g) {
   const p = person(c.id);
@@ -2052,19 +2084,21 @@ async function joinGroupCall(chatId, rid, video) {
   if (video === undefined) video = !!g?.video;
   if (gc) { if (gc.rid === rid) return; toast('כבר יש שיחה פתוחה'); return; }
   const room = doc(db, 'chats', chatId, 'rooms', rid);
-  const others = (await getDocs(collection(room, 'peers')).catch(() => ({docs: []}))).docs.map(d => d.id).filter(x => x !== me);
+  const fresh = d => now() - ms(d.data().t) < 30e3;
+  const others = (await getDocs(collection(room, 'peers')).catch(() => ({docs: []}))).docs.filter(fresh).map(d => d.id).filter(x => x !== me);
   if (others.length >= GMAX) { toast('השיחה מלאה, אפשר עד ' + GMAX + ' אנשים'); return; }
   const stream = await mic(video); if (!stream) return;
   gc = {chatId, rid, room, stream, video: !!stream.getVideoTracks().length, pcs: {}, unsubs: [], t0: now(), muted: false};
   gUI();
   await setDoc(doc(room, 'peers', me), {t: serverTimestamp()}).catch(() => {});
+  gc.beat = setInterval(() => gc && setDoc(doc(room, 'peers', me), {t: serverTimestamp()}).catch(() => {}), 10e3);
   // answer people who call me, call everyone who was already there
   gc.unsubs.push(onSnapshot(query(collection(room, 'links'), where('to', '==', me)), s => s.docChanges().forEach(ch => {
     if (ch.type === 'added') gAnswer(ch.doc);
   })));
   gc.unsubs.push(onSnapshot(collection(room, 'peers'), s => {
     if (!gc) return;
-    const ids = s.docs.map(d => d.id);
+    const ids = s.docs.filter(d => d.id === me || now() - ms(d.data({serverTimestamps: 'estimate'}).t) < 30e3).map(d => d.id);
     for (const id of Object.keys(gc.pcs)) if (!ids.includes(id)) gDrop(id);
     // one side of each pair starts the connection, so nobody is missed whoever joined first
     for (const id of ids) if (id !== me && !gc.pcs[id] && me < id) gOffer(id);
@@ -2111,9 +2145,9 @@ async function leaveGroupCall() {
   if (!gc) return;
   const g = gc; gc = null;
   g.unsubs.forEach(u => u()); Object.values(g.pcs).forEach(pc => pc.close()); g.stream.getTracks().forEach(t => t.stop());
-  clearInterval(g.tick); $('#gcallbox')?.remove();
+  clearInterval(g.tick); clearInterval(g.beat); $('#gcallbox')?.remove();
   await deleteDoc(doc(g.room, 'peers', me)).catch(() => {});
-  const left = (await getDocs(collection(g.room, 'peers')).catch(() => ({docs: [1]}))).docs.length;
+  const left = (await getDocs(collection(g.room, 'peers')).catch(() => ({docs: [{data: () => ({t: new Date()})}]}))).docs.filter(d => now() - ms(d.data().t) < 30e3).length;
   if (!left) updateDoc(doc(db, 'chats', g.chatId), {'gcall.state': 'ended'}).catch(() => {});
   if (openId === g.chatId) drawGBanner();
 }
